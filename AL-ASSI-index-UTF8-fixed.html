@@ -1,0 +1,115 @@
+﻿<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="AL-ASSI WHOLESALE MARKET — شروات وتصفيات الملابس بالجملة">
+<title>AL-ASSI | WHOLESALE MARKET</title>
+<style>
+:root{--green:#173d34;--green2:#245548;--gold:#d5bd8a;--ink:#17221f;--muted:#6b7772;--bg:#f5f6f3;--card:#fff;--line:#e3e8e3;--red:#a63c36}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.55}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 15px;font-weight:700}
+.top{background:var(--green);color:white;padding:13px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:44px;height:44px;border:1px solid var(--gold);color:var(--gold);display:grid;place-items:center;border-radius:12px;font-weight:900;font-size:20px}.brand strong{display:block;letter-spacing:1px;font-size:18px}.brand small{color:#d9e5df;letter-spacing:2px;font-size:10px}
+.top button{background:transparent;color:white;border:1px solid #739086}
+.hero{background:linear-gradient(115deg,#173d34f5,#173d34d9),url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1800') center/cover;color:white;padding:55px 5% 48px}
+.hero-inner{max-width:1100px;margin:auto}.eyebrow{color:var(--gold);font-size:12px;letter-spacing:2px;font-weight:bold}.hero h1{font-size:clamp(28px,5vw,48px);margin:10px 0}.hero p{color:#e2eae6;max-width:650px;margin:0 0 22px}
+.searchbox{background:white;padding:10px;border-radius:15px;display:grid;grid-template-columns:1fr 190px auto;gap:9px;max-width:850px}.searchbox input,.searchbox select{border:0;outline:0;padding:12px;color:var(--ink);min-width:0}.searchbox button{background:var(--gold);color:#25352f}
+.wrap{max-width:1150px;margin:32px auto;padding:0 18px}.sectionhead{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}.sectionhead h2{margin:0;font-size:24px}.muted{color:var(--muted);font-size:13px}.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.chip{background:white;border:1px solid var(--line);color:#41514a}.chip.active{background:var(--green);color:white;border-color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.item{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 5px 18px #12251b08}.photo{height:215px;background:#e5e9e5;position:relative}.photo img{width:100%;height:100%;object-fit:cover}.tag{position:absolute;top:12px;right:12px;background:var(--green);color:white;border-radius:20px;padding:5px 10px;font-size:11px}.itembody{padding:16px}.code{color:#8c7951;font-size:11px;font-weight:bold;letter-spacing:1px}.item h3{margin:5px 0 8px;font-size:18px}.details{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px}.price{font-weight:900;font-size:18px;margin:13px 0;color:var(--green)}.actions{display:flex;gap:8px}.actions a{flex:1;text-decoration:none;text-align:center;background:var(--green);color:white;border-radius:9px;padding:10px;font-size:13px;font-weight:bold}.actions button{background:#edf1ed;color:var(--green);font-size:12px}
+.empty{padding:40px;text-align:center;background:white;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}
+footer{margin-top:55px;background:#112e27;color:#e5eee9;padding:30px 5%;text-align:center}footer strong{color:var(--gold)}
+.modal{position:fixed;inset:0;background:#0b1714a8;display:none;align-items:center;justify-content:center;padding:15px;z-index:5}.modal.show{display:flex}.panel{background:white;border-radius:16px;width:min(620px,100%);max-height:90vh;overflow:auto;padding:22px}.panelhead{display:flex;justify-content:space-between;align-items:center}.panel h2{margin:0 0 15px}.close{background:#eef1ee;color:#34443d}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}.field label{font-size:12px;font-weight:bold;color:#52615a}.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:9px;padding:10px;background:white;min-width:0}.field textarea{min-height:70px}.primary{background:var(--green);color:white}.danger{background:#f8e9e8;color:var(--red)}.adminbar{display:none;background:#eaf0eb;padding:12px 5%;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.adminbar.show{display:flex}.admin-actions{display:flex;gap:8px;flex-wrap:wrap}.admin-actions button{font-size:12px}.note{font-size:12px;color:#66756d;background:#f4f6f3;padding:10px;border-radius:9px;margin-top:12px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.searchbox{grid-template-columns:1fr 1fr}.searchbox button{grid-column:1/-1}}
+@media(max-width:540px){.grid{grid-template-columns:1fr}.photo{height:230px}.searchbox{grid-template-columns:1fr}.searchbox button{grid-column:auto}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.hero{padding:40px 5%}.sectionhead{align-items:start;flex-direction:column}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><div class="mark">A</div><div><strong>AL-ASSI</strong><small>WHOLESALE MARKET</small></div></div>
+ <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+  <a href="https://wa.me/905074462282" target="_blank" rel="noopener" style="color:white;text-decoration:none;border:1px solid #739086;border-radius:10px;padding:9px 12px;font-size:13px">واتساب: 00905074462282</a>
+  <button onclick="openLogin()">دخول الإدارة</button>
+ </div>
+</header>
+<div class="adminbar" id="adminbar"><strong>وضع الإدارة — إدارة عروض الشروات</strong><div class="admin-actions"><button class="primary" onclick="openEditor()">＋ إضافة شروة</button><button onclick="exportData()">تصدير البيانات</button><button class="danger" onclick="logout()">تسجيل خروج</button></div></div>
+<section class="hero"><div class="hero-inner">
+ <div class="eyebrow">TURKEY WHOLESALE • STOCK LOTS • CLEARANCE</div>
+ <h1>شروات وتصفيات الملابس بالجملة</h1>
+ <p>اكتشف عروض الملابس الرجالية والنسائية وملابس الأطفال والملابس الرياضية. تواصل معنا مباشرة للاستفسار عن الكميات والتفاصيل.</p>
+ <div class="searchbox"><input id="search" placeholder="ابحث باسم الشروة أو كود العرض..." oninput="render()"><select id="category" onchange="render()"><option value="">كل الأقسام</option><option>رجالي</option><option>نسائي</option><option>أطفال</option><option>رياضي</option><option>متنوع</option></select><button onclick="render()">بحث عن العروض</button></div>
+</div></section>
+<main class="wrap">
+ <div class="sectionhead"><div><h2>أحدث الشروات والتصفيات</h2><div class="muted">عروض بالجملة — يتم تحديث التوفر من الإدارة</div></div><div class="muted" id="count"></div></div>
+ <div class="filters"><button class="chip active" onclick="setStatus('',this)">الكل</button><button class="chip" onclick="setStatus('متوفر',this)">متوفر</button><button class="chip" onclick="setStatus('محجوز',this)">محجوز</button></div>
+ <div id="list" class="grid"></div>
+</main>
+<footer><strong>AL-ASSI WHOLESALE MARKET</strong><br>منصة متخصصة في شروات وتصفيات الملابس بالجملة<br><span class="muted" style="color:#b7c8bf">تركيا • تواصل للاستفسار عن كل عرض</span><br><a href="https://wa.me/905074462282" target="_blank" rel="noopener" style="display:inline-block;margin-top:12px;color:#e8d5a8;text-decoration:none">WhatsApp: 00905074462282</a></footer>
+
+<div class="modal" id="loginModal"><div class="panel" style="max-width:390px"><div class="panelhead"><h2>دخول الإدارة</h2><button class="close" onclick="closeModal('loginModal')">✕</button></div><div class="field"><label>البريد الإلكتروني</label><input id="adminEmail" type="email" autocomplete="username" placeholder="بريد حساب المدير"></div><div class="field" style="margin-top:10px"><label>كلمة المرور</label><input id="password" type="password" autocomplete="current-password" placeholder="كلمة مرور Supabase"></div><button class="primary" style="width:100%;margin-top:14px" onclick="login()">دخول</button><div class="note">الدخول مخصص لحساب المدير المعتمد فقط. لا تشارك كلمة المرور مع أي شخص.</div></div></div>
+<div class="modal" id="editModal"><div class="panel"><div class="panelhead"><h2 id="editorTitle">إضافة شروة جديدة</h2><button class="close" onclick="closeModal('editModal')">✕</button></div>
+<form id="offerForm" class="formgrid" onsubmit="saveOffer(event)">
+<input type="hidden" id="editId">
+<div class="field"><label>اسم الشروة *</label><input id="name" required placeholder="مثلاً: شروة أطقم رجالي"></div>
+<div class="field"><label>القسم</label><select id="cat"><option>رجالي</option><option>نسائي</option><option>أطفال</option><option>رياضي</option><option>متنوع</option></select></div>
+<div class="field"><label>السعر / طريقة التسعير</label><input id="price" placeholder="مثلاً: 4.5 يورو / القطعة"></div>
+<div class="field"><label>الكمية</label><input id="qty" placeholder="مثلاً: 500 قطعة أو 20 كغ"></div>
+<div class="field"><label>المقاسات</label><input id="sizes" placeholder="S - XXL"></div>
+<div class="field"><label>الحالة</label><select id="status"><option>متوفر</option><option>محجوز</option><option>نفد</option></select></div>
+<div class="field full"><label>تفاصيل إضافية</label><textarea id="desc" placeholder="وصف الشروة، نوع القماش، المنشأ، شروط البيع..."></textarea></div>
+<div class="field full"><button class="primary" type="submit">حفظ العرض</button></div>
+</form><div class="note">الكود المرجعي يُنشأ تلقائياً. تُحفظ العروض في قاعدة بيانات مشتركة وتظهر لجميع الزوار.</div></div></div>
+<script>
+const SUPABASE_URL='https://qpxlmqvnqycbwibndfxi.supabase.co';
+const SUPABASE_KEY='sb_publishable_8aFs-h13ddrVapO3pH1qAw_HLrHT47t';
+const ADMIN_UID='417ca3cd-195e-4591-93f2-0502d77042dd';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let admin=false, statusFilter='', offers=[];
+const WA='https://wa.me/905074462282';
+function fromDb(r){return {id:r.code||String(r.id),_dbId:r.id,name:r.title||'',cat:r.category||'متنوع',price:r.price||'',qty:r.quantity||'',sizes:r.sizes||'',status:r.status||'متوفر',image:r.image||'',desc:r.description||''}}
+function toDb(x){return {code:x.id,title:x.name,category:x.cat,description:x.desc,price:x.price,quantity:x.qty,sizes:x.sizes,status:x.status}}
+async function loadOffers(){
+ const el=document.getElementById('list');el.innerHTML='<div class="empty">جارٍ تحميل العروض...</div>';
+ const {data,error}=await db.from('offers').select('*').order('created_at',{ascending:false});
+ if(error){console.error(error);el.innerHTML='<div class="empty">تعذر تحميل العروض حالياً. يرجى المحاولة لاحقاً.</div>';return}
+ offers=(data||[]).map(fromDb);render();
+}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ let q=(document.getElementById('search').value||'').trim().toLowerCase(),cat=document.getElementById('category').value;
+ let data=offers.filter(x=>(!q||(x.name+x.id+x.desc).toLowerCase().includes(q))&&(!cat||x.cat===cat)&&(!statusFilter||x.status===statusFilter));
+ document.getElementById('count').textContent=data.length+' عرض';let el=document.getElementById('list');
+ if(!data.length){el.className='';el.innerHTML='<div class="empty">لا توجد عروض حالياً.</div>';return}el.className='grid';
+ el.innerHTML=data.map(x=>`<article class="item"><div class="photo">${x.image?`<img src="${esc(x.image)}" alt="${esc(x.name)}" onerror="this.style.display='none'">`:''}<span class="tag">${esc(x.cat)}</span></div><div class="itembody"><div class="code">${esc(x.id)} • ${esc(x.status)}</div><h3>${esc(x.name)}</h3><div class="details"><span>📦 ${esc(x.qty||'الكمية عند الاستفسار')}</span><span>📏 ${esc(x.sizes||'مقاسات متنوعة')}</span></div><div class="price">${esc(x.price||'السعر عند الاستفسار')}</div><div class="muted">${esc(x.desc||'')}</div><div class="actions" style="margin-top:13px"><a href="${WA+'?text='+encodeURIComponent('مرحباً، أريد الاستفسار عن العرض '+x.id+' - '+x.name)}" target="_blank" rel="noopener">واتساب</a>${admin?`<button onclick="editOffer('${esc(x.id)}')">تعديل</button><button class="danger" onclick="deleteOffer('${esc(x.id)}')">حذف</button>`:''}</div></div></article>`).join('');
+}
+function setStatus(s,b){statusFilter=s;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));b.classList.add('active');render()}
+function openLogin(){document.getElementById('loginModal').classList.add('show')}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+async function login(){
+ const email=document.getElementById('adminEmail').value.trim(),password=document.getElementById('password').value;
+ if(!email||!password){alert('أدخل البريد الإلكتروني وكلمة المرور');return}
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){alert('تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور.');return}
+ if(data.user.id!==ADMIN_UID){await db.auth.signOut();alert('هذا الحساب غير مخوّل لإدارة العروض.');return}
+ admin=true;document.getElementById('adminbar').classList.add('show');closeModal('loginModal');document.getElementById('password').value='';render();
+}
+async function logout(){await db.auth.signOut();admin=false;document.getElementById('adminbar').classList.remove('show');render()}
+function openEditor(){if(!admin)return;document.getElementById('offerForm').reset();document.getElementById('editId').value='';document.getElementById('editorTitle').textContent='إضافة شروة جديدة';document.getElementById('editModal').classList.add('show')}
+async function saveOffer(e){
+ e.preventDefault();if(!admin)return;
+ const old=offers.find(a=>a.id===document.getElementById('editId').value);
+ const code=old?old.id:'AA-'+String(Date.now()).slice(-8);
+ const x={id:code,name:v('name'),cat:v('cat'),price:v('price'),qty:v('qty'),sizes:v('sizes'),status:v('status'),desc:v('desc')};
+ const payload=toDb(x);let result;
+ if(old&&old._dbId!=null) result=await db.from('offers').update(payload).eq('id',old._dbId);
+ else result=await db.from('offers').insert(payload);
+ if(result.error){console.error(result.error);alert('لم يتم حفظ العرض: '+result.error.message);return}
+ closeModal('editModal');await loadOffers();
+}
+function v(id){return document.getElementById(id).value.trim()}
+function editOffer(id){let x=offers.find(a=>a.id===id);if(!x)return;['name','cat','price','qty','sizes','status','desc'].forEach(k=>document.getElementById(k).value=x[k]||'');document.getElementById('editId').value=id;document.getElementById('editorTitle').textContent='تعديل '+id;document.getElementById('editModal').classList.add('show')}
+async function deleteOffer(id){let x=offers.find(a=>a.id===id);if(!x||!confirm('هل تريد حذف العرض '+id+'؟'))return;const {error}=await db.from('offers').delete().eq('id',x._dbId);if(error){alert('تعذر حذف العرض: '+error.message);return}await loadOffers()}
+function exportData(){let blob=new Blob([JSON.stringify(offers,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='al-assi-offers-backup.json';a.click();URL.revokeObjectURL(a.href)}
+(async()=>{const {data}=await db.auth.getSession();const user=data?.session?.user;if(user?.id===ADMIN_UID){admin=true;document.getElementById('adminbar').classList.add('show')}else if(user){await db.auth.signOut()}await loadOffers()})();
+</script>
+</body></html>
