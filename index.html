@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="AL-ASSI WHOLESALE MARKET - ملابس بالجملة وعقارات حمص">
 <title>AL-ASSI | WHOLESALE MARKET</title>
-<style>
+.fgrid,.fgrid .field,.fpanel{min-width:0}
+.fgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fgrid input,.fgrid select{width:100%;min-width:0}
+.range input{flex:1 1 0;width:0;min-width:0}
+@media(max-width:800px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ <style>
 :root{--green:#173d34;--green2:#245548;--gold:#d5bd8a;--ink:#17221f;--muted:#6b7772;--bg:#f5f6f3;--card:#fff;--line:#e3e8e3;--red:#a63c36}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.55}
