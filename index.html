@@ -13,10 +13,10 @@ button,input,select,textarea{font:inherit}
 button{cursor:pointer;border:0;border-radius:10px;padding:10px 15px;font-weight:700}
 .top{background:var(--green);color:white;padding:13px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px}
-.mark{width:44px;height:44px;border:1px solid var(--gold);color:var(--gold);display:grid;place-items:center;border-radius:12px;font-weight:900;font-size:20px}
+.mark{width:44px;height:44px;border:1px solid var(--gold);color:var(--gold);display:grid;place-items:center;border-radius:12px;font-weight:900;font-size:20px;user-select:none}
 .brand strong{display:block;letter-spacing:1px;font-size:18px}
 .brand small{color:#d9e5df;letter-spacing:2px;font-size:10px}
-.top button{background:transparent;color:white;border:1px solid #739086}
+.soc{display:none;width:40px;height:40px;border:1px solid #739086;border-radius:10px;color:white;align-items:center;justify-content:center;text-decoration:none}
 .tabs{background:#112e27;display:flex;gap:8px;padding:10px 5%}
 .tab{flex:1;max-width:220px;background:transparent;color:#cfe0d8;border:1px solid #3f5f54}
 .tab.active{background:var(--gold);color:#25352f;border-color:var(--gold)}
@@ -33,9 +33,17 @@ button{cursor:pointer;border:0;border-radius:10px;padding:10px 15px;font-weight:
 .sectionhead{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px}
 .sectionhead h2{margin:0;font-size:24px}
 .muted{color:var(--muted);font-size:13px}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .chip{background:white;border:1px solid var(--line);color:#41514a}
 .chip.active{background:var(--green);color:white;border-color:var(--green)}
+.fbtn{background:white;border:1px solid var(--green);color:var(--green);margin-bottom:14px}
+.fpanel{display:none;background:white;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:18px}
+.fpanel.show{display:block}
+.fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.fgrid .field label{font-size:11px}
+.range{display:flex;gap:6px}
+.range input{flex:1;min-width:0}
+.frow{display:flex;gap:8px;margin-top:12px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .item{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 5px 18px #12251b08}
 .photo{height:215px;background:#e5e9e5;position:relative}
@@ -71,7 +79,7 @@ footer strong{color:var(--gold)}
 .admin-actions{display:flex;gap:8px;flex-wrap:wrap}
 .admin-actions button{font-size:12px}
 .note{font-size:12px;color:#66756d;background:#f4f6f3;padding:10px;border-radius:9px;margin-top:12px}
-@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.searchbox{grid-template-columns:1fr 1fr}.searchbox button{grid-column:1/-1}}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.searchbox{grid-template-columns:1fr 1fr}.searchbox button{grid-column:1/-1}.fgrid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:540px){.grid{grid-template-columns:1fr}.photo{height:230px}.searchbox{grid-template-columns:1fr}.searchbox button{grid-column:auto}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.hero{padding:40px 5%}.sectionhead{align-items:start;flex-direction:column}.tab{max-width:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -79,12 +87,12 @@ footer strong{color:var(--gold)}
 <body>
 <header class="top">
  <div class="brand">
-  <div class="mark">A</div>
+  <div class="mark" onclick="markTap()">A</div>
   <div><strong>AL-ASSI</strong><small>WHOLESALE MARKET</small></div>
  </div>
  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+  <a id="socialTop" class="soc" target="_blank" rel="noopener"></a>
   <a id="waTop" href="https://wa.me/905074462282" target="_blank" rel="noopener" style="color:white;text-decoration:none;border:1px solid #739086;border-radius:10px;padding:9px 12px;font-size:13px">واتساب: 00905074462282</a>
-  <button onclick="openLogin()">دخول الإدارة</button>
  </div>
 </header>
 
@@ -127,6 +135,16 @@ footer strong{color:var(--gold)}
    <button class="chip" onclick="setStatus('متوفر',this)">متوفر</button>
    <button class="chip" onclick="setStatus('محجوز',this)">محجوز</button>
   </div>
+  <button class="fbtn" id="fbtnC" onclick="toggleF('fpC')">🔍 فلترة متقدمة</button>
+  <div class="fpanel" id="fpC">
+   <div class="fgrid">
+    <div class="field"><label>السعر (من - إلى)</label><div class="range"><input id="fc_pmin" inputmode="decimal" placeholder="من" oninput="render()"><input id="fc_pmax" inputmode="decimal" placeholder="إلى" oninput="render()"></div></div>
+    <div class="field"><label>الكمية (من - إلى)</label><div class="range"><input id="fc_qmin" inputmode="decimal" placeholder="من" oninput="render()"><input id="fc_qmax" inputmode="decimal" placeholder="إلى" oninput="render()"></div></div>
+    <div class="field"><label>المقاس</label><input id="fc_sizes" placeholder="مثلاً: XL" oninput="render()"></div>
+    <div class="field"><label>الترتيب</label><select id="fc_sort" onchange="render()"><option value="">الأحدث أولاً</option><option value="pa">السعر: الأقل أولاً</option><option value="pd">السعر: الأعلى أولاً</option><option value="qd">الكمية: الأكبر أولاً</option></select></div>
+   </div>
+   <div class="frow"><button class="danger" onclick="clearF('C')">مسح الفلاتر</button></div>
+  </div>
   <div id="list" class="grid"></div>
  </section>
 
@@ -140,6 +158,18 @@ footer strong{color:var(--gold)}
    <button class="chip" onclick="setDeal('بيع',this)">للبيع</button>
    <button class="chip" onclick="setDeal('إيجار',this)">للإيجار</button>
   </div>
+  <button class="fbtn" id="fbtnE" onclick="toggleF('fpE')">🔍 فلترة متقدمة</button>
+  <div class="fpanel" id="fpE">
+   <div class="fgrid">
+    <div class="field"><label>السعر (من - إلى)</label><div class="range"><input id="fe_pmin" inputmode="decimal" placeholder="من" oninput="render()"><input id="fe_pmax" inputmode="decimal" placeholder="إلى" oninput="render()"></div></div>
+    <div class="field"><label>المساحة (من - إلى)</label><div class="range"><input id="fe_smin" inputmode="decimal" placeholder="من" oninput="render()"><input id="fe_smax" inputmode="decimal" placeholder="إلى" oninput="render()"></div></div>
+    <div class="field"><label>الموقع / المنطقة</label><select id="fe_district" onchange="render()"></select></div>
+    <div class="field"><label>نوع الملكية</label><select id="fe_own" onchange="render()"></select></div>
+    <div class="field"><label>الغرف (على الأقل)</label><select id="fe_rooms" onchange="render()"><option value="">أي عدد</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option><option value="5">5+</option></select></div>
+    <div class="field"><label>الترتيب</label><select id="fe_sort" onchange="render()"><option value="">الأحدث أولاً</option><option value="pa">السعر: الأقل أولاً</option><option value="pd">السعر: الأعلى أولاً</option><option value="sd">المساحة: الأكبر أولاً</option><option value="sa">المساحة: الأصغر أولاً</option></select></div>
+   </div>
+   <div class="frow"><button class="danger" onclick="clearF('E')">مسح الفلاتر</button></div>
+  </div>
   <div id="listE" class="grid"></div>
  </section>
 </main>
@@ -150,6 +180,7 @@ footer strong{color:var(--gold)}
  <a href="https://wa.me/905074462282" target="_blank" rel="noopener" style="display:inline-block;margin-top:12px;color:#e8d5a8;text-decoration:none">ملابس: 00905074462282</a>
  &nbsp;•&nbsp;
  <a href="https://wa.me/963981058943" target="_blank" rel="noopener" style="display:inline-block;margin-top:12px;color:#e8d5a8;text-decoration:none">عقارات: 00963981058943</a>
+ <br><a id="socialFoot" target="_blank" rel="noopener" style="display:none;margin-top:10px;color:#e8d5a8;text-decoration:none"></a>
 </footer>
 
 <div class="modal" id="loginModal">
@@ -169,8 +200,8 @@ footer strong{color:var(--gold)}
    <input type="hidden" id="editId">
    <div class="field"><label>اسم الشروة *</label><input id="name" required placeholder="مثلاً: شروة أطقم رجالي"></div>
    <div class="field"><label>القسم</label><select id="cat"><option>رجالي</option><option>نسائي</option><option>أطفال</option><option>رياضي</option><option>متنوع</option></select></div>
-   <div class="field"><label>السعر / طريقة التسعير</label><input id="price" placeholder="مثلاً: 4.5 يورو / القطعة"></div>
-   <div class="field"><label>الكمية</label><input id="qty" placeholder="مثلاً: 500 قطعة أو 20 كغ"></div>
+   <div class="field"><label>السعر (اكتب الرقم أولاً)</label><input id="price" placeholder="مثلاً: 4.5 يورو / القطعة"></div>
+   <div class="field"><label>الكمية (اكتب الرقم أولاً)</label><input id="qty" placeholder="مثلاً: 500 قطعة"></div>
    <div class="field"><label>المقاسات</label><input id="sizes" placeholder="S - XXL"></div>
    <div class="field full">
     <label>صورة العرض (ارفع من جهازك أو الصق رابط)</label>
@@ -182,7 +213,7 @@ footer strong{color:var(--gold)}
    <div class="field full"><label>تفاصيل إضافية</label><textarea id="desc" placeholder="وصف الشروة، نوع القماش، المنشأ، شروط البيع..."></textarea></div>
    <div class="field full"><button class="primary" type="submit">حفظ العرض</button></div>
   </form>
-  <div class="note">الكود المرجعي يُنشأ تلقائياً. تُحفظ العروض في قاعدة بيانات مشتركة وتظهر لجميع الزوار.</div>
+  <div class="note">الكود المرجعي يُنشأ تلقائياً. اكتب السعر والكمية بالرقم أولاً (مثل 4.5 يورو) لتعمل الفلترة بشكل صحيح.</div>
  </div>
 </div>
 
@@ -195,9 +226,9 @@ footer strong{color:var(--gold)}
    <div class="field"><label>النوع</label><select id="p_type"><option>شقة</option><option>محل</option><option>أرض</option><option>مكتب</option><option>فيلا</option><option>أخرى</option></select></div>
    <div class="field"><label>بيع أو إيجار</label><select id="p_deal"><option>بيع</option><option>إيجار</option></select></div>
    <div class="field"><label>المنطقة بحمص</label><input id="p_district" placeholder="مثلاً: الوعر، الإنشاءات، الحمراء"></div>
-   <div class="field"><label>المساحة</label><input id="p_size" placeholder="مثلاً: 120 م²"></div>
+   <div class="field"><label>المساحة (اكتب الرقم أولاً)</label><input id="p_size" placeholder="مثلاً: 120 م²"></div>
    <div class="field"><label>عدد الغرف</label><input id="p_rooms" placeholder="مثلاً: 3"></div>
-   <div class="field"><label>السعر</label><input id="p_price" placeholder="مثلاً: 45000 دولار"></div>
+   <div class="field"><label>السعر (اكتب الرقم أولاً)</label><input id="p_price" placeholder="مثلاً: 45000 دولار"></div>
    <div class="field full">
     <label>نوع الملكية (اختر من القائمة أو اكتب)</label>
     <input id="p_own" list="ownList" placeholder="مثلاً: طابو أخضر">
@@ -220,7 +251,7 @@ footer strong{color:var(--gold)}
    <div class="field full"><label>الوصف</label><textarea id="p_desc" placeholder="الطابق، الإكساء، الاتجاه، تفاصيل إضافية..."></textarea></div>
    <div class="field full"><button class="primary" type="submit">حفظ العقار</button></div>
   </form>
-  <div class="note">الكود المرجعي يُنشأ تلقائياً. تظهر العقارات لجميع الزوار.</div>
+  <div class="note">الكود المرجعي يُنشأ تلقائياً. اكتب السعر والمساحة بالرقم أولاً (مثل 45000 دولار) لتعمل الفلترة بشكل صحيح.</div>
  </div>
 </div>
 
@@ -229,6 +260,10 @@ footer strong{color:var(--gold)}
 const SUPABASE_URL='https://rcxgzguyoidrafruqgji.supabase.co';
 const SUPABASE_KEY='sb_publishable_THlifz6D8uE-Pk5wnnFK0g_Dipyj1xg';
 const ADMIN_UID='bda2806f-e309-406e-bdbe-de61451f6f87';
+// روابط التواصل: ضع الرابط كاملاً بين علامتي الاقتباس (يبدأ بـ https://). اتركه فارغاً لإخفاء الأيقونة.
+const FB_URL='https://www.facebook.com/share/1kZQ7X5nHB/?mibextid=wwXIfr';   // رابط صفحة الفيسبوك (تظهر بقسم العقارات)
+const TG_URL='https://t.me/haydrujen4';   // رابط التلغرام (تظهر بقسم الألبسة)
+
 const CONFIG_READY=SUPABASE_KEY.startsWith('sb_publishable_')&&!SUPABASE_KEY.includes('PASTE_');
 const db=CONFIG_READY?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 let admin=false,statusFilter='',dealFilter='',offers=[],props=[],section='clothes';
@@ -237,9 +272,50 @@ const WA_ESTATE='https://wa.me/963981058943';
 const CLOTHES_CATS=['رجالي','نسائي','أطفال','رياضي','متنوع'];
 const ESTATE_TYPES=['شقة','محل','أرض','مكتب','فيلا','أخرى'];
 const PHOTO_MARKER='/storage/v1/object/public/photos/';
+const ICON_FB='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>';
+const ICON_TG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>';
 
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function v(id){return document.getElementById(id).value.trim()}
+
+/* ---------- أدوات الفلترة ---------- */
+function parseNum(s){
+ if(s==null)return null;
+ let t=String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+ t=t.replace(/(\d)[,٬](?=\d{3}(\D|$))/g,'$1').replace('٫','.');
+ const m=t.match(/\d+(\.\d+)?/);
+ return m?parseFloat(m[0]):null;
+}
+function numVal(id){const e=document.getElementById(id);return e?parseNum(e.value):null}
+function inRange(n,min,max){
+ if(min==null&&max==null)return true;
+ if(n==null)return false;
+ if(min!=null&&n<min)return false;
+ if(max!=null&&n>max)return false;
+ return true;
+}
+function cmpNum(getter,dir){
+ return (a,b)=>{
+  const x=getter(a),y=getter(b);
+  if(x==null&&y==null)return 0;
+  if(x==null)return 1;
+  if(y==null)return -1;
+  return dir*(x-y);
+ };
+}
+function fillSel(id,vals,label){
+ const el=document.getElementById(id);
+ const cur=el.value;
+ const uniq=[...new Set(vals.map(s=>String(s||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
+ el.innerHTML='<option value="">'+label+'</option>'+uniq.map(u=>'<option>'+esc(u)+'</option>').join('');
+ if(uniq.indexOf(cur)!==-1)el.value=cur;
+}
+function toggleF(id){document.getElementById(id).classList.toggle('show')}
+function clearF(kind){
+ const ids=kind==='C'?['fc_pmin','fc_pmax','fc_qmin','fc_qmax','fc_sizes','fc_sort']:['fe_pmin','fe_pmax','fe_smin','fe_smax','fe_district','fe_own','fe_rooms','fe_sort'];
+ ids.forEach(i=>document.getElementById(i).value='');
+ render();
+}
 
 /* ---------- الصور: ضغط ورفع وحذف ---------- */
 async function compressImage(file,maxSide=1280,quality=0.82){
@@ -310,9 +386,22 @@ function renderClothes(){
  let q=(document.getElementById('search').value||'').trim().toLowerCase();
  let cat=document.getElementById('category').value;
  let data=offers.filter(x=>(!q||(x.name+x.id+x.desc).toLowerCase().includes(q))&&(!cat||x.cat===cat)&&(!statusFilter||x.status===statusFilter));
+ const pmin=numVal('fc_pmin'),pmax=numVal('fc_pmax'),qmin=numVal('fc_qmin'),qmax=numVal('fc_qmax');
+ const sz=(document.getElementById('fc_sizes').value||'').trim().toLowerCase();
+ data=data.filter(x=>inRange(parseNum(x.price),pmin,pmax)&&inRange(parseNum(x.qty),qmin,qmax)&&(!sz||String(x.sizes).toLowerCase().includes(sz)));
+ const so=document.getElementById('fc_sort').value;
+ if(so==='pa')data.sort(cmpNum(x=>parseNum(x.price),1));
+ else if(so==='pd')data.sort(cmpNum(x=>parseNum(x.price),-1));
+ else if(so==='qd')data.sort(cmpNum(x=>parseNum(x.qty),-1));
+ let n=0;
+ if(pmin!=null||pmax!=null)n++;
+ if(qmin!=null||qmax!=null)n++;
+ if(sz)n++;
+ if(so)n++;
+ document.getElementById('fbtnC').textContent='🔍 فلترة متقدمة'+(n?' ('+n+')':'');
  document.getElementById('count').textContent=data.length+' عرض';
  let el=document.getElementById('list');
- if(!data.length){el.className='';el.innerHTML='<div class="empty">لا توجد عروض حالياً.</div>';return;}
+ if(!data.length){el.className='';el.innerHTML='<div class="empty">لا توجد عروض مطابقة.</div>';return;}
  el.className='grid';
  el.innerHTML=data.map(x=>`
  <article class="item">
@@ -399,12 +488,32 @@ async function loadProps(){
  renderEstate();
 }
 function renderEstate(){
+ fillSel('fe_district',props.map(x=>x.district),'كل المناطق');
+ fillSel('fe_own',props.map(x=>x.ownership),'كل أنواع الملكية');
  let q=(document.getElementById('search').value||'').trim().toLowerCase();
  let cat=document.getElementById('category').value;
  let data=props.filter(x=>(!q||(x.title+x.id+x.desc+x.district+x.ownership).toLowerCase().includes(q))&&(!cat||x.type===cat)&&(!dealFilter||x.deal===dealFilter));
+ const pmin=numVal('fe_pmin'),pmax=numVal('fe_pmax'),smin=numVal('fe_smin'),smax=numVal('fe_smax');
+ const dist=document.getElementById('fe_district').value;
+ const own=document.getElementById('fe_own').value;
+ const rm=numVal('fe_rooms');
+ data=data.filter(x=>inRange(parseNum(x.price),pmin,pmax)&&inRange(parseNum(x.size),smin,smax)&&(!dist||x.district.trim()===dist)&&(!own||x.ownership.trim()===own)&&(rm==null||(parseNum(x.rooms)!=null&&parseNum(x.rooms)>=rm)));
+ const so=document.getElementById('fe_sort').value;
+ if(so==='pa')data.sort(cmpNum(x=>parseNum(x.price),1));
+ else if(so==='pd')data.sort(cmpNum(x=>parseNum(x.price),-1));
+ else if(so==='sd')data.sort(cmpNum(x=>parseNum(x.size),-1));
+ else if(so==='sa')data.sort(cmpNum(x=>parseNum(x.size),1));
+ let n=0;
+ if(pmin!=null||pmax!=null)n++;
+ if(smin!=null||smax!=null)n++;
+ if(dist)n++;
+ if(own)n++;
+ if(rm!=null)n++;
+ if(so)n++;
+ document.getElementById('fbtnE').textContent='🔍 فلترة متقدمة'+(n?' ('+n+')':'');
  document.getElementById('countE').textContent=data.length+' عقار';
  let el=document.getElementById('listE');
- if(!data.length){el.className='';el.innerHTML='<div class="empty">لا توجد عقارات حالياً.</div>';return;}
+ if(!data.length){el.className='';el.innerHTML='<div class="empty">لا توجد عقارات مطابقة.</div>';return;}
  el.className='grid';
  el.innerHTML=data.map(x=>`
  <article class="item">
@@ -478,12 +587,30 @@ async function deleteProp(id){
  await loadProps();
 }
 
-/* ---------- التبويبات ---------- */
+/* ---------- التبويبات وأيقونات التواصل ---------- */
 function fillCategories(){
  const sel=document.getElementById('category');
  const list=section==='clothes'?CLOTHES_CATS:ESTATE_TYPES;
  const first=section==='clothes'?'كل الأقسام':'كل الأنواع';
  sel.innerHTML='<option value="">'+first+'</option>'+list.map(c=>'<option>'+c+'</option>').join('');
+}
+function updateSocial(){
+ const est=section==='estate';
+ const url=est?FB_URL:TG_URL;
+ const top=document.getElementById('socialTop');
+ const foot=document.getElementById('socialFoot');
+ if(/^https?:\/\//.test(url)){
+  top.href=url;
+  top.innerHTML=est?ICON_FB:ICON_TG;
+  top.title=est?'صفحتنا على فيسبوك':'قناتنا على تيليجرام';
+  top.style.display='inline-flex';
+  foot.href=url;
+  foot.textContent=est?'تابعنا على فيسبوك':'تابعنا على تيليجرام';
+  foot.style.display='inline-block';
+ }else{
+  top.style.display='none';
+  foot.style.display='none';
+ }
 }
 function switchTab(s,b){
  section=s;
@@ -504,11 +631,21 @@ function switchTab(s,b){
  wa.textContent=est?'واتساب: 00963981058943':'واتساب: 00905074462282';
  document.getElementById('search').value='';
  fillCategories();
+ updateSocial();
  render();
 }
 function render(){section==='clothes'?renderClothes():renderEstate();}
 
-/* ---------- الإدارة ---------- */
+/* ---------- الإدارة (مخفية عن الزوار) ---------- */
+let taps=0,tapTimer=null;
+function markTap(){
+ taps++;
+ clearTimeout(tapTimer);
+ tapTimer=setTimeout(()=>{taps=0},2000);
+ if(taps>=5){taps=0;if(!admin)openLogin();}
+}
+function checkHash(){if(location.hash==='#admin'&&!admin)openLogin();}
+window.addEventListener('hashchange',checkHash);
 function openLogin(){document.getElementById('loginModal').classList.add('show')}
 function closeModal(id){document.getElementById(id).classList.remove('show')}
 async function login(){
@@ -527,6 +664,7 @@ async function login(){
  document.getElementById('adminbar').classList.add('show');
  closeModal('loginModal');
  document.getElementById('password').value='';
+ if(location.hash==='#admin')history.replaceState(null,'',location.pathname+location.search);
  render();
 }
 async function logout(){
@@ -547,6 +685,7 @@ function exportData(){
 }
 async function initialize(){
  fillCategories();
+ updateSocial();
  if(CONFIG_READY){
   const {data}=await db.auth.getSession();
   const user=data?.session?.user;
@@ -558,6 +697,7 @@ async function initialize(){
   }
  }
  await Promise.all([loadOffers(),loadProps()]);
+ checkHash();
 }
 initialize();
 </script>
