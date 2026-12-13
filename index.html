@@ -5,14 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="AL-ASSI WHOLESALE MARKET - ملابس بالجملة وعقارات حمص">
 <title>AL-ASSI | WHOLESALE MARKET</title>
-.fgrid,.fgrid .field,.fpanel{min-width:0}
-.fgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
-.fgrid input,.fgrid select{width:100%;min-width:0}
-.range input{flex:1 1 0;width:0;min-width:0}
-@media(max-width:800px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
- <style>
+<style>
 :root{--green:#173d34;--green2:#245548;--gold:#d5bd8a;--ink:#17221f;--muted:#6b7772;--bg:#f5f6f3;--card:#fff;--line:#e3e8e3;--red:#a63c36}
 *{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.55}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer;border:0;border-radius:10px;padding:10px 15px;font-weight:700}
@@ -44,10 +40,12 @@ button{cursor:pointer;border:0;border-radius:10px;padding:10px 15px;font-weight:
 .fbtn{background:white;border:1px solid var(--green);color:var(--green);margin-bottom:14px}
 .fpanel{display:none;background:white;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:18px}
 .fpanel.show{display:block}
-.fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.fgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.fgrid .field,.fpanel{min-width:0;max-width:100%}
+.fgrid input,.fgrid select{width:100%;min-width:0}
 .fgrid .field label{font-size:11px}
 .range{display:flex;gap:6px}
-.range input{flex:1;min-width:0}
+.range input{flex:1 1 0;width:0;min-width:0}
 .frow{display:flex;gap:8px;margin-top:12px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .item{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 5px 18px #12251b08}
@@ -84,7 +82,7 @@ footer strong{color:var(--gold)}
 .admin-actions{display:flex;gap:8px;flex-wrap:wrap}
 .admin-actions button{font-size:12px}
 .note{font-size:12px;color:#66756d;background:#f4f6f3;padding:10px;border-radius:9px;margin-top:12px}
-@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.searchbox{grid-template-columns:1fr 1fr}.searchbox button{grid-column:1/-1}.fgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.searchbox{grid-template-columns:1fr 1fr}.searchbox button{grid-column:1/-1}.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.grid{grid-template-columns:1fr}.photo{height:230px}.searchbox{grid-template-columns:1fr}.searchbox button{grid-column:auto}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.hero{padding:40px 5%}.sectionhead{align-items:start;flex-direction:column}.tab{max-width:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -266,7 +264,7 @@ const SUPABASE_URL='https://rcxgzguyoidrafruqgji.supabase.co';
 const SUPABASE_KEY='sb_publishable_THlifz6D8uE-Pk5wnnFK0g_Dipyj1xg';
 const ADMIN_UID='bda2806f-e309-406e-bdbe-de61451f6f87';
 // روابط التواصل: ضع الرابط كاملاً بين علامتي الاقتباس (يبدأ بـ https://). اتركه فارغاً لإخفاء الأيقونة.
-const FB_URL='https://www.facebook.com/share/1kZQ7X5nHB/?mibextid=wwXIfr';   // رابط صفحة الفيسبوك (تظهر بقسم العقارات)
+const FB_URL='https://www.facebook.com/share/1kZQ7X5nHB/';   // رابط صفحة الفيسبوك (تظهر بقسم العقارات)
 const TG_URL='https://t.me/haydrujen4';   // رابط التلغرام (تظهر بقسم الألبسة)
 
 const CONFIG_READY=SUPABASE_KEY.startsWith('sb_publishable_')&&!SUPABASE_KEY.includes('PASTE_');
