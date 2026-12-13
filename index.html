@@ -172,7 +172,12 @@ footer strong{color:var(--gold)}
    <div class="field"><label>السعر / طريقة التسعير</label><input id="price" placeholder="مثلاً: 4.5 يورو / القطعة"></div>
    <div class="field"><label>الكمية</label><input id="qty" placeholder="مثلاً: 500 قطعة أو 20 كغ"></div>
    <div class="field"><label>المقاسات</label><input id="sizes" placeholder="S - XXL"></div>
-   <div class="field full"><label>رابط صورة العرض</label><input id="image" type="url" placeholder="https://... رابط صورة مباشر"></div>
+   <div class="field full">
+    <label>صورة العرض (ارفع من جهازك أو الصق رابط)</label>
+    <input type="file" accept="image/*" onchange="uploadPhoto(this,'image','imgStatus')">
+    <div class="muted" id="imgStatus"></div>
+    <input id="image" type="url" placeholder="أو الصق رابط صورة مباشر https://...">
+   </div>
    <div class="field"><label>الحالة</label><select id="status"><option>متوفر</option><option>محجوز</option><option>نفد</option></select></div>
    <div class="field full"><label>تفاصيل إضافية</label><textarea id="desc" placeholder="وصف الشروة، نوع القماش، المنشأ، شروط البيع..."></textarea></div>
    <div class="field full"><button class="primary" type="submit">حفظ العرض</button></div>
@@ -193,7 +198,24 @@ footer strong{color:var(--gold)}
    <div class="field"><label>المساحة</label><input id="p_size" placeholder="مثلاً: 120 م²"></div>
    <div class="field"><label>عدد الغرف</label><input id="p_rooms" placeholder="مثلاً: 3"></div>
    <div class="field"><label>السعر</label><input id="p_price" placeholder="مثلاً: 45000 دولار"></div>
-   <div class="field full"><label>رابط صورة العقار</label><input id="p_image" type="url" placeholder="https://... رابط صورة مباشر"></div>
+   <div class="field full">
+    <label>نوع الملكية (اختر من القائمة أو اكتب)</label>
+    <input id="p_own" list="ownList" placeholder="مثلاً: طابو أخضر">
+    <datalist id="ownList">
+     <option value="طابو أخضر">
+     <option value="حكم محكمة">
+     <option value="كاتب بالعدل">
+     <option value="أسهم">
+     <option value="عقد بيع قطعي">
+     <option value="غير مسجل">
+    </datalist>
+   </div>
+   <div class="field full">
+    <label>صورة العقار (ارفع من جهازك أو الصق رابط)</label>
+    <input type="file" accept="image/*" onchange="uploadPhoto(this,'p_image','pImgStatus')">
+    <div class="muted" id="pImgStatus"></div>
+    <input id="p_image" type="url" placeholder="أو الصق رابط صورة مباشر https://...">
+   </div>
    <div class="field"><label>الحالة</label><select id="p_status"><option>متوفر</option><option>محجوز</option><option>مباع</option><option>مؤجر</option></select></div>
    <div class="field full"><label>الوصف</label><textarea id="p_desc" placeholder="الطابق، الإكساء، الاتجاه، تفاصيل إضافية..."></textarea></div>
    <div class="field full"><button class="primary" type="submit">حفظ العقار</button></div>
@@ -217,6 +239,23 @@ const ESTATE_TYPES=['شقة','محل','أرض','مكتب','فيلا','أخرى']
 
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function v(id){return document.getElementById(id).value.trim()}
+
+/* ---------- رفع الصور ---------- */
+async function uploadPhoto(fileInput,targetId,statusId){
+ const f=fileInput.files[0];
+ const st=document.getElementById(statusId);
+ if(!f)return;
+ if(!admin){st.textContent='سجّل دخول الإدارة أولاً';return;}
+ if(f.size>5*1024*1024){st.textContent='الصورة كبيرة، الحد الأقصى 5MB';fileInput.value='';return;}
+ st.textContent='جارٍ رفع الصورة...';
+ const ext=((f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''))||'jpg';
+ const path=Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+ const {error}=await db.storage.from('photos').upload(path,f,{contentType:f.type||'image/jpeg',upsert:false});
+ if(error){console.error(error);st.textContent='فشل الرفع: '+error.message;return;}
+ const {data}=db.storage.from('photos').getPublicUrl(path);
+ document.getElementById(targetId).value=data.publicUrl;
+ st.textContent='تم رفع الصورة ✓';
+}
 
 /* ---------- الألبسة ---------- */
 function fromDb(r){
@@ -274,6 +313,7 @@ function openEditor(){
  if(!admin)return;
  document.getElementById('offerForm').reset();
  document.getElementById('editId').value='';
+ document.getElementById('imgStatus').textContent='';
  document.getElementById('editorTitle').textContent='إضافة شروة جديدة';
  document.getElementById('editModal').classList.add('show');
 }
@@ -296,6 +336,7 @@ function editOffer(id){
  if(!x)return;
  ['name','cat','price','qty','sizes','status','image','desc'].forEach(k=>document.getElementById(k).value=x[k]||'');
  document.getElementById('editId').value=id;
+ document.getElementById('imgStatus').textContent='';
  document.getElementById('editorTitle').textContent='تعديل '+id;
  document.getElementById('editModal').classList.add('show');
 }
@@ -309,10 +350,10 @@ async function deleteOffer(id){
 
 /* ---------- عقارات حمص ---------- */
 function propFromDb(r){
- return {id:r.code||String(r.id),_dbId:r.id,title:r.title||'',type:r.type||'أخرى',deal:r.deal||'بيع',district:r.district||'',size:r.size||'',rooms:r.rooms||'',price:r.price||'',status:r.status||'متوفر',image:r.image_url||'',desc:r.description||''};
+ return {id:r.code||String(r.id),_dbId:r.id,title:r.title||'',type:r.type||'أخرى',deal:r.deal||'بيع',district:r.district||'',size:r.size||'',rooms:r.rooms||'',price:r.price||'',ownership:r.ownership||'',status:r.status||'متوفر',image:r.image_url||'',desc:r.description||''};
 }
 function propToDb(x){
- return {code:x.id,title:x.title,type:x.type,deal:x.deal,district:x.district,size:x.size,rooms:x.rooms,price:x.price,status:x.status,image_url:x.image||null,description:x.desc};
+ return {code:x.id,title:x.title,type:x.type,deal:x.deal,district:x.district,size:x.size,rooms:x.rooms,price:x.price,ownership:x.ownership,status:x.status,image_url:x.image||null,description:x.desc};
 }
 async function loadProps(){
  const el=document.getElementById('listE');
@@ -325,7 +366,7 @@ async function loadProps(){
 function renderEstate(){
  let q=(document.getElementById('search').value||'').trim().toLowerCase();
  let cat=document.getElementById('category').value;
- let data=props.filter(x=>(!q||(x.title+x.id+x.desc+x.district).toLowerCase().includes(q))&&(!cat||x.type===cat)&&(!dealFilter||x.deal===dealFilter));
+ let data=props.filter(x=>(!q||(x.title+x.id+x.desc+x.district+x.ownership).toLowerCase().includes(q))&&(!cat||x.type===cat)&&(!dealFilter||x.deal===dealFilter));
  document.getElementById('countE').textContent=data.length+' عقار';
  let el=document.getElementById('listE');
  if(!data.length){el.className='';el.innerHTML='<div class="empty">لا توجد عقارات حالياً.</div>';return;}
@@ -343,6 +384,7 @@ function renderEstate(){
     <span>📍 ${esc(x.district||'حمص')}</span>
     ${x.size?`<span>📐 ${esc(x.size)}</span>`:''}
     ${x.rooms?`<span>🛏 ${esc(x.rooms)} غرف</span>`:''}
+    ${x.ownership?`<span>📜 ${esc(x.ownership)}</span>`:''}
    </div>
    <div class="price">${esc(x.price||'السعر عند الاستفسار')}</div>
    <div class="muted">${esc(x.desc||'')}</div>
@@ -363,6 +405,7 @@ function openPropEditor(){
  if(!admin)return;
  document.getElementById('propForm').reset();
  document.getElementById('p_editId').value='';
+ document.getElementById('pImgStatus').textContent='';
  document.getElementById('propTitle').textContent='إضافة عقار جديد';
  document.getElementById('propModal').classList.add('show');
 }
@@ -371,7 +414,7 @@ async function saveProp(e){
  if(!admin)return;
  const old=props.find(a=>a.id===document.getElementById('p_editId').value);
  const code=old?old.id:'HM-'+String(Date.now()).slice(-8);
- const x={id:code,title:v('p_title'),type:v('p_type'),deal:v('p_deal'),district:v('p_district'),size:v('p_size'),rooms:v('p_rooms'),price:v('p_price'),status:v('p_status'),image:v('p_image'),desc:v('p_desc')};
+ const x={id:code,title:v('p_title'),type:v('p_type'),deal:v('p_deal'),district:v('p_district'),size:v('p_size'),rooms:v('p_rooms'),price:v('p_price'),ownership:v('p_own'),status:v('p_status'),image:v('p_image'),desc:v('p_desc')};
  const payload=propToDb(x);
  let result;
  if(old&&old._dbId!=null)result=await db.from('properties').update(payload).eq('id',old._dbId);
@@ -383,9 +426,10 @@ async function saveProp(e){
 function editProp(id){
  let x=props.find(a=>a.id===id);
  if(!x)return;
- const map={p_title:'title',p_type:'type',p_deal:'deal',p_district:'district',p_size:'size',p_rooms:'rooms',p_price:'price',p_status:'status',p_image:'image',p_desc:'desc'};
+ const map={p_title:'title',p_type:'type',p_deal:'deal',p_district:'district',p_size:'size',p_rooms:'rooms',p_price:'price',p_own:'ownership',p_status:'status',p_image:'image',p_desc:'desc'};
  Object.keys(map).forEach(k=>document.getElementById(k).value=x[map[k]]||'');
  document.getElementById('p_editId').value=id;
+ document.getElementById('pImgStatus').textContent='';
  document.getElementById('propTitle').textContent='تعديل '+id;
  document.getElementById('propModal').classList.add('show');
 }
