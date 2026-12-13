@@ -236,25 +236,58 @@ const WA='https://wa.me/905074462282';
 const WA_ESTATE='https://wa.me/963981058943';
 const CLOTHES_CATS=['رجالي','نسائي','أطفال','رياضي','متنوع'];
 const ESTATE_TYPES=['شقة','محل','أرض','مكتب','فيلا','أخرى'];
+const PHOTO_MARKER='/storage/v1/object/public/photos/';
 
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function v(id){return document.getElementById(id).value.trim()}
 
-/* ---------- رفع الصور ---------- */
+/* ---------- الصور: ضغط ورفع وحذف ---------- */
+async function compressImage(file,maxSide=1280,quality=0.82){
+ try{
+  const url=URL.createObjectURL(file);
+  const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url;});
+  URL.revokeObjectURL(url);
+  let w=img.naturalWidth,h=img.naturalHeight;
+  const scale=Math.min(1,maxSide/Math.max(w,h));
+  w=Math.round(w*scale);h=Math.round(h*scale);
+  const c=document.createElement('canvas');
+  c.width=w;c.height=h;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+  ctx.drawImage(img,0,0,w,h);
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',quality));
+  if(blob&&blob.size<file.size)return blob;
+ }catch(e){console.warn('compress failed',e);}
+ return null;
+}
+function photoPathFromUrl(url){
+ if(!url||url.indexOf(PHOTO_MARKER)===-1)return null;
+ try{return decodeURIComponent(url.split(PHOTO_MARKER)[1].split('?')[0]);}catch(e){return null;}
+}
+async function removePhoto(url){
+ const p=photoPathFromUrl(url);
+ if(!p||!db)return;
+ const {error}=await db.storage.from('photos').remove([p]);
+ if(error)console.warn('photo delete failed',error);
+}
 async function uploadPhoto(fileInput,targetId,statusId){
  const f=fileInput.files[0];
  const st=document.getElementById(statusId);
  if(!f)return;
  if(!admin){st.textContent='سجّل دخول الإدارة أولاً';return;}
- if(f.size>5*1024*1024){st.textContent='الصورة كبيرة، الحد الأقصى 5MB';fileInput.value='';return;}
+ if(f.size>25*1024*1024){st.textContent='الصورة كبيرة جداً (أكثر من 25MB)';fileInput.value='';return;}
+ st.textContent='جارٍ تجهيز الصورة...';
+ const small=await compressImage(f);
+ const body=small||f;
+ const type=small?'image/jpeg':(f.type||'image/jpeg');
+ const ext=small?'jpg':(((f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''))||'jpg');
  st.textContent='جارٍ رفع الصورة...';
- const ext=((f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''))||'jpg';
  const path=Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
- const {error}=await db.storage.from('photos').upload(path,f,{contentType:f.type||'image/jpeg',upsert:false});
+ const {error}=await db.storage.from('photos').upload(path,body,{contentType:type,upsert:false});
  if(error){console.error(error);st.textContent='فشل الرفع: '+error.message;return;}
  const {data}=db.storage.from('photos').getPublicUrl(path);
  document.getElementById(targetId).value=data.publicUrl;
- st.textContent='تم رفع الصورة ✓';
+ st.textContent='تم رفع الصورة ✓ ('+Math.round(body.size/1024)+' KB)';
 }
 
 /* ---------- الألبسة ---------- */
@@ -284,7 +317,7 @@ function renderClothes(){
  el.innerHTML=data.map(x=>`
  <article class="item">
   <div class="photo">
-   ${x.image?`<img src="${esc(x.image)}" alt="${esc(x.name)}" onerror="this.style.display='none'">`:''}
+   ${x.image?`<img src="${esc(x.image)}" alt="${esc(x.name)}" loading="lazy" onerror="this.style.display='none'">`:''}
    <span class="tag">${esc(x.cat)}</span>
   </div>
   <div class="itembody">
@@ -328,6 +361,7 @@ async function saveOffer(e){
  if(old&&old._dbId!=null)result=await db.from('offers').update(payload).eq('id',old._dbId);
  else result=await db.from('offers').insert(payload);
  if(result.error){console.error(result.error);alert('لم يتم حفظ العرض: '+result.error.message);return;}
+ if(old&&old.image&&old.image!==x.image)await removePhoto(old.image);
  closeModal('editModal');
  await loadOffers();
 }
@@ -345,6 +379,7 @@ async function deleteOffer(id){
  if(!x||!confirm('هل تريد حذف العرض '+id+'؟'))return;
  const {error}=await db.from('offers').delete().eq('id',x._dbId);
  if(error){alert('تعذر حذف العرض: '+error.message);return;}
+ await removePhoto(x.image);
  await loadOffers();
 }
 
@@ -374,7 +409,7 @@ function renderEstate(){
  el.innerHTML=data.map(x=>`
  <article class="item">
   <div class="photo">
-   ${x.image?`<img src="${esc(x.image)}" alt="${esc(x.title)}" onerror="this.style.display='none'">`:''}
+   ${x.image?`<img src="${esc(x.image)}" alt="${esc(x.title)}" loading="lazy" onerror="this.style.display='none'">`:''}
    <span class="tag">${esc(x.type)} • ${esc(x.deal)}</span>
   </div>
   <div class="itembody">
@@ -420,6 +455,7 @@ async function saveProp(e){
  if(old&&old._dbId!=null)result=await db.from('properties').update(payload).eq('id',old._dbId);
  else result=await db.from('properties').insert(payload);
  if(result.error){console.error(result.error);alert('لم يتم حفظ العقار: '+result.error.message);return;}
+ if(old&&old.image&&old.image!==x.image)await removePhoto(old.image);
  closeModal('propModal');
  await loadProps();
 }
@@ -438,6 +474,7 @@ async function deleteProp(id){
  if(!x||!confirm('هل تريد حذف العقار '+id+'؟'))return;
  const {error}=await db.from('properties').delete().eq('id',x._dbId);
  if(error){alert('تعذر حذف العقار: '+error.message);return;}
+ await removePhoto(x.image);
  await loadProps();
 }
 
