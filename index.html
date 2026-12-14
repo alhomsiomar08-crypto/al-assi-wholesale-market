@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="AL-ASSI WHOLESALE MARKET - ملابس بالجملة وعقارات حمص">
+<meta name="description" content="AL-ASSI WHOLESALE MARKET - صفقات تجارية • سيارات • عقارات حمص • ملابس بالجملة">
 <title>AL-ASSI | WHOLESALE MARKET</title>
 <style>
 :root{--green:#173d34;--green2:#245548;--gold:#d5bd8a;--ink:#17221f;--muted:#6b7772;--bg:#f5f6f3;--card:#fff;--line:#e3e8e3;--red:#a63c36}
@@ -18,11 +18,12 @@ button{cursor:pointer;border:0;border-radius:10px;padding:10px 15px;font-weight:
 .brand strong{display:block;letter-spacing:1px;font-size:18px}
 .brand small{color:#d9e5df;letter-spacing:2px;font-size:10px}
 .soc{display:none;width:40px;height:40px;border:1px solid #739086;border-radius:10px;color:white;align-items:center;justify-content:center;text-decoration:none}
-.tabs{background:#112e27;display:flex;gap:8px;padding:10px 5%}
-.tab{flex:1;max-width:220px;background:transparent;color:#cfe0d8;border:1px solid #3f5f54}
+.wab{color:white;text-decoration:none;border:1px solid #739086;border-radius:10px;padding:9px 12px;font-size:13px}
+.tabs{background:#112e27;display:flex;gap:8px;padding:10px 5%;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;padding:10px 18px;background:transparent;color:#cfe0d8;border:1px solid #3f5f54;white-space:nowrap}
 .tab.active{background:var(--gold);color:#25352f;border-color:var(--gold)}
-.hero{background:linear-gradient(115deg,#173d34f5,#173d34d9),url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1800') center/cover;color:white;padding:55px 5% 48px}
-.hero.estate{background:linear-gradient(115deg,#173d34f5,#173d34d9),url('https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1800') center/cover}
+.hero{background:#173d34;color:white;padding:55px 5% 48px}
 .hero-inner{max-width:1100px;margin:auto}
 .eyebrow{color:var(--gold);font-size:12px;letter-spacing:2px;font-weight:bold}
 .hero h1{font-size:clamp(28px,5vw,48px);margin:10px 0}
@@ -49,20 +50,22 @@ button{cursor:pointer;border:0;border-radius:10px;padding:10px 15px;font-weight:
 .frow{display:flex;gap:8px;margin-top:12px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .item{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 5px 18px #12251b08}
-.photo{height:215px;background:#e5e9e5;position:relative}
+.photo{height:215px;background:#e5e9e5;position:relative;cursor:zoom-in}
 .photo img{width:100%;height:100%;object-fit:cover}
 .tag{position:absolute;top:12px;right:12px;background:var(--green);color:white;border-radius:20px;padding:5px 10px;font-size:11px}
+.pcount{position:absolute;bottom:10px;left:10px;background:#000a;color:#fff;border-radius:20px;padding:3px 10px;font-size:11px}
 .itembody{padding:16px}
 .code{color:#8c7951;font-size:11px;font-weight:bold;letter-spacing:1px}
 .item h3{margin:5px 0 8px;font-size:18px}
 .details{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px}
 .price{font-weight:900;font-size:18px;margin:13px 0;color:var(--green)}
-.actions{display:flex;gap:8px}
-.actions a{flex:1;text-decoration:none;text-align:center;background:var(--green);color:white;border-radius:9px;padding:10px;font-size:13px;font-weight:bold}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions a{flex:1;min-width:90px;text-decoration:none;text-align:center;background:var(--green);color:white;border-radius:9px;padding:10px;font-size:13px;font-weight:bold}
 .actions button{background:#edf1ed;color:var(--green);font-size:12px}
-.empty{padding:40px;text-align:center;background:white;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}
+.empty{padding:40px;text-align:center;background:white;border:1px dashed var(--line);border-radius:14px;color:var(--muted);grid-column:1/-1}
 footer{margin-top:55px;background:#112e27;color:#e5eee9;padding:30px 5%;text-align:center}
 footer strong{color:var(--gold)}
+footer a{color:#e8d5a8;text-decoration:none;display:inline-block;margin-top:12px}
 .modal{position:fixed;inset:0;background:#0b1714a8;display:none;align-items:center;justify-content:center;padding:15px;z-index:5}
 .modal.show{display:flex}
 .panel{background:white;border-radius:16px;width:min(620px,100%);max-height:90vh;overflow:auto;padding:22px}
@@ -77,13 +80,24 @@ footer strong{color:var(--gold)}
 .field textarea{min-height:70px}
 .primary{background:var(--green);color:white}
 .danger{background:#f8e9e8;color:var(--red)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}
+.thumb{position:relative;width:78px;height:78px;border-radius:10px;overflow:hidden;border:2px solid var(--line)}
+.thumb.main{border-color:var(--green)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb button{position:absolute;padding:0;width:26px;height:26px;border-radius:50%;font-size:12px;line-height:26px;background:#000b;color:#fff}
+.thumb .x{top:3px;right:3px}
+.thumb .st{bottom:3px;right:3px;background:var(--green)}
+.thumb .badge{position:absolute;bottom:0;left:0;right:0;background:var(--green);color:#fff;font-size:10px;text-align:center}
+.lbbox{background:#fff;border-radius:16px;width:min(900px,100%);padding:12px}
+.lbbox img{max-width:100%;max-height:70vh;display:block;margin:0 auto;border-radius:10px;touch-action:pan-y}
+.lbbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
 .adminbar{display:none;background:#eaf0eb;padding:12px 5%;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .adminbar.show{display:flex}
 .admin-actions{display:flex;gap:8px;flex-wrap:wrap}
 .admin-actions button{font-size:12px}
 .note{font-size:12px;color:#66756d;background:#f4f6f3;padding:10px;border-radius:9px;margin-top:12px}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.searchbox{grid-template-columns:1fr 1fr}.searchbox button{grid-column:1/-1}.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:540px){.grid{grid-template-columns:1fr}.photo{height:230px}.searchbox{grid-template-columns:1fr}.searchbox button{grid-column:auto}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.hero{padding:40px 5%}.sectionhead{align-items:start;flex-direction:column}.tab{max-width:none}}
+@media(max-width:540px){.grid{grid-template-columns:1fr}.photo{height:230px}.searchbox{grid-template-columns:1fr}.searchbox button{grid-column:auto}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.hero{padding:40px 5%}.sectionhead{align-items:start;flex-direction:column}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -95,20 +109,16 @@ footer strong{color:var(--gold)}
  </div>
  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
   <a id="socialTop" class="soc" target="_blank" rel="noopener"></a>
-  <a id="waTop" href="https://wa.me/905074462282" target="_blank" rel="noopener" style="color:white;text-decoration:none;border:1px solid #739086;border-radius:10px;padding:9px 12px;font-size:13px">واتساب: 00905074462282</a>
+  <span id="waBox" style="display:flex;gap:8px;flex-wrap:wrap"></span>
  </div>
 </header>
 
-<nav class="tabs">
- <button class="tab active" onclick="switchTab('clothes',this)">👕 الألبسة بالجملة</button>
- <button class="tab" onclick="switchTab('estate',this)">🏠 عقارات حمص</button>
-</nav>
+<nav class="tabs" id="tabs"></nav>
 
 <div class="adminbar" id="adminbar">
  <strong>وضع الإدارة</strong>
  <div class="admin-actions">
-  <button class="primary" id="btnAddOffer" onclick="openEditor()">＋ إضافة شروة</button>
-  <button class="primary" id="btnAddProp" onclick="openPropEditor()" style="display:none">＋ إضافة عقار</button>
+  <button class="primary" id="btnAdd" onclick="addNew()">＋ إضافة</button>
   <button onclick="exportData()">تصدير البيانات</button>
   <button class="danger" onclick="logout()">تسجيل خروج</button>
  </div>
@@ -116,74 +126,26 @@ footer strong{color:var(--gold)}
 
 <section class="hero" id="hero">
  <div class="hero-inner">
-  <div class="eyebrow" id="heroEyebrow">TURKEY WHOLESALE • STOCK LOTS • CLEARANCE</div>
-  <h1 id="heroTitle">شروات وتصفيات الملابس بالجملة</h1>
-  <p id="heroText">اكتشف عروض الملابس الرجالية والنسائية وملابس الأطفال والملابس الرياضية. تواصل معنا مباشرة للاستفسار عن الكميات والتفاصيل.</p>
+  <div class="eyebrow" id="heroEyebrow"></div>
+  <h1 id="heroTitle"></h1>
+  <p id="heroText"></p>
   <div class="searchbox">
-   <input id="search" placeholder="ابحث باسم الشروة أو كود العرض..." oninput="render()">
+   <input id="search" placeholder="ابحث..." oninput="render()">
    <select id="category" onchange="render()"></select>
    <button onclick="render()">بحث</button>
   </div>
  </div>
 </section>
 
-<main class="wrap">
- <section id="clothesSec">
-  <div class="sectionhead">
-   <div><h2>أحدث الشروات والتصفيات</h2><div class="muted">عروض بالجملة — يتم تحديث التوفر من الإدارة</div></div>
-   <div class="muted" id="count"></div>
-  </div>
-  <div class="filters">
-   <button class="chip active" onclick="setStatus('',this)">الكل</button>
-   <button class="chip" onclick="setStatus('متوفر',this)">متوفر</button>
-   <button class="chip" onclick="setStatus('محجوز',this)">محجوز</button>
-  </div>
-  <button class="fbtn" id="fbtnC" onclick="toggleF('fpC')">🔍 فلترة متقدمة</button>
-  <div class="fpanel" id="fpC">
-   <div class="fgrid">
-    <div class="field"><label>السعر (من - إلى)</label><div class="range"><input id="fc_pmin" inputmode="decimal" placeholder="من" oninput="render()"><input id="fc_pmax" inputmode="decimal" placeholder="إلى" oninput="render()"></div></div>
-    <div class="field"><label>الكمية (من - إلى)</label><div class="range"><input id="fc_qmin" inputmode="decimal" placeholder="من" oninput="render()"><input id="fc_qmax" inputmode="decimal" placeholder="إلى" oninput="render()"></div></div>
-    <div class="field"><label>المقاس</label><input id="fc_sizes" placeholder="مثلاً: XL" oninput="render()"></div>
-    <div class="field"><label>الترتيب</label><select id="fc_sort" onchange="render()"><option value="">الأحدث أولاً</option><option value="pa">السعر: الأقل أولاً</option><option value="pd">السعر: الأعلى أولاً</option><option value="qd">الكمية: الأكبر أولاً</option></select></div>
-   </div>
-   <div class="frow"><button class="danger" onclick="clearF('C')">مسح الفلاتر</button></div>
-  </div>
-  <div id="list" class="grid"></div>
- </section>
-
- <section id="estateSec" style="display:none">
-  <div class="sectionhead">
-   <div><h2>عقارات حمص</h2><div class="muted">بيع وإيجار — تواصل معنا للاستفسار والمعاينة</div></div>
-   <div class="muted" id="countE"></div>
-  </div>
-  <div class="filters">
-   <button class="chip active" onclick="setDeal('',this)">الكل</button>
-   <button class="chip" onclick="setDeal('بيع',this)">للبيع</button>
-   <button class="chip" onclick="setDeal('إيجار',this)">للإيجار</button>
-  </div>
-  <button class="fbtn" id="fbtnE" onclick="toggleF('fpE')">🔍 فلترة متقدمة</button>
-  <div class="fpanel" id="fpE">
-   <div class="fgrid">
-    <div class="field"><label>السعر (من - إلى)</label><div class="range"><input id="fe_pmin" inputmode="decimal" placeholder="من" oninput="render()"><input id="fe_pmax" inputmode="decimal" placeholder="إلى" oninput="render()"></div></div>
-    <div class="field"><label>المساحة (من - إلى)</label><div class="range"><input id="fe_smin" inputmode="decimal" placeholder="من" oninput="render()"><input id="fe_smax" inputmode="decimal" placeholder="إلى" oninput="render()"></div></div>
-    <div class="field"><label>الموقع / المنطقة</label><select id="fe_district" onchange="render()"></select></div>
-    <div class="field"><label>نوع الملكية</label><select id="fe_own" onchange="render()"></select></div>
-    <div class="field"><label>الغرف (على الأقل)</label><select id="fe_rooms" onchange="render()"><option value="">أي عدد</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option><option value="5">5+</option></select></div>
-    <div class="field"><label>الترتيب</label><select id="fe_sort" onchange="render()"><option value="">الأحدث أولاً</option><option value="pa">السعر: الأقل أولاً</option><option value="pd">السعر: الأعلى أولاً</option><option value="sd">المساحة: الأكبر أولاً</option><option value="sa">المساحة: الأصغر أولاً</option></select></div>
-   </div>
-   <div class="frow"><button class="danger" onclick="clearF('E')">مسح الفلاتر</button></div>
-  </div>
-  <div id="listE" class="grid"></div>
- </section>
-</main>
+<main class="wrap" id="app"></main>
 
 <footer>
  <strong>AL-ASSI WHOLESALE MARKET</strong><br>
- ملابس بالجملة • عقارات حمص<br>
- <a href="https://wa.me/905074462282" target="_blank" rel="noopener" style="display:inline-block;margin-top:12px;color:#e8d5a8;text-decoration:none">ملابس: 00905074462282</a>
+ صفقات تجارية • سيارات • عقارات حمص • ملابس بالجملة<br>
+ <a href="https://wa.me/963981058943" target="_blank" rel="noopener">واتساب سوريا: 00963981058943</a>
  &nbsp;•&nbsp;
- <a href="https://wa.me/963981058943" target="_blank" rel="noopener" style="display:inline-block;margin-top:12px;color:#e8d5a8;text-decoration:none">عقارات: 00963981058943</a>
- <br><a id="socialFoot" target="_blank" rel="noopener" style="display:none;margin-top:10px;color:#e8d5a8;text-decoration:none"></a>
+ <a href="https://wa.me/905074462282" target="_blank" rel="noopener">واتساب تركيا: 00905074462282</a>
+ <br><a id="socialFoot" target="_blank" rel="noopener" style="display:none"></a>
 </footer>
 
 <div class="modal" id="loginModal">
@@ -196,65 +158,26 @@ footer strong{color:var(--gold)}
  </div>
 </div>
 
-<div class="modal" id="editModal">
+<div class="modal" id="formModal">
  <div class="panel">
-  <div class="panelhead"><h2 id="editorTitle">إضافة شروة جديدة</h2><button class="close" onclick="closeModal('editModal')">✕</button></div>
-  <form id="offerForm" class="formgrid" onsubmit="saveOffer(event)">
-   <input type="hidden" id="editId">
-   <div class="field"><label>اسم الشروة *</label><input id="name" required placeholder="مثلاً: شروة أطقم رجالي"></div>
-   <div class="field"><label>القسم</label><select id="cat"><option>رجالي</option><option>نسائي</option><option>أطفال</option><option>رياضي</option><option>متنوع</option></select></div>
-   <div class="field"><label>السعر (اكتب الرقم أولاً)</label><input id="price" placeholder="مثلاً: 4.5 يورو / القطعة"></div>
-   <div class="field"><label>الكمية (اكتب الرقم أولاً)</label><input id="qty" placeholder="مثلاً: 500 قطعة"></div>
-   <div class="field"><label>المقاسات</label><input id="sizes" placeholder="S - XXL"></div>
-   <div class="field full">
-    <label>صورة العرض (ارفع من جهازك أو الصق رابط)</label>
-    <input type="file" accept="image/*" onchange="uploadPhoto(this,'image','imgStatus')">
-    <div class="muted" id="imgStatus"></div>
-    <input id="image" type="url" placeholder="أو الصق رابط صورة مباشر https://...">
-   </div>
-   <div class="field"><label>الحالة</label><select id="status"><option>متوفر</option><option>محجوز</option><option>نفد</option></select></div>
-   <div class="field full"><label>تفاصيل إضافية</label><textarea id="desc" placeholder="وصف الشروة، نوع القماش، المنشأ، شروط البيع..."></textarea></div>
-   <div class="field full"><button class="primary" type="submit">حفظ العرض</button></div>
+  <div class="panelhead"><h2 id="formTitle"></h2><button class="close" onclick="closeForm()">✕</button></div>
+  <form id="formEl" class="formgrid" onsubmit="saveItem(event)">
+   <div id="formFields" style="display:contents"></div>
+   <div class="field full"><button class="primary" type="submit" id="saveBtn">حفظ</button></div>
   </form>
-  <div class="note">الكود المرجعي يُنشأ تلقائياً. اكتب السعر والكمية بالرقم أولاً (مثل 4.5 يورو) لتعمل الفلترة بشكل صحيح.</div>
+  <div class="note">الكود المرجعي يُنشأ تلقائياً. الصور تُضغط تلقائياً قبل الرفع. اكتب السعر والأرقام بالرقم أولاً (مثل 45000 دولار) لتعمل الفلترة بشكل صحيح.</div>
  </div>
 </div>
 
-<div class="modal" id="propModal">
- <div class="panel">
-  <div class="panelhead"><h2 id="propTitle">إضافة عقار جديد</h2><button class="close" onclick="closeModal('propModal')">✕</button></div>
-  <form id="propForm" class="formgrid" onsubmit="saveProp(event)">
-   <input type="hidden" id="p_editId">
-   <div class="field full"><label>عنوان العقار *</label><input id="p_title" required placeholder="مثلاً: شقة 3 غرف بحي الوعر"></div>
-   <div class="field"><label>النوع</label><select id="p_type"><option>شقة</option><option>محل</option><option>أرض</option><option>مكتب</option><option>فيلا</option><option>أخرى</option></select></div>
-   <div class="field"><label>بيع أو إيجار</label><select id="p_deal"><option>بيع</option><option>إيجار</option></select></div>
-   <div class="field"><label>المنطقة بحمص</label><input id="p_district" placeholder="مثلاً: الوعر، الإنشاءات، الحمراء"></div>
-   <div class="field"><label>المساحة (اكتب الرقم أولاً)</label><input id="p_size" placeholder="مثلاً: 120 م²"></div>
-   <div class="field"><label>عدد الغرف</label><input id="p_rooms" placeholder="مثلاً: 3"></div>
-   <div class="field"><label>السعر (اكتب الرقم أولاً)</label><input id="p_price" placeholder="مثلاً: 45000 دولار"></div>
-   <div class="field full">
-    <label>نوع الملكية (اختر من القائمة أو اكتب)</label>
-    <input id="p_own" list="ownList" placeholder="مثلاً: طابو أخضر">
-    <datalist id="ownList">
-     <option value="طابو أخضر">
-     <option value="حكم محكمة">
-     <option value="كاتب بالعدل">
-     <option value="أسهم">
-     <option value="عقد بيع قطعي">
-     <option value="غير مسجل">
-    </datalist>
-   </div>
-   <div class="field full">
-    <label>صورة العقار (ارفع من جهازك أو الصق رابط)</label>
-    <input type="file" accept="image/*" onchange="uploadPhoto(this,'p_image','pImgStatus')">
-    <div class="muted" id="pImgStatus"></div>
-    <input id="p_image" type="url" placeholder="أو الصق رابط صورة مباشر https://...">
-   </div>
-   <div class="field"><label>الحالة</label><select id="p_status"><option>متوفر</option><option>محجوز</option><option>مباع</option><option>مؤجر</option></select></div>
-   <div class="field full"><label>الوصف</label><textarea id="p_desc" placeholder="الطابق، الإكساء، الاتجاه، تفاصيل إضافية..."></textarea></div>
-   <div class="field full"><button class="primary" type="submit">حفظ العقار</button></div>
-  </form>
-  <div class="note">الكود المرجعي يُنشأ تلقائياً. اكتب السعر والمساحة بالرقم أولاً (مثل 45000 دولار) لتعمل الفلترة بشكل صحيح.</div>
+<div class="modal" id="lbModal">
+ <div class="lbbox">
+  <img id="lbImg" alt="">
+  <div class="lbbar">
+   <button class="chip" onclick="lbMove(1)">التالية</button>
+   <span class="muted" id="lbCount"></span>
+   <button class="chip" onclick="lbMove(-1)">السابقة</button>
+   <button class="close" onclick="closeModal('lbModal')">إغلاق</button>
+  </div>
  </div>
 </div>
 
@@ -264,22 +187,164 @@ const SUPABASE_URL='https://rcxgzguyoidrafruqgji.supabase.co';
 const SUPABASE_KEY='sb_publishable_THlifz6D8uE-Pk5wnnFK0g_Dipyj1xg';
 const ADMIN_UID='bda2806f-e309-406e-bdbe-de61451f6f87';
 // روابط التواصل: ضع الرابط كاملاً بين علامتي الاقتباس (يبدأ بـ https://). اتركه فارغاً لإخفاء الأيقونة.
-const FB_URL='https://www.facebook.com/share/1kZQ7X5nHB/';   // رابط صفحة الفيسبوك (تظهر بقسم العقارات)
-const TG_URL='https://t.me/haydrujen4';   // رابط التلغرام (تظهر بقسم الألبسة)
+const FB_URL='https://www.facebook.com/share/1kZQ7X5nHB/';   // فيسبوك (يظهر بقسم العقارات)
+const TG_URL='https://t.me/haydrujen4';   // تيليجرام (يظهر بقسم الألبسة)
 
 const CONFIG_READY=SUPABASE_KEY.startsWith('sb_publishable_')&&!SUPABASE_KEY.includes('PASTE_');
 const db=CONFIG_READY?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
-let admin=false,statusFilter='',dealFilter='',offers=[],props=[],section='clothes';
-const WA='https://wa.me/905074462282';
-const WA_ESTATE='https://wa.me/963981058943';
-const CLOTHES_CATS=['رجالي','نسائي','أطفال','رياضي','متنوع'];
-const ESTATE_TYPES=['شقة','محل','أرض','مكتب','فيلا','أخرى'];
 const PHOTO_MARKER='/storage/v1/object/public/photos/';
+const MAX_IMG=6;
+const WA_SY=['سوريا','963981058943'];
+const WA_TR=['تركيا','905074462282'];
 const ICON_FB='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>';
 const ICON_TG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>';
+const OWN_LIST=['طابو أخضر','حكم محكمة','كاتب بالعدل','أسهم','عقد بيع قطعي','غير مسجل'];
+const BRANDS=['تويوتا','هيونداي','كيا','مرسيدس','بي إم دبليو','أودي','فولكس فاغن','نيسان','ميتسوبيشي','سوزوكي','هوندا','مازدا','شيفروليه','فورد','رينو','بيجو','سكودا','أوبل','جيلي','شيري','أخرى'];
+
+/* ---------- تعريف الأقسام ---------- */
+const SECTIONS={
+ deals:{
+  key:'deals',table:'deals',prefix:'CD',tab:'صفقات تجارية',item:'الصفقة',unit:'صفقة',addLabel:'＋ إضافة صفقة',addTitle:'إضافة صفقة جديدة',
+  eyebrow:'COMMERCIAL DEALS • LIQUIDATION • PARTNERSHIPS',title:'صفقات تجارية مميزة',
+  text:'تصفيات مخزون، محلات للتقبيل، معدات، فرص شراكة واستثمار. تواصل معنا مباشرة للتفاصيل.',
+  img:'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=1800',
+  head:'أحدث الصفقات',sub:'عروض تجارية — التحديث من الإدارة',search:'ابحث عن صفقة أو كود أو موقع...',
+  hero:{field:'category',all:'كل التصنيفات',opts:['تصفية مخزون','تقبيل محل','معدات وتجهيزات','شراكة واستثمار','وكالات وتوزيع','مواد أولية وجملة','مستودعات ومعامل','أخرى']},
+  chips:{field:'deal',list:[['','الكل'],['بيع','بيع'],['إيجار','إيجار'],['شراكة','شراكة'],['طلب شراء','مطلوب']]},
+  wa:[WA_SY,WA_TR],social:null,
+  searchIn:['title','id','description','location','category'],
+  fields:[
+   {col:'title',label:'عنوان الصفقة *',type:'text',req:1,full:1,ph:'مثلاً: تصفية مخزون ملابس شتوية'},
+   {col:'category',label:'التصنيف',type:'select',opts:['تصفية مخزون','تقبيل محل','معدات وتجهيزات','شراكة واستثمار','وكالات وتوزيع','مواد أولية وجملة','مستودعات ومعامل','أخرى']},
+   {col:'deal',label:'نوع الصفقة',type:'select',opts:['بيع','إيجار','شراكة','طلب شراء']},
+   {col:'location',label:'الموقع',type:'text',ph:'مثلاً: حمص، إسطنبول'},
+   {col:'price',label:'السعر / رأس المال (اكتب الرقم أولاً)',type:'text',ph:'مثلاً: 15000 دولار'},
+   {col:'quantity',label:'الكمية / الحجم (اكتب الرقم أولاً)',type:'text',ph:'مثلاً: 3000 قطعة'},
+   {type:'photos'},
+   {col:'status',label:'الحالة',type:'select',opts:['متوفر','محجوز','منتهي']},
+   {col:'description',label:'التفاصيل',type:'textarea',full:1,ph:'وصف الصفقة وشروطها...'}
+  ],
+  filters:[
+   {t:'range',id:'price',label:'السعر (من - إلى)',f:'price'},
+   {t:'range',id:'qty',label:'الكمية (من - إلى)',f:'quantity'},
+   {t:'select',id:'loc',label:'الموقع',f:'location',all:'كل المواقع'},
+   {t:'sort',id:'sort',opts:[['','الأحدث أولاً'],['price:1','السعر: الأقل أولاً'],['price:-1','السعر: الأعلى أولاً']]}
+  ],
+  tag:x=>[x.category,x.deal].filter(Boolean).join(' • '),
+  details:x=>['📍 '+(x.location||'—'),x.quantity&&'📦 '+x.quantity]
+ },
+ cars:{
+  key:'cars',table:'cars',prefix:'CR',tab:'سيارات',item:'السيارة',unit:'سيارة',addLabel:'＋ إضافة سيارة',addTitle:'إضافة سيارة جديدة',
+  eyebrow:'CARS • SALE • RENT',title:'سيارات للبيع والإيجار',
+  text:'سيارات جديدة ومستعملة للبيع والإيجار وطلبات الشراء. تواصل معنا مباشرة للمعاينة.',
+  img:'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1800',
+  head:'أحدث السيارات',sub:'بيع وشراء وإيجار — التحديث من الإدارة',search:'ابحث بالماركة أو الموديل أو المدينة...',
+  hero:{field:'brand',all:'كل الماركات',opts:null},
+  chips:{field:'deal',list:[['','الكل'],['بيع','للبيع'],['إيجار','للإيجار'],['مطلوب','مطلوب']]},
+  wa:[WA_SY,WA_TR],social:null,
+  searchIn:['title','id','description','brand','model','city','color'],
+  fields:[
+   {col:'title',label:'عنوان الإعلان *',type:'text',req:1,full:1,ph:'مثلاً: كيا سبورتاج 2019 فل'},
+   {col:'brand',label:'الماركة',type:'text',list:BRANDS,ph:'مثلاً: كيا'},
+   {col:'model',label:'الموديل',type:'text',ph:'مثلاً: سبورتاج'},
+   {col:'model_year',label:'سنة الصنع',type:'text',ph:'مثلاً: 2019'},
+   {col:'mileage',label:'الممشى (كم)',type:'text',ph:'مثلاً: 85000'},
+   {col:'gearbox',label:'ناقل الحركة',type:'select',opts:['أوتوماتيك','عادي','نصف أوتوماتيك']},
+   {col:'fuel',label:'الوقود',type:'select',opts:['بنزين','ديزل','هايبرد','كهرباء','غاز']},
+   {col:'color',label:'اللون',type:'text',ph:'مثلاً: أبيض'},
+   {col:'car_condition',label:'الحالة العامة',type:'select',opts:['مستعملة','جديدة']},
+   {col:'deal',label:'نوع الإعلان',type:'select',opts:['بيع','إيجار','مطلوب']},
+   {col:'city',label:'المدينة',type:'text',ph:'مثلاً: حمص'},
+   {col:'price',label:'السعر (اكتب الرقم أولاً)',type:'text',ph:'مثلاً: 14000 دولار'},
+   {type:'photos'},
+   {col:'status',label:'الحالة',type:'select',opts:['متوفر','محجوز','مباع','مؤجر']},
+   {col:'description',label:'التفاصيل',type:'textarea',full:1,ph:'الفحص، الصيانة، الملحقات، شروط الإيجار...'}
+  ],
+  filters:[
+   {t:'range',id:'price',label:'السعر (من - إلى)',f:'price'},
+   {t:'range',id:'year',label:'سنة الصنع (من - إلى)',f:'model_year'},
+   {t:'range',id:'km',label:'الممشى (من - إلى)',f:'mileage'},
+   {t:'select',id:'gear',label:'ناقل الحركة',f:'gearbox',all:'الكل'},
+   {t:'select',id:'fuel',label:'الوقود',f:'fuel',all:'الكل'},
+   {t:'select',id:'city',label:'المدينة',f:'city',all:'كل المدن'},
+   {t:'sort',id:'sort',opts:[['','الأحدث أولاً'],['price:1','السعر: الأقل أولاً'],['price:-1','السعر: الأعلى أولاً'],['model_year:-1','الأحدث موديلاً'],['mileage:1','الأقل ممشى']]}
+  ],
+  tag:x=>[x.deal,x.car_condition].filter(Boolean).join(' • '),
+  details:x=>[x.model_year&&'📅 '+x.model_year,x.mileage&&'🛣 '+x.mileage+' كم',x.gearbox,x.fuel,x.city&&'📍 '+x.city,x.color]
+ },
+ estate:{
+  key:'estate',table:'properties',prefix:'HM',tab:'عقارات حمص',item:'العقار',unit:'عقار',addLabel:'＋ إضافة عقار',addTitle:'إضافة عقار جديد',
+  eyebrow:'HOMS REAL ESTATE • SALE • RENT',title:'عقارات حمص للبيع والإيجار',
+  text:'شقق ومحلات وأراضٍ ومكاتب في مختلف مناطق حمص. تواصل معنا مباشرة للاستفسار والمعاينة.',
+  img:'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1800',
+  head:'عقارات حمص',sub:'بيع وإيجار — تواصل معنا للاستفسار والمعاينة',search:'ابحث بعنوان العقار أو المنطقة أو الكود...',
+  hero:{field:'type',all:'كل الأنواع',opts:['شقة','محل','أرض','مكتب','فيلا','أخرى']},
+  chips:{field:'deal',list:[['','الكل'],['بيع','للبيع'],['إيجار','للإيجار']]},
+  wa:[WA_SY],social:'fb',
+  searchIn:['title','id','description','district','ownership'],
+  fields:[
+   {col:'title',label:'عنوان العقار *',type:'text',req:1,full:1,ph:'مثلاً: شقة 3 غرف بحي الوعر'},
+   {col:'type',label:'النوع',type:'select',opts:['شقة','محل','أرض','مكتب','فيلا','أخرى']},
+   {col:'deal',label:'بيع أو إيجار',type:'select',opts:['بيع','إيجار']},
+   {col:'district',label:'المنطقة بحمص',type:'text',ph:'مثلاً: الوعر، الإنشاءات، الحمراء'},
+   {col:'size',label:'المساحة (اكتب الرقم أولاً)',type:'text',ph:'مثلاً: 120 م²'},
+   {col:'rooms',label:'عدد الغرف',type:'text',ph:'مثلاً: 3'},
+   {col:'price',label:'السعر (اكتب الرقم أولاً)',type:'text',ph:'مثلاً: 45000 دولار'},
+   {col:'ownership',label:'نوع الملكية (اختر من القائمة أو اكتب)',type:'text',full:1,list:OWN_LIST,ph:'مثلاً: طابو أخضر'},
+   {type:'photos'},
+   {col:'status',label:'الحالة',type:'select',opts:['متوفر','محجوز','مباع','مؤجر']},
+   {col:'description',label:'الوصف',type:'textarea',full:1,ph:'الطابق، الإكساء، الاتجاه، تفاصيل إضافية...'}
+  ],
+  filters:[
+   {t:'range',id:'price',label:'السعر (من - إلى)',f:'price'},
+   {t:'range',id:'size',label:'المساحة (من - إلى)',f:'size'},
+   {t:'select',id:'district',label:'الموقع / المنطقة',f:'district',all:'كل المناطق'},
+   {t:'select',id:'own',label:'نوع الملكية',f:'ownership',all:'كل أنواع الملكية'},
+   {t:'minnum',id:'rooms',label:'الغرف (على الأقل)',f:'rooms'},
+   {t:'sort',id:'sort',opts:[['','الأحدث أولاً'],['price:1','السعر: الأقل أولاً'],['price:-1','السعر: الأعلى أولاً'],['size:-1','المساحة: الأكبر أولاً'],['size:1','المساحة: الأصغر أولاً']]}
+  ],
+  tag:x=>[x.type,x.deal].filter(Boolean).join(' • '),
+  details:x=>['📍 '+(x.district||'حمص'),x.size&&'📐 '+x.size,x.rooms&&'🛏 '+x.rooms+' غرف',x.ownership&&'📜 '+x.ownership]
+ },
+ clothes:{
+  key:'clothes',table:'offers',prefix:'AA',tab:'الألبسة بالجملة',item:'العرض',unit:'عرض',addLabel:'＋ إضافة شروة',addTitle:'إضافة شروة جديدة',
+  eyebrow:'TURKEY WHOLESALE • STOCK LOTS • CLEARANCE',title:'شروات وتصفيات الملابس بالجملة',
+  text:'اكتشف عروض الملابس الرجالية والنسائية وملابس الأطفال والملابس الرياضية. تواصل معنا مباشرة للاستفسار عن الكميات والتفاصيل.',
+  img:'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1800',
+  head:'أحدث الشروات والتصفيات',sub:'عروض بالجملة — يتم تحديث التوفر من الإدارة',search:'ابحث باسم الشروة أو كود العرض...',
+  hero:{field:'category',all:'كل الأقسام',opts:['رجالي','نسائي','أطفال','رياضي','متنوع']},
+  chips:{field:'status',list:[['','الكل'],['متوفر','متوفر'],['محجوز','محجوز']]},
+  wa:[WA_TR],social:'tg',
+  searchIn:['title','id','description'],
+  fields:[
+   {col:'title',label:'اسم الشروة *',type:'text',req:1,ph:'مثلاً: شروة أطقم رجالي'},
+   {col:'category',label:'القسم',type:'select',opts:['رجالي','نسائي','أطفال','رياضي','متنوع']},
+   {col:'price',label:'السعر (اكتب الرقم أولاً)',type:'text',ph:'مثلاً: 4.5 يورو / القطعة'},
+   {col:'quantity',label:'الكمية (اكتب الرقم أولاً)',type:'text',ph:'مثلاً: 500 قطعة'},
+   {col:'sizes',label:'المقاسات',type:'text',ph:'S - XXL'},
+   {type:'photos'},
+   {col:'status',label:'الحالة',type:'select',opts:['متوفر','محجوز','نفد']},
+   {col:'description',label:'تفاصيل إضافية',type:'textarea',full:1,ph:'وصف الشروة، نوع القماش، المنشأ، شروط البيع...'}
+  ],
+  filters:[
+   {t:'range',id:'price',label:'السعر (من - إلى)',f:'price'},
+   {t:'range',id:'qty',label:'الكمية (من - إلى)',f:'quantity'},
+   {t:'text',id:'sizes',label:'المقاس',f:'sizes',ph:'مثلاً: XL'},
+   {t:'sort',id:'sort',opts:[['','الأحدث أولاً'],['price:1','السعر: الأقل أولاً'],['price:-1','السعر: الأعلى أولاً'],['quantity:-1','الكمية: الأكبر أولاً']]}
+  ],
+  tag:x=>x.category||'متنوع',
+  details:x=>['📦 '+(x.quantity||'الكمية عند الاستفسار'),'📏 '+(x.sizes||'مقاسات متنوعة')]
+ }
+};
+const ORDER=['deals','cars','estate','clothes'];
+const DATA={deals:[],cars:[],estate:[],clothes:[]};
+const chipVal={deals:'',cars:'',estate:'',clothes:''};
+let admin=false,section='clothes';
+let formSec=null,formOld=null,formImages=[],pendingUploads=[];
+let lbImgs=[],lbI=0;
 
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function v(id){return document.getElementById(id).value.trim()}
+function val(id){const e=document.getElementById(id);return e?e.value.trim():''}
 
 /* ---------- أدوات الفلترة ---------- */
 function parseNum(s){
@@ -308,15 +373,44 @@ function cmpNum(getter,dir){
 }
 function fillSel(id,vals,label){
  const el=document.getElementById(id);
+ if(!el)return;
  const cur=el.value;
  const uniq=[...new Set(vals.map(s=>String(s||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
  el.innerHTML='<option value="">'+label+'</option>'+uniq.map(u=>'<option>'+esc(u)+'</option>').join('');
  if(uniq.indexOf(cur)!==-1)el.value=cur;
 }
 function toggleF(id){document.getElementById(id).classList.toggle('show')}
-function clearF(kind){
- const ids=kind==='C'?['fc_pmin','fc_pmax','fc_qmin','fc_qmax','fc_sizes','fc_sort']:['fe_pmin','fe_pmax','fe_smin','fe_smax','fe_district','fe_own','fe_rooms','fe_sort'];
- ids.forEach(i=>document.getElementById(i).value='');
+function clearF(k){
+ document.querySelectorAll('#fp_'+k+' input,#fp_'+k+' select').forEach(e=>{e.value=''});
+ render();
+}
+
+/* ---------- بناء الواجهة ---------- */
+function filterHtml(k,f){
+ const id='f_'+k+'_'+f.id;
+ if(f.t==='range')return '<div class="field"><label>'+f.label+'</label><div class="range"><input id="'+id+'_min" inputmode="decimal" placeholder="من" oninput="render()"><input id="'+id+'_max" inputmode="decimal" placeholder="إلى" oninput="render()"></div></div>';
+ if(f.t==='text')return '<div class="field"><label>'+f.label+'</label><input id="'+id+'" placeholder="'+(f.ph||'')+'" oninput="render()"></div>';
+ if(f.t==='minnum')return '<div class="field"><label>'+f.label+'</label><select id="'+id+'" onchange="render()"><option value="">أي عدد</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option><option value="5">5+</option></select></div>';
+ if(f.t==='select')return '<div class="field"><label>'+f.label+'</label><select id="'+id+'" onchange="render()"></select></div>';
+ return '<div class="field"><label>الترتيب</label><select id="'+id+'" onchange="render()">'+f.opts.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('')+'</select></div>';
+}
+function sectionHtml(s){
+ const k=s.key;
+ return '<section id="sec_'+k+'" style="display:none">'
+ +'<div class="sectionhead"><div><h2>'+s.head+'</h2><div class="muted">'+s.sub+'</div></div><div class="muted" id="count_'+k+'"></div></div>'
+ +'<div class="filters" id="chips_'+k+'">'+s.chips.list.map((c,i)=>'<button class="chip'+(i===0?' active':'')+'" onclick="setChip(\''+k+'\','+i+',this)">'+c[1]+'</button>').join('')+'</div>'
+ +'<button class="fbtn" id="fbtn_'+k+'" onclick="toggleF(\'fp_'+k+'\')">🔍 فلترة متقدمة</button>'
+ +'<div class="fpanel" id="fp_'+k+'"><div class="fgrid">'+s.filters.map(f=>filterHtml(k,f)).join('')+'</div><div class="frow"><button class="danger" onclick="clearF(\''+k+'\')">مسح الفلاتر</button></div></div>'
+ +'<div id="list_'+k+'" class="grid"></div></section>';
+}
+function buildUI(){
+ document.getElementById('tabs').innerHTML=ORDER.map(k=>'<button class="tab" id="tab_'+k+'" onclick="switchTab(\''+k+'\')">'+SECTIONS[k].tab+'</button>').join('');
+ document.getElementById('app').innerHTML=ORDER.map(k=>sectionHtml(SECTIONS[k])).join('');
+}
+function setChip(k,i,btn){
+ chipVal[k]=SECTIONS[k].chips.list[i][0];
+ btn.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
+ btn.classList.add('active');
  render();
 }
 
@@ -349,295 +443,281 @@ async function removePhoto(url){
  const {error}=await db.storage.from('photos').remove([p]);
  if(error)console.warn('photo delete failed',error);
 }
-async function uploadPhoto(fileInput,targetId,statusId){
- const f=fileInput.files[0];
- const st=document.getElementById(statusId);
- if(!f)return;
- if(!admin){st.textContent='سجّل دخول الإدارة أولاً';return;}
- if(f.size>25*1024*1024){st.textContent='الصورة كبيرة جداً (أكثر من 25MB)';fileInput.value='';return;}
- st.textContent='جارٍ تجهيز الصورة...';
+async function uploadOne(f){
  const small=await compressImage(f);
  const body=small||f;
  const type=small?'image/jpeg':(f.type||'image/jpeg');
  const ext=small?'jpg':(((f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''))||'jpg');
- st.textContent='جارٍ رفع الصورة...';
  const path=Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
  const {error}=await db.storage.from('photos').upload(path,body,{contentType:type,upsert:false});
- if(error){console.error(error);st.textContent='فشل الرفع: '+error.message;return;}
+ if(error){console.error(error);return {error:error.message};}
  const {data}=db.storage.from('photos').getPublicUrl(path);
- document.getElementById(targetId).value=data.publicUrl;
- st.textContent='تم رفع الصورة ✓ ('+Math.round(body.size/1024)+' KB)';
+ return {url:data.publicUrl,size:body.size};
+}
+async function addFiles(inp){
+ const files=[...inp.files];
+ if(!files.length)return;
+ const st=document.getElementById('photoStatus');
+ if(!admin){st.textContent='سجّل دخول الإدارة أولاً';inp.value='';return;}
+ let done=0,saved=0;
+ for(const f of files){
+  if(formImages.length>=MAX_IMG){st.textContent='وصلت للحد الأقصى ('+MAX_IMG+' صور)';break;}
+  if(f.size>25*1024*1024){st.textContent='صورة كبيرة جداً (أكثر من 25MB) تم تجاهلها';continue;}
+  st.textContent='جارٍ تجهيز ورفع الصورة '+(done+1)+' من '+files.length+'...';
+  const r=await uploadOne(f);
+  done++;
+  if(r.error){st.textContent='فشل الرفع: '+r.error;continue;}
+  formImages.push(r.url);pendingUploads.push(r.url);saved+=r.size;
+  renderThumbs();
+ }
+ inp.value='';
+ if(saved)st.textContent='تم الرفع ✓ (الصور مضغوطة تلقائياً، الحجم الكلي '+Math.round(saved/1024)+' KB)';
+}
+function addUrl(){
+ const el=document.getElementById('photoUrl');
+ const u=el.value.trim();
+ const st=document.getElementById('photoStatus');
+ if(!/^https?:\/\//.test(u)){st.textContent='الصق رابطاً صحيحاً يبدأ بـ https://';return;}
+ if(formImages.length>=MAX_IMG){st.textContent='وصلت للحد الأقصى ('+MAX_IMG+' صور)';return;}
+ formImages.push(u);el.value='';st.textContent='';renderThumbs();
+}
+function renderThumbs(){
+ const el=document.getElementById('thumbs');
+ if(!el)return;
+ el.innerHTML=formImages.map((u,i)=>'<div class="thumb'+(i===0?' main':'')+'"><img src="'+esc(u)+'" alt="">'
+  +'<button type="button" class="x" onclick="rmImg('+i+')" aria-label="حذف الصورة">✕</button>'
+  +(i===0?'<span class="badge">رئيسية</span>':'<button type="button" class="st" onclick="mainImg('+i+')" aria-label="جعلها رئيسية">★</button>')+'</div>').join('');
+}
+function rmImg(i){
+ const u=formImages.splice(i,1)[0];
+ const p=pendingUploads.indexOf(u);
+ if(p!==-1){pendingUploads.splice(p,1);removePhoto(u);}
+ renderThumbs();
+}
+function mainImg(i){
+ const u=formImages.splice(i,1)[0];
+ formImages.unshift(u);
+ renderThumbs();
 }
 
-/* ---------- الألبسة ---------- */
-function fromDb(r){
- return {id:r.code||String(r.id),_dbId:r.id,name:r.title||'',cat:r.category||'متنوع',price:r.price||'',qty:r.quantity||'',sizes:r.sizes||'',status:r.status||'متوفر',image:r.image_url||'',desc:r.description||''};
+/* ---------- تحميل وعرض البيانات ---------- */
+function fromRow(s,r){
+ const o={_dbId:r.id,id:r.code||String(r.id)};
+ s.fields.forEach(f=>{if(f.type!=='photos')o[f.col]=r[f.col]==null?'':String(r[f.col]);});
+ let imgs=Array.isArray(r.images)?r.images.filter(Boolean):[];
+ if(!imgs.length&&r.image_url)imgs=[r.image_url];
+ o.images=imgs;
+ return o;
 }
-function toDb(x){
- return {code:x.id,title:x.name,category:x.cat,description:x.desc,price:x.price,quantity:x.qty,sizes:x.sizes,status:x.status,image_url:x.image||null};
-}
-async function loadOffers(){
- const el=document.getElementById('list');
- if(!CONFIG_READY){el.innerHTML='<div class="empty">بقي إعداد مفتاح Supabase Publishable داخل index.html قبل تحميل العروض.</div>';return;}
- el.innerHTML='<div class="empty">جارٍ تحميل العروض...</div>';
- const {data,error}=await db.from('offers').select('*').order('created_at',{ascending:false});
- if(error){console.error(error);el.innerHTML='<div class="empty">تعذر تحميل العروض حالياً. يرجى المحاولة لاحقاً.</div>';return;}
- offers=(data||[]).map(fromDb);
- renderClothes();
-}
-function renderClothes(){
- let q=(document.getElementById('search').value||'').trim().toLowerCase();
- let cat=document.getElementById('category').value;
- let data=offers.filter(x=>(!q||(x.name+x.id+x.desc).toLowerCase().includes(q))&&(!cat||x.cat===cat)&&(!statusFilter||x.status===statusFilter));
- const pmin=numVal('fc_pmin'),pmax=numVal('fc_pmax'),qmin=numVal('fc_qmin'),qmax=numVal('fc_qmax');
- const sz=(document.getElementById('fc_sizes').value||'').trim().toLowerCase();
- data=data.filter(x=>inRange(parseNum(x.price),pmin,pmax)&&inRange(parseNum(x.qty),qmin,qmax)&&(!sz||String(x.sizes).toLowerCase().includes(sz)));
- const so=document.getElementById('fc_sort').value;
- if(so==='pa')data.sort(cmpNum(x=>parseNum(x.price),1));
- else if(so==='pd')data.sort(cmpNum(x=>parseNum(x.price),-1));
- else if(so==='qd')data.sort(cmpNum(x=>parseNum(x.qty),-1));
- let n=0;
- if(pmin!=null||pmax!=null)n++;
- if(qmin!=null||qmax!=null)n++;
- if(sz)n++;
- if(so)n++;
- document.getElementById('fbtnC').textContent='🔍 فلترة متقدمة'+(n?' ('+n+')':'');
- document.getElementById('count').textContent=data.length+' عرض';
- let el=document.getElementById('list');
- if(!data.length){el.className='';el.innerHTML='<div class="empty">لا توجد عروض مطابقة.</div>';return;}
- el.className='grid';
- el.innerHTML=data.map(x=>`
- <article class="item">
-  <div class="photo">
-   ${x.image?`<img src="${esc(x.image)}" alt="${esc(x.name)}" loading="lazy" onerror="this.style.display='none'">`:''}
-   <span class="tag">${esc(x.cat)}</span>
-  </div>
-  <div class="itembody">
-   <div class="code">${esc(x.id)} • ${esc(x.status)}</div>
-   <h3>${esc(x.name)}</h3>
-   <div class="details">
-    <span>📦 ${esc(x.qty||'الكمية عند الاستفسار')}</span>
-    <span>📏 ${esc(x.sizes||'مقاسات متنوعة')}</span>
-   </div>
-   <div class="price">${esc(x.price||'السعر عند الاستفسار')}</div>
-   <div class="muted">${esc(x.desc||'')}</div>
-   <div class="actions" style="margin-top:13px">
-    <a href="${WA+'?text='+encodeURIComponent('مرحباً، أريد الاستفسار عن العرض '+x.id+' - '+x.name)}" target="_blank" rel="noopener">واتساب</a>
-    ${admin?`<button onclick="editOffer('${esc(x.id)}')">تعديل</button><button class="danger" onclick="deleteOffer('${esc(x.id)}')">حذف</button>`:''}
-   </div>
-  </div>
- </article>`).join('');
-}
-function setStatus(s,b){
- statusFilter=s;
- b.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
- b.classList.add('active');
- render();
-}
-function openEditor(){
- if(!admin)return;
- document.getElementById('offerForm').reset();
- document.getElementById('editId').value='';
- document.getElementById('imgStatus').textContent='';
- document.getElementById('editorTitle').textContent='إضافة شروة جديدة';
- document.getElementById('editModal').classList.add('show');
-}
-async function saveOffer(e){
- e.preventDefault();
- if(!admin)return;
- const old=offers.find(a=>a.id===document.getElementById('editId').value);
- const code=old?old.id:'AA-'+String(Date.now()).slice(-8);
- const x={id:code,name:v('name'),cat:v('cat'),price:v('price'),qty:v('qty'),sizes:v('sizes'),status:v('status'),image:v('image'),desc:v('desc')};
- const payload=toDb(x);
- let result;
- if(old&&old._dbId!=null)result=await db.from('offers').update(payload).eq('id',old._dbId);
- else result=await db.from('offers').insert(payload);
- if(result.error){console.error(result.error);alert('لم يتم حفظ العرض: '+result.error.message);return;}
- if(old&&old.image&&old.image!==x.image)await removePhoto(old.image);
- closeModal('editModal');
- await loadOffers();
-}
-function editOffer(id){
- let x=offers.find(a=>a.id===id);
- if(!x)return;
- ['name','cat','price','qty','sizes','status','image','desc'].forEach(k=>document.getElementById(k).value=x[k]||'');
- document.getElementById('editId').value=id;
- document.getElementById('imgStatus').textContent='';
- document.getElementById('editorTitle').textContent='تعديل '+id;
- document.getElementById('editModal').classList.add('show');
-}
-async function deleteOffer(id){
- let x=offers.find(a=>a.id===id);
- if(!x||!confirm('هل تريد حذف العرض '+id+'؟'))return;
- const {error}=await db.from('offers').delete().eq('id',x._dbId);
- if(error){alert('تعذر حذف العرض: '+error.message);return;}
- await removePhoto(x.image);
- await loadOffers();
-}
-
-/* ---------- عقارات حمص ---------- */
-function propFromDb(r){
- return {id:r.code||String(r.id),_dbId:r.id,title:r.title||'',type:r.type||'أخرى',deal:r.deal||'بيع',district:r.district||'',size:r.size||'',rooms:r.rooms||'',price:r.price||'',ownership:r.ownership||'',status:r.status||'متوفر',image:r.image_url||'',desc:r.description||''};
-}
-function propToDb(x){
- return {code:x.id,title:x.title,type:x.type,deal:x.deal,district:x.district,size:x.size,rooms:x.rooms,price:x.price,ownership:x.ownership,status:x.status,image_url:x.image||null,description:x.desc};
-}
-async function loadProps(){
- const el=document.getElementById('listE');
+async function loadSection(k){
+ const s=SECTIONS[k];
+ const el=document.getElementById('list_'+k);
  if(!CONFIG_READY){el.innerHTML='<div class="empty">إعداد Supabase غير مكتمل.</div>';return;}
- const {data,error}=await db.from('properties').select('*').order('created_at',{ascending:false});
- if(error){console.error(error);el.className='';el.innerHTML='<div class="empty">تعذر تحميل العقارات حالياً.</div>';return;}
- props=(data||[]).map(propFromDb);
- renderEstate();
+ el.innerHTML='<div class="empty">جارٍ التحميل...</div>';
+ const {data,error}=await db.from(s.table).select('*').order('created_at',{ascending:false});
+ if(error){console.error(error);DATA[k]=[];el.className='';el.innerHTML='<div class="empty">تعذر تحميل البيانات حالياً.</div>';return;}
+ DATA[k]=(data||[]).map(r=>fromRow(s,r));
+ renderSection(k);
 }
-function renderEstate(){
- fillSel('fe_district',props.map(x=>x.district),'كل المناطق');
- fillSel('fe_own',props.map(x=>x.ownership),'كل أنواع الملكية');
- let q=(document.getElementById('search').value||'').trim().toLowerCase();
- let cat=document.getElementById('category').value;
- let data=props.filter(x=>(!q||(x.title+x.id+x.desc+x.district+x.ownership).toLowerCase().includes(q))&&(!cat||x.type===cat)&&(!dealFilter||x.deal===dealFilter));
- const pmin=numVal('fe_pmin'),pmax=numVal('fe_pmax'),smin=numVal('fe_smin'),smax=numVal('fe_smax');
- const dist=document.getElementById('fe_district').value;
- const own=document.getElementById('fe_own').value;
- const rm=numVal('fe_rooms');
- data=data.filter(x=>inRange(parseNum(x.price),pmin,pmax)&&inRange(parseNum(x.size),smin,smax)&&(!dist||x.district.trim()===dist)&&(!own||x.ownership.trim()===own)&&(rm==null||(parseNum(x.rooms)!=null&&parseNum(x.rooms)>=rm)));
- const so=document.getElementById('fe_sort').value;
- if(so==='pa')data.sort(cmpNum(x=>parseNum(x.price),1));
- else if(so==='pd')data.sort(cmpNum(x=>parseNum(x.price),-1));
- else if(so==='sd')data.sort(cmpNum(x=>parseNum(x.size),-1));
- else if(so==='sa')data.sort(cmpNum(x=>parseNum(x.size),1));
+function cardHtml(s,x){
+ const first=x.images[0];
+ const wa=s.wa.map(w=>'<a href="https://wa.me/'+w[1]+'?text='+encodeURIComponent('مرحباً، أريد الاستفسار عن '+s.item+' '+x.id+' - '+x.title)+'" target="_blank" rel="noopener">'+(s.wa.length>1?'واتساب '+w[0]:'واتساب')+'</a>').join('');
+ const det=s.details(x).filter(Boolean).map(d=>'<span>'+esc(d)+'</span>').join('');
+ const adm=admin?'<button onclick="editItem(\''+s.key+'\',\''+esc(x.id)+'\')">تعديل</button><button class="danger" onclick="delItem(\''+s.key+'\',\''+esc(x.id)+'\')">حذف</button>':'';
+ return '<article class="item"><div class="photo"'+(first?' onclick="openLb(\''+s.key+'\',\''+esc(x.id)+'\')"':'')+'>'
+  +(first?'<img src="'+esc(first)+'" alt="'+esc(x.title)+'" loading="lazy" onerror="this.style.display=\'none\'">':'')
+  +'<span class="tag">'+esc(s.tag(x))+'</span>'
+  +(x.images.length>1?'<span class="pcount">'+x.images.length+' صور</span>':'')+'</div>'
+  +'<div class="itembody"><div class="code">'+esc(x.id)+' • '+esc(x.status)+'</div><h3>'+esc(x.title)+'</h3>'
+  +'<div class="details">'+det+'</div>'
+  +'<div class="price">'+esc(x.price||'السعر عند الاستفسار')+'</div>'
+  +'<div class="muted">'+esc(x.description||'')+'</div>'
+  +'<div class="actions" style="margin-top:13px">'+wa+adm+'</div></div></article>';
+}
+function renderSection(k){
+ const s=SECTIONS[k],list=DATA[k]||[];
+ s.filters.filter(f=>f.t==='select').forEach(f=>fillSel('f_'+k+'_'+f.id,list.map(x=>x[f.f]),f.all));
+ if(k===section&&s.hero.opts===null)fillSel('category',list.map(x=>x[s.hero.field]),s.hero.all);
+ const q=(document.getElementById('search').value||'').trim().toLowerCase();
+ const hv=document.getElementById('category').value;
+ let data=list.filter(x=>(!q||s.searchIn.map(f=>x[f]||'').join(' ').toLowerCase().includes(q))&&(!hv||String(x[s.hero.field]).trim()===hv)&&(!chipVal[k]||x[s.chips.field]===chipVal[k]));
  let n=0;
- if(pmin!=null||pmax!=null)n++;
- if(smin!=null||smax!=null)n++;
- if(dist)n++;
- if(own)n++;
- if(rm!=null)n++;
- if(so)n++;
- document.getElementById('fbtnE').textContent='🔍 فلترة متقدمة'+(n?' ('+n+')':'');
- document.getElementById('countE').textContent=data.length+' عقار';
- let el=document.getElementById('listE');
- if(!data.length){el.className='';el.innerHTML='<div class="empty">لا توجد عقارات مطابقة.</div>';return;}
+ s.filters.forEach(f=>{
+  const id='f_'+k+'_'+f.id;
+  if(f.t==='range'){
+   const mn=numVal(id+'_min'),mx=numVal(id+'_max');
+   if(mn!=null||mx!=null){n++;data=data.filter(x=>inRange(parseNum(x[f.f]),mn,mx));}
+  }else if(f.t==='text'){
+   const t=val(id).toLowerCase();
+   if(t){n++;data=data.filter(x=>String(x[f.f]).toLowerCase().includes(t));}
+  }else if(f.t==='select'){
+   const t=val(id);
+   if(t){n++;data=data.filter(x=>String(x[f.f]).trim()===t);}
+  }else if(f.t==='minnum'){
+   const t=numVal(id);
+   if(t!=null){n++;data=data.filter(x=>{const m=parseNum(x[f.f]);return m!=null&&m>=t;});}
+  }else if(f.t==='sort'){
+   const t=val(id);
+   if(t){n++;const p=t.split(':');data.sort(cmpNum(x=>parseNum(x[p[0]]),parseInt(p[1],10)));}
+  }
+ });
+ document.getElementById('fbtn_'+k).textContent='🔍 فلترة متقدمة'+(n?' ('+n+')':'');
+ document.getElementById('count_'+k).textContent=data.length+' '+s.unit;
+ const el=document.getElementById('list_'+k);
+ if(!data.length){el.className='grid';el.innerHTML='<div class="empty">لا توجد نتائج مطابقة حالياً.</div>';return;}
  el.className='grid';
- el.innerHTML=data.map(x=>`
- <article class="item">
-  <div class="photo">
-   ${x.image?`<img src="${esc(x.image)}" alt="${esc(x.title)}" loading="lazy" onerror="this.style.display='none'">`:''}
-   <span class="tag">${esc(x.type)} • ${esc(x.deal)}</span>
-  </div>
-  <div class="itembody">
-   <div class="code">${esc(x.id)} • ${esc(x.status)}</div>
-   <h3>${esc(x.title)}</h3>
-   <div class="details">
-    <span>📍 ${esc(x.district||'حمص')}</span>
-    ${x.size?`<span>📐 ${esc(x.size)}</span>`:''}
-    ${x.rooms?`<span>🛏 ${esc(x.rooms)} غرف</span>`:''}
-    ${x.ownership?`<span>📜 ${esc(x.ownership)}</span>`:''}
-   </div>
-   <div class="price">${esc(x.price||'السعر عند الاستفسار')}</div>
-   <div class="muted">${esc(x.desc||'')}</div>
-   <div class="actions" style="margin-top:13px">
-    <a href="${WA_ESTATE+'?text='+encodeURIComponent('مرحباً، أريد الاستفسار عن العقار '+x.id+' - '+x.title)}" target="_blank" rel="noopener">واتساب</a>
-    ${admin?`<button onclick="editProp('${esc(x.id)}')">تعديل</button><button class="danger" onclick="deleteProp('${esc(x.id)}')">حذف</button>`:''}
-   </div>
-  </div>
- </article>`).join('');
+ el.innerHTML=data.map(x=>cardHtml(s,x)).join('');
 }
-function setDeal(d,b){
- dealFilter=d;
- b.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
- b.classList.add('active');
- render();
+function renderAll(){ORDER.forEach(renderSection)}
+function render(){renderSection(section)}
+
+/* ---------- معرض الصور ---------- */
+function openLb(k,id){
+ const x=DATA[k].find(a=>a.id===id);
+ if(!x||!x.images.length)return;
+ lbImgs=x.images;lbI=0;showLb();
+ document.getElementById('lbModal').classList.add('show');
 }
-function openPropEditor(){
+function showLb(){
+ document.getElementById('lbImg').src=lbImgs[lbI];
+ document.getElementById('lbCount').textContent=(lbI+1)+' / '+lbImgs.length;
+}
+function lbMove(d){
+ if(!lbImgs.length)return;
+ lbI=(lbI+d+lbImgs.length)%lbImgs.length;showLb();
+}
+(function(){
+ let sx=null;
+ document.addEventListener('touchstart',e=>{if(e.target.id==='lbImg')sx=e.touches[0].clientX;},{passive:true});
+ document.addEventListener('touchend',e=>{
+  if(sx==null||e.target.id!=='lbImg'){sx=null;return;}
+  const dx=e.changedTouches[0].clientX-sx;sx=null;
+  if(Math.abs(dx)>50)lbMove(dx<0?1:-1);
+ },{passive:true});
+})();
+
+/* ---------- نموذج الإضافة والتعديل ---------- */
+function fieldHtml(f){
+ if(f.type==='photos')return '<div class="field full"><label>الصور (حتى '+MAX_IMG+' صور — تُضغط تلقائياً قبل الرفع)</label>'
+  +'<input type="file" accept="image/*" multiple onchange="addFiles(this)"><div class="muted" id="photoStatus"></div>'
+  +'<div class="thumbs" id="thumbs"></div>'
+  +'<div class="range"><input id="photoUrl" type="url" placeholder="أو الصق رابط صورة مباشر https://..."><button type="button" class="chip" onclick="addUrl()">إضافة</button></div></div>';
+ const cls='field'+(f.full?' full':'');
+ let inner;
+ if(f.type==='select')inner='<select id="ff_'+f.col+'">'+f.opts.map(o=>'<option>'+o+'</option>').join('')+'</select>';
+ else if(f.type==='textarea')inner='<textarea id="ff_'+f.col+'" placeholder="'+(f.ph||'')+'"></textarea>';
+ else inner='<input id="ff_'+f.col+'"'+(f.req?' required':'')+(f.list?' list="dl_'+f.col+'"':'')+' placeholder="'+(f.ph||'')+'">'
+  +(f.list?'<datalist id="dl_'+f.col+'">'+f.list.map(o=>'<option value="'+o+'">').join('')+'</datalist>':'');
+ return '<div class="'+cls+'"><label>'+f.label+'</label>'+inner+'</div>';
+}
+function openForm(k,item){
  if(!admin)return;
- document.getElementById('propForm').reset();
- document.getElementById('p_editId').value='';
- document.getElementById('pImgStatus').textContent='';
- document.getElementById('propTitle').textContent='إضافة عقار جديد';
- document.getElementById('propModal').classList.add('show');
+ const s=SECTIONS[k];
+ formSec=k;formOld=item||null;pendingUploads=[];
+ formImages=item?item.images.slice():[];
+ document.getElementById('formTitle').textContent=item?'تعديل '+item.id:s.addTitle;
+ document.getElementById('formFields').innerHTML=s.fields.map(fieldHtml).join('');
+ s.fields.forEach(f=>{
+  if(f.type==='photos')return;
+  const el=document.getElementById('ff_'+f.col);
+  const v0=item?(item[f.col]||''):'';
+  if(f.type==='select'){
+   if(v0&&![...el.options].some(o=>o.value===v0))el.add(new Option(v0,v0));
+   el.value=v0||el.options[0].value;
+  }else el.value=v0;
+ });
+ renderThumbs();
+ document.getElementById('formModal').classList.add('show');
 }
-async function saveProp(e){
+function addNew(){openForm(section,null)}
+function editItem(k,id){
+ const x=DATA[k].find(a=>a.id===id);
+ if(x)openForm(k,x);
+}
+function closeForm(){
+ pendingUploads.forEach(u=>removePhoto(u));
+ pendingUploads=[];
+ closeModal('formModal');
+}
+async function saveItem(e){
  e.preventDefault();
- if(!admin)return;
- const old=props.find(a=>a.id===document.getElementById('p_editId').value);
- const code=old?old.id:'HM-'+String(Date.now()).slice(-8);
- const x={id:code,title:v('p_title'),type:v('p_type'),deal:v('p_deal'),district:v('p_district'),size:v('p_size'),rooms:v('p_rooms'),price:v('p_price'),ownership:v('p_own'),status:v('p_status'),image:v('p_image'),desc:v('p_desc')};
- const payload=propToDb(x);
+ if(!admin||!formSec)return;
+ const s=SECTIONS[formSec];
+ const btn=document.getElementById('saveBtn');
+ btn.disabled=true;
+ const code=formOld?formOld.id:s.prefix+'-'+String(Date.now()).slice(-8);
+ const payload={code};
+ s.fields.forEach(f=>{if(f.type!=='photos')payload[f.col]=val('ff_'+f.col);});
+ payload.images=formImages.slice();
+ payload.image_url=formImages[0]||null;
  let result;
- if(old&&old._dbId!=null)result=await db.from('properties').update(payload).eq('id',old._dbId);
- else result=await db.from('properties').insert(payload);
- if(result.error){console.error(result.error);alert('لم يتم حفظ العقار: '+result.error.message);return;}
- if(old&&old.image&&old.image!==x.image)await removePhoto(old.image);
- closeModal('propModal');
- await loadProps();
+ if(formOld&&formOld._dbId!=null)result=await db.from(s.table).update(payload).eq('id',formOld._dbId);
+ else result=await db.from(s.table).insert(payload);
+ btn.disabled=false;
+ if(result.error){console.error(result.error);alert('لم يتم الحفظ: '+result.error.message);return;}
+ const removed=(formOld?formOld.images:[]).filter(u=>formImages.indexOf(u)===-1);
+ await Promise.all(removed.map(u=>removePhoto(u)));
+ pendingUploads=[];
+ closeModal('formModal');
+ await loadSection(formSec);
 }
-function editProp(id){
- let x=props.find(a=>a.id===id);
- if(!x)return;
- const map={p_title:'title',p_type:'type',p_deal:'deal',p_district:'district',p_size:'size',p_rooms:'rooms',p_price:'price',p_own:'ownership',p_status:'status',p_image:'image',p_desc:'desc'};
- Object.keys(map).forEach(k=>document.getElementById(k).value=x[map[k]]||'');
- document.getElementById('p_editId').value=id;
- document.getElementById('pImgStatus').textContent='';
- document.getElementById('propTitle').textContent='تعديل '+id;
- document.getElementById('propModal').classList.add('show');
-}
-async function deleteProp(id){
- let x=props.find(a=>a.id===id);
- if(!x||!confirm('هل تريد حذف العقار '+id+'؟'))return;
- const {error}=await db.from('properties').delete().eq('id',x._dbId);
- if(error){alert('تعذر حذف العقار: '+error.message);return;}
- await removePhoto(x.image);
- await loadProps();
+async function delItem(k,id){
+ const s=SECTIONS[k];
+ const x=DATA[k].find(a=>a.id===id);
+ if(!x||!confirm('هل تريد حذف '+s.item+' '+id+'؟'))return;
+ const {error}=await db.from(s.table).delete().eq('id',x._dbId);
+ if(error){alert('تعذر الحذف: '+error.message);return;}
+ await Promise.all(x.images.map(u=>removePhoto(u)));
+ await loadSection(k);
 }
 
-/* ---------- التبويبات وأيقونات التواصل ---------- */
-function fillCategories(){
- const sel=document.getElementById('category');
- const list=section==='clothes'?CLOTHES_CATS:ESTATE_TYPES;
- const first=section==='clothes'?'كل الأقسام':'كل الأنواع';
- sel.innerHTML='<option value="">'+first+'</option>'+list.map(c=>'<option>'+c+'</option>').join('');
-}
+/* ---------- التبويبات ---------- */
 function updateSocial(){
- const est=section==='estate';
- const url=est?FB_URL:TG_URL;
+ const s=SECTIONS[section];
+ const url=s.social==='fb'?FB_URL:(s.social==='tg'?TG_URL:'');
  const top=document.getElementById('socialTop');
  const foot=document.getElementById('socialFoot');
  if(/^https?:\/\//.test(url)){
   top.href=url;
-  top.innerHTML=est?ICON_FB:ICON_TG;
-  top.title=est?'صفحتنا على فيسبوك':'قناتنا على تيليجرام';
+  top.innerHTML=s.social==='fb'?ICON_FB:ICON_TG;
+  top.title=s.social==='fb'?'صفحتنا على فيسبوك':'قناتنا على تيليجرام';
   top.style.display='inline-flex';
   foot.href=url;
-  foot.textContent=est?'تابعنا على فيسبوك':'تابعنا على تيليجرام';
+  foot.textContent=s.social==='fb'?'تابعنا على فيسبوك':'تابعنا على تيليجرام';
   foot.style.display='inline-block';
  }else{
   top.style.display='none';
   foot.style.display='none';
  }
 }
-function switchTab(s,b){
- section=s;
- document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
- b.classList.add('active');
- const est=s==='estate';
- document.getElementById('clothesSec').style.display=est?'none':'';
- document.getElementById('estateSec').style.display=est?'':'none';
- document.getElementById('btnAddOffer').style.display=est?'none':'';
- document.getElementById('btnAddProp').style.display=est?'':'none';
- document.getElementById('hero').classList.toggle('estate',est);
- document.getElementById('heroEyebrow').textContent=est?'HOMS REAL ESTATE • SALE • RENT':'TURKEY WHOLESALE • STOCK LOTS • CLEARANCE';
- document.getElementById('heroTitle').textContent=est?'عقارات حمص للبيع والإيجار':'شروات وتصفيات الملابس بالجملة';
- document.getElementById('heroText').textContent=est?'شقق ومحلات وأراضٍ ومكاتب في مختلف مناطق حمص. تواصل معنا مباشرة للاستفسار والمعاينة.':'اكتشف عروض الملابس الرجالية والنسائية وملابس الأطفال والملابس الرياضية. تواصل معنا مباشرة للاستفسار عن الكميات والتفاصيل.';
- document.getElementById('search').placeholder=est?'ابحث بعنوان العقار أو المنطقة أو الكود...':'ابحث باسم الشروة أو كود العرض...';
- const wa=document.getElementById('waTop');
- wa.href=est?WA_ESTATE:WA;
- wa.textContent=est?'واتساب: 00963981058943':'واتساب: 00905074462282';
- document.getElementById('search').value='';
- fillCategories();
- updateSocial();
- render();
+function fillHeroSelect(){
+ const s=SECTIONS[section];
+ const sel=document.getElementById('category');
+ if(s.hero.opts===null){fillSel('category',DATA[section].map(x=>x[s.hero.field]),s.hero.all);return;}
+ sel.innerHTML='<option value="">'+s.hero.all+'</option>'+s.hero.opts.map(c=>'<option>'+c+'</option>').join('');
 }
-function render(){section==='clothes'?renderClothes():renderEstate();}
+function switchTab(k,keepHash){
+ section=k;
+ const s=SECTIONS[k];
+ ORDER.forEach(x=>{
+  document.getElementById('tab_'+x).classList.toggle('active',x===k);
+  document.getElementById('sec_'+x).style.display=x===k?'':'none';
+ });
+ document.getElementById('hero').style.background='linear-gradient(115deg,#173d34f5,#173d34d9),url(\''+s.img+'\') center/cover #173d34';
+ document.getElementById('heroEyebrow').textContent=s.eyebrow;
+ document.getElementById('heroTitle').textContent=s.title;
+ document.getElementById('heroText').textContent=s.text;
+ document.getElementById('search').placeholder=s.search;
+ document.getElementById('search').value='';
+ document.getElementById('btnAdd').textContent=s.addLabel;
+ document.getElementById('waBox').innerHTML=s.wa.map(w=>'<a class="wab" href="https://wa.me/'+w[1]+'" target="_blank" rel="noopener">'+(s.wa.length>1?'واتساب '+w[0]:'واتساب: 00'+w[1])+'</a>').join('');
+ fillHeroSelect();
+ updateSocial();
+ if(!keepHash&&location.hash!=='#admin')history.replaceState(null,'','#'+k);
+ render();
+ const tb=document.getElementById('tab_'+k);
+ if(tb&&tb.scrollIntoView)tb.scrollIntoView({inline:'center',block:'nearest'});
+}
 
 /* ---------- الإدارة (مخفية عن الزوار) ---------- */
 let taps=0,tapTimer=null;
@@ -647,7 +727,11 @@ function markTap(){
  tapTimer=setTimeout(()=>{taps=0},2000);
  if(taps>=5){taps=0;if(!admin)openLogin();}
 }
-function checkHash(){if(location.hash==='#admin'&&!admin)openLogin();}
+function checkHash(){
+ const h=location.hash.replace('#','');
+ if(h==='admin'){if(!admin)openLogin();return;}
+ if(SECTIONS[h]&&h!==section)switchTab(h,true);
+}
 window.addEventListener('hashchange',checkHash);
 function openLogin(){document.getElementById('loginModal').classList.add('show')}
 function closeModal(id){document.getElementById(id).classList.remove('show')}
@@ -667,28 +751,28 @@ async function login(){
  document.getElementById('adminbar').classList.add('show');
  closeModal('loginModal');
  document.getElementById('password').value='';
- if(location.hash==='#admin')history.replaceState(null,'',location.pathname+location.search);
- render();
+ if(location.hash==='#admin')history.replaceState(null,'','#'+section);
+ renderAll();
 }
 async function logout(){
  await db.auth.signOut();
  admin=false;
  document.getElementById('adminbar').classList.remove('show');
- render();
+ renderAll();
 }
 function exportData(){
- const payload=section==='clothes'?offers:props;
- const name=section==='clothes'?'al-assi-offers-backup.json':'al-assi-properties-backup.json';
+ const payload=DATA[section];
  let blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
  let a=document.createElement('a');
  a.href=URL.createObjectURL(blob);
- a.download=name;
+ a.download='al-assi-'+section+'-backup.json';
  a.click();
  URL.revokeObjectURL(a.href);
 }
 async function initialize(){
- fillCategories();
- updateSocial();
+ buildUI();
+ const h=location.hash.replace('#','');
+ switchTab(SECTIONS[h]?h:'clothes',true);
  if(CONFIG_READY){
   const {data}=await db.auth.getSession();
   const user=data?.session?.user;
@@ -699,7 +783,7 @@ async function initialize(){
    await db.auth.signOut();
   }
  }
- await Promise.all([loadOffers(),loadProps()]);
+ await Promise.all(ORDER.map(loadSection));
  checkHash();
 }
 initialize();
