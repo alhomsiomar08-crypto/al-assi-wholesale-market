@@ -12,13 +12,22 @@ html,body{max-width:100%;overflow-x:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;line-height:1.55}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer;border:0;border-radius:10px;padding:10px 15px;font-weight:700}
-.top{background:var(--green);color:white;padding:13px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.top{background:var(--green);color:white;padding:13px 5%;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .brand{display:flex;align-items:center;gap:12px}
 .mark{width:44px;height:44px;border:1px solid var(--gold);color:var(--gold);display:grid;place-items:center;border-radius:12px;font-weight:900;font-size:20px;user-select:none}
 .brand strong{display:block;letter-spacing:1px;font-size:18px}
 .brand small{color:#d9e5df;letter-spacing:2px;font-size:10px}
 .soc{display:none;width:40px;height:40px;border:1px solid #739086;border-radius:10px;color:white;align-items:center;justify-content:center;text-decoration:none}
 .wab{color:white;text-decoration:none;border:1px solid #739086;border-radius:10px;padding:9px 12px;font-size:13px}
+.hl{display:flex;gap:8px;align-items:center}
+.reqbtn{background:var(--gold);color:#25352f;padding:9px 14px;font-size:13px;white-space:nowrap}
+.cursel{background:transparent;color:#fff;border:1px solid #739086;border-radius:10px;padding:8px;font-size:12px;max-width:130px}
+.cursel option{color:#17221f}
+.cbar{background:#1d4a3f;padding:8px 5%;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.reqcard{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;font-size:14px}
+.reqcard.new{border-color:var(--gold);background:#fffaf0}
+.badge2{background:var(--red);color:#fff;border-radius:20px;padding:0 7px;font-size:11px;margin-right:4px}
+.hp{position:absolute;left:-9999px;opacity:0;height:0;width:0}
 .tabs{background:#112e27;display:flex;gap:8px;padding:10px 5%;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:0 0 auto;padding:10px 18px;background:transparent;color:#cfe0d8;border:1px solid #3f5f54;white-space:nowrap}
@@ -46,7 +55,7 @@ button{cursor:pointer;border:0;border-radius:10px;padding:10px 15px;font-weight:
 .fgrid input,.fgrid select{width:100%;min-width:0}
 .fgrid .field label{font-size:11px}
 .range{display:flex;gap:6px}
-.range input{flex:1 1 0;width:0;min-width:0}
+.range input,.range select{flex:1 1 0;width:0;min-width:0}
 .frow{display:flex;gap:8px;margin-top:12px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
 .item{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 5px 18px #12251b08}
@@ -97,7 +106,7 @@ footer a{color:#e8d5a8;text-decoration:none;display:inline-block;margin-top:12px
 .admin-actions button{font-size:12px}
 .note{font-size:12px;color:#66756d;background:#f4f6f3;padding:10px;border-radius:9px;margin-top:12px}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.searchbox{grid-template-columns:1fr 1fr}.searchbox button{grid-column:1/-1}.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:540px){.grid{grid-template-columns:1fr}.photo{height:230px}.searchbox{grid-template-columns:1fr}.searchbox button{grid-column:auto}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.hero{padding:40px 5%}.sectionhead{align-items:start;flex-direction:column}}
+@media(max-width:540px){.hl{flex-direction:column;align-items:stretch;gap:6px}.brand strong{font-size:15px}.mark{width:38px;height:38px}.grid{grid-template-columns:1fr}.photo{height:230px}.searchbox{grid-template-columns:1fr}.searchbox button{grid-column:auto}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.hero{padding:40px 5%}.sectionhead{align-items:start;flex-direction:column}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -107,11 +116,15 @@ footer a{color:#e8d5a8;text-decoration:none;display:inline-block;margin-top:12px
   <div class="mark" onclick="markTap()">A</div>
   <div><strong>AL-ASSI</strong><small>WHOLESALE MARKET</small></div>
  </div>
- <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-  <a id="socialTop" class="soc" target="_blank" rel="noopener"></a>
-  <span id="waBox" style="display:flex;gap:8px;flex-wrap:wrap"></span>
+ <div class="hl">
+  <button class="reqbtn" onclick="openReq()">اطلب ما تبحث عنه</button>
+  <select class="cursel" id="curSel" onchange="setCur(this.value)" aria-label="العملة"></select>
  </div>
 </header>
+<div class="cbar">
+ <a id="socialTop" class="soc" target="_blank" rel="noopener"></a>
+ <span id="waBox" style="display:flex;gap:8px;flex-wrap:wrap"></span>
+</div>
 
 <nav class="tabs" id="tabs"></nav>
 
@@ -119,6 +132,7 @@ footer a{color:#e8d5a8;text-decoration:none;display:inline-block;margin-top:12px
  <strong>وضع الإدارة</strong>
  <div class="admin-actions">
   <button class="primary" id="btnAdd" onclick="addNew()">＋ إضافة</button>
+  <button id="btnReqs" onclick="openReqs()">الطلبات</button>
   <button onclick="exportData()">تصدير البيانات</button>
   <button class="danger" onclick="logout()">تسجيل خروج</button>
  </div>
@@ -165,7 +179,40 @@ footer a{color:#e8d5a8;text-decoration:none;display:inline-block;margin-top:12px
    <div id="formFields" style="display:contents"></div>
    <div class="field full"><button class="primary" type="submit" id="saveBtn">حفظ</button></div>
   </form>
-  <div class="note">الكود المرجعي يُنشأ تلقائياً. الصور تُضغط تلقائياً قبل الرفع. اكتب السعر والأرقام بالرقم أولاً (مثل 45000 دولار) لتعمل الفلترة بشكل صحيح.</div>
+  <div class="note">الكود المرجعي يُنشأ تلقائياً. الصور تُضغط تلقائياً قبل الرفع. اكتب السعر بالرقم فقط واختر العملة من الخانة المجاورة لتعمل الفلترة بشكل صحيح.</div>
+ </div>
+</div>
+
+<div class="modal" id="reqModal">
+ <div class="panel">
+  <div class="panelhead"><h2>اطلب ما تبحث عنه</h2><button class="close" onclick="closeModal('reqModal')">✕</button></div>
+  <div id="reqFormBox">
+   <p class="muted" style="margin-top:0">اكتب ما تبحث عنه وسنتواصل معك فور توفره.</p>
+   <div class="formgrid">
+    <div class="field"><label>الاسم *</label><input id="rq_name" maxlength="80" autocomplete="name"></div>
+    <div class="field"><label>رقم الواتساب / الهاتف *</label><input id="rq_phone" type="tel" inputmode="tel" maxlength="30" placeholder="مع رمز الدولة" autocomplete="tel"></div>
+    <div class="field"><label>القسم</label><select id="rq_section"></select></div>
+    <div class="field"><label>المدينة</label><input id="rq_city" maxlength="60"></div>
+    <div class="field full"><label>الميزانية (اختياري)</label><div class="range"><input id="rq_budget" inputmode="decimal" maxlength="20" placeholder="الرقم"><select id="rq_cur"></select></div></div>
+    <div class="field full"><label>ماذا تبحث عنه؟ *</label><textarea id="rq_details" maxlength="1000" placeholder="مثلاً: شقة 3 غرف بحي الوعر، أو سيارة هيونداي 2018 أوتوماتيك..."></textarea></div>
+    <input class="hp" id="rq_hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="field full"><button class="primary" id="rq_btn" type="button" onclick="sendReq()">إرسال الطلب</button></div>
+   </div>
+   <div class="muted" id="rq_msg" style="margin-top:8px"></div>
+  </div>
+  <div id="reqDone" style="display:none">
+   <h3 style="margin-top:0">وصل طلبك ✓</h3>
+   <p class="muted">سنتواصل معك قريباً. لتسريع الرد أرسله أيضاً عبر واتساب:</p>
+   <div class="actions" id="reqWa"></div>
+   <button class="chip" style="margin-top:12px" onclick="closeModal('reqModal')">إغلاق</button>
+  </div>
+ </div>
+</div>
+
+<div class="modal" id="reqsModal">
+ <div class="panel" style="width:min(720px,100%)">
+  <div class="panelhead"><h2>الطلبات الواردة</h2><button class="close" onclick="closeModal('reqsModal')">✕</button></div>
+  <div id="reqsList"></div>
  </div>
 </div>
 
@@ -198,6 +245,9 @@ const WA_SY=['سوريا','963981058943'];
 const WA_TR=['تركيا','905074462282'];
 const ICON_FB='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>';
 const ICON_TG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>';
+const CURRENCIES=['دولار','يورو','ليرة تركية','ليرة سورية'];
+const CUR_KEYS={'دولار':['دولار','$','usd'],'يورو':['يورو','€','eur'],'ليرة تركية':['تركي','tl','₺','try'],'ليرة سورية':['سوري','syp','ل.س']};
+const CUR_FIELD={col:'currency',label:'العملة',type:'select',opts:['',...CURRENCIES],def:'دولار'};
 const OWN_LIST=['طابو أخضر','حكم محكمة','كاتب بالعدل','أسهم','عقد بيع قطعي','غير مسجل'];
 const BRANDS=['تويوتا','هيونداي','كيا','مرسيدس','بي إم دبليو','أودي','فولكس فاغن','نيسان','ميتسوبيشي','سوزوكي','هوندا','مازدا','شيفروليه','فورد','رينو','بيجو','سكودا','أوبل','جيلي','شيري','أخرى'];
 
@@ -218,7 +268,7 @@ const SECTIONS={
    {col:'category',label:'التصنيف',type:'select',opts:['تصفية مخزون','تقبيل محل','معدات وتجهيزات','شراكة واستثمار','وكالات وتوزيع','مواد أولية وجملة','مستودعات ومعامل','أخرى']},
    {col:'deal',label:'نوع الصفقة',type:'select',opts:['بيع','إيجار','شراكة','طلب شراء']},
    {col:'location',label:'الموقع',type:'text',ph:'مثلاً: حمص، إسطنبول'},
-   {col:'price',label:'السعر / رأس المال (اكتب الرقم أولاً)',type:'text',ph:'مثلاً: 15000 دولار'},
+   {col:'price',label:'السعر / رأس المال (رقم فقط)',type:'text',ph:'مثلاً: 15000'},CUR_FIELD,
    {col:'quantity',label:'الكمية / الحجم (اكتب الرقم أولاً)',type:'text',ph:'مثلاً: 3000 قطعة'},
    {type:'photos'},
    {col:'status',label:'الحالة',type:'select',opts:['متوفر','محجوز','منتهي']},
@@ -255,7 +305,7 @@ const SECTIONS={
    {col:'car_condition',label:'الحالة العامة',type:'select',opts:['مستعملة','جديدة']},
    {col:'deal',label:'نوع الإعلان',type:'select',opts:['بيع','إيجار','مطلوب']},
    {col:'city',label:'المدينة',type:'text',ph:'مثلاً: حمص'},
-   {col:'price',label:'السعر (اكتب الرقم أولاً)',type:'text',ph:'مثلاً: 14000 دولار'},
+   {col:'price',label:'السعر (رقم فقط)',type:'text',ph:'مثلاً: 14000'},CUR_FIELD,
    {type:'photos'},
    {col:'status',label:'الحالة',type:'select',opts:['متوفر','محجوز','مباع','مؤجر']},
    {col:'description',label:'التفاصيل',type:'textarea',full:1,ph:'الفحص، الصيانة، الملحقات، شروط الإيجار...'}
@@ -289,7 +339,7 @@ const SECTIONS={
    {col:'district',label:'المنطقة بحمص',type:'text',ph:'مثلاً: الوعر، الإنشاءات، الحمراء'},
    {col:'size',label:'المساحة (اكتب الرقم أولاً)',type:'text',ph:'مثلاً: 120 م²'},
    {col:'rooms',label:'عدد الغرف',type:'text',ph:'مثلاً: 3'},
-   {col:'price',label:'السعر (اكتب الرقم أولاً)',type:'text',ph:'مثلاً: 45000 دولار'},
+   {col:'price',label:'السعر (رقم فقط)',type:'text',ph:'مثلاً: 45000'},CUR_FIELD,
    {col:'ownership',label:'نوع الملكية (اختر من القائمة أو اكتب)',type:'text',full:1,list:OWN_LIST,ph:'مثلاً: طابو أخضر'},
    {type:'photos'},
    {col:'status',label:'الحالة',type:'select',opts:['متوفر','محجوز','مباع','مؤجر']},
@@ -319,7 +369,7 @@ const SECTIONS={
   fields:[
    {col:'title',label:'اسم الشروة *',type:'text',req:1,ph:'مثلاً: شروة أطقم رجالي'},
    {col:'category',label:'القسم',type:'select',opts:['رجالي','نسائي','أطفال','رياضي','متنوع']},
-   {col:'price',label:'السعر (اكتب الرقم أولاً)',type:'text',ph:'مثلاً: 4.5 يورو / القطعة'},
+   {col:'price',label:'السعر للقطعة (رقم فقط)',type:'text',ph:'مثلاً: 4.5'},CUR_FIELD,
    {col:'quantity',label:'الكمية (اكتب الرقم أولاً)',type:'text',ph:'مثلاً: 500 قطعة'},
    {col:'sizes',label:'المقاسات',type:'text',ph:'S - XXL'},
    {type:'photos'},
@@ -339,12 +389,30 @@ const SECTIONS={
 const ORDER=['deals','cars','estate','clothes'];
 const DATA={deals:[],cars:[],estate:[],clothes:[]};
 const chipVal={deals:'',cars:'',estate:'',clothes:''};
-let admin=false,section='clothes';
+let admin=false,section='clothes',curFilter='',reqs=[];
 let formSec=null,formOld=null,formImages=[],pendingUploads=[];
 let lbImgs=[],lbI=0;
 
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function val(id){const e=document.getElementById(id);return e?e.value.trim():''}
+
+/* ---------- العملة ---------- */
+function priceText(x){
+ const p=String(x.price||'').trim();
+ if(!p)return 'السعر عند الاستفسار';
+ if(x.currency&&/^[\d.,٬٫\s]+$/.test(p)){
+  const n=parseNum(p);
+  return (n!=null?n.toLocaleString('en-US'):p)+' '+x.currency;
+ }
+ return p;
+}
+function curMatch(x){
+ if(!curFilter)return true;
+ if(x.currency)return x.currency===curFilter;
+ const p=String(x.price||'').toLowerCase();
+ return (CUR_KEYS[curFilter]||[]).some(k=>p.indexOf(k)!==-1);
+}
+function setCur(v){curFilter=v;renderAll();}
 
 /* ---------- أدوات الفلترة ---------- */
 function parseNum(s){
@@ -404,6 +472,7 @@ function sectionHtml(s){
  +'<div id="list_'+k+'" class="grid"></div></section>';
 }
 function buildUI(){
+ document.getElementById('curSel').innerHTML='<option value="">كل العملات</option>'+CURRENCIES.map(c=>'<option>'+c+'</option>').join('');
  document.getElementById('tabs').innerHTML=ORDER.map(k=>'<button class="tab" id="tab_'+k+'" onclick="switchTab(\''+k+'\')">'+SECTIONS[k].tab+'</button>').join('');
  document.getElementById('app').innerHTML=ORDER.map(k=>sectionHtml(SECTIONS[k])).join('');
 }
@@ -530,7 +599,7 @@ function cardHtml(s,x){
   +(x.images.length>1?'<span class="pcount">'+x.images.length+' صور</span>':'')+'</div>'
   +'<div class="itembody"><div class="code">'+esc(x.id)+' • '+esc(x.status)+'</div><h3>'+esc(x.title)+'</h3>'
   +'<div class="details">'+det+'</div>'
-  +'<div class="price">'+esc(x.price||'السعر عند الاستفسار')+'</div>'
+  +'<div class="price">'+esc(priceText(x))+'</div>'
   +'<div class="muted">'+esc(x.description||'')+'</div>'
   +'<div class="actions" style="margin-top:13px">'+wa+adm+'</div></div></article>';
 }
@@ -540,7 +609,7 @@ function renderSection(k){
  if(k===section&&s.hero.opts===null)fillSel('category',list.map(x=>x[s.hero.field]),s.hero.all);
  const q=(document.getElementById('search').value||'').trim().toLowerCase();
  const hv=document.getElementById('category').value;
- let data=list.filter(x=>(!q||s.searchIn.map(f=>x[f]||'').join(' ').toLowerCase().includes(q))&&(!hv||String(x[s.hero.field]).trim()===hv)&&(!chipVal[k]||x[s.chips.field]===chipVal[k]));
+ let data=list.filter(x=>(!q||s.searchIn.map(f=>x[f]||'').join(' ').toLowerCase().includes(q))&&(!hv||String(x[s.hero.field]).trim()===hv)&&(!chipVal[k]||x[s.chips.field]===chipVal[k])&&curMatch(x));
  let n=0;
  s.filters.forEach(f=>{
   const id='f_'+k+'_'+f.id;
@@ -604,7 +673,7 @@ function fieldHtml(f){
   +'<div class="range"><input id="photoUrl" type="url" placeholder="أو الصق رابط صورة مباشر https://..."><button type="button" class="chip" onclick="addUrl()">إضافة</button></div></div>';
  const cls='field'+(f.full?' full':'');
  let inner;
- if(f.type==='select')inner='<select id="ff_'+f.col+'">'+f.opts.map(o=>'<option>'+o+'</option>').join('')+'</select>';
+ if(f.type==='select')inner='<select id="ff_'+f.col+'">'+f.opts.map(o=>o===''?'<option value="">بدون</option>':'<option>'+o+'</option>').join('')+'</select>';
  else if(f.type==='textarea')inner='<textarea id="ff_'+f.col+'" placeholder="'+(f.ph||'')+'"></textarea>';
  else inner='<input id="ff_'+f.col+'"'+(f.req?' required':'')+(f.list?' list="dl_'+f.col+'"':'')+' placeholder="'+(f.ph||'')+'">'
   +(f.list?'<datalist id="dl_'+f.col+'">'+f.list.map(o=>'<option value="'+o+'">').join('')+'</datalist>':'');
@@ -623,7 +692,9 @@ function openForm(k,item){
   const v0=item?(item[f.col]||''):'';
   if(f.type==='select'){
    if(v0&&![...el.options].some(o=>o.value===v0))el.add(new Option(v0,v0));
-   el.value=v0||el.options[0].value;
+   if(v0)el.value=v0;
+   else if(!item&&f.def)el.value=f.def;
+   else el.selectedIndex=0;
   }else el.value=v0;
  });
  renderThumbs();
@@ -719,6 +790,81 @@ function switchTab(k,keepHash){
  if(tb&&tb.scrollIntoView)tb.scrollIntoView({inline:'center',block:'nearest'});
 }
 
+/* ---------- طلبات الزبائن ---------- */
+const SEC_LABEL={deals:'صفقات تجارية',cars:'سيارات',estate:'عقارات حمص',clothes:'ألبسة بالجملة'};
+function openReq(){
+ const sel=document.getElementById('rq_section');
+ sel.innerHTML=Object.values(SEC_LABEL).concat(['أخرى']).map(l=>'<option>'+l+'</option>').join('');
+ sel.value=SEC_LABEL[section];
+ document.getElementById('rq_cur').innerHTML='<option value="">العملة</option>'+CURRENCIES.map(c=>'<option>'+c+'</option>').join('');
+ document.getElementById('reqFormBox').style.display='';
+ document.getElementById('reqDone').style.display='none';
+ document.getElementById('rq_msg').textContent='';
+ document.getElementById('reqModal').classList.add('show');
+}
+async function sendReq(){
+ const msg=document.getElementById('rq_msg');
+ if(val('rq_hp'))return;
+ const name=val('rq_name'),phone=val('rq_phone'),details=val('rq_details');
+ if(name.length<2){msg.textContent='اكتب اسمك من فضلك';return;}
+ if(phone.replace(/\D/g,'').length<6){msg.textContent='اكتب رقم هاتف أو واتساب صحيح';return;}
+ if(details.length<5){msg.textContent='اكتب ما تبحث عنه بشكل أوضح';return;}
+ try{if(Date.now()-(+localStorage.getItem('lastReq')||0)<60000){msg.textContent='انتظر دقيقة قبل إرسال طلب جديد';return;}}catch(e){}
+ if(!db){msg.textContent='الخدمة غير متاحة حالياً';return;}
+ const btn=document.getElementById('rq_btn');
+ btn.disabled=true;
+ const budget=[val('rq_budget'),val('rq_cur')].filter(Boolean).join(' ');
+ const payload={name:name,phone:phone,section:val('rq_section'),city:val('rq_city'),budget:budget,details:details,status:'جديد'};
+ const {error}=await db.from('requests').insert(payload);
+ btn.disabled=false;
+ if(error){console.error(error);msg.textContent='تعذر إرسال الطلب حالياً. تواصل معنا عبر واتساب مباشرة.';return;}
+ try{localStorage.setItem('lastReq',String(Date.now()));}catch(e){}
+ const text='طلب جديد من الموقع\nالاسم: '+name+'\nالهاتف: '+phone+'\nالقسم: '+payload.section+(payload.city?'\nالمدينة: '+payload.city:'')+(budget?'\nالميزانية: '+budget:'')+'\nالطلب: '+details;
+ document.getElementById('reqWa').innerHTML=[WA_SY,WA_TR].map(w=>'<a href="https://wa.me/'+w[1]+'?text='+encodeURIComponent(text)+'" target="_blank" rel="noopener">واتساب '+w[0]+'</a>').join('');
+ ['rq_name','rq_phone','rq_city','rq_budget','rq_details'].forEach(i=>{document.getElementById(i).value='';});
+ document.getElementById('reqFormBox').style.display='none';
+ document.getElementById('reqDone').style.display='';
+}
+function waDigits(p){let d=String(p||'').replace(/\D/g,'');if(d.indexOf('00')===0)d=d.slice(2);return d;}
+async function loadReqs(){
+ if(!admin||!db)return;
+ const {data,error}=await db.from('requests').select('*').order('created_at',{ascending:false});
+ if(error){console.warn(error);reqs=[];}else reqs=data||[];
+ const n=reqs.filter(r=>r.status==='جديد').length;
+ document.getElementById('btnReqs').innerHTML='الطلبات'+(n?' <span class="badge2">'+n+'</span>':'');
+}
+function renderReqs(){
+ const el=document.getElementById('reqsList');
+ if(!reqs.length){el.innerHTML='<div class="empty">لا توجد طلبات بعد.</div>';return;}
+ el.innerHTML=reqs.map(r=>{
+  const id=Number(r.id),d=waDigits(r.phone);
+  return '<div class="reqcard'+(r.status==='جديد'?' new':'')+'">'
+  +'<div class="muted">'+esc(new Date(r.created_at).toLocaleString('ar'))+' • '+esc(r.status)+'</div>'
+  +'<div><b>'+esc(r.name)+'</b> — '+esc(r.phone)+'</div>'
+  +'<div class="muted">القسم: '+esc(r.section||'')+(r.city?' • المدينة: '+esc(r.city):'')+(r.budget?' • الميزانية: '+esc(r.budget):'')+'</div>'
+  +'<div style="margin:8px 0">'+esc(r.details)+'</div>'
+  +'<div class="actions"><a href="https://wa.me/'+d+'" target="_blank" rel="noopener">واتساب</a><a href="tel:'+esc(r.phone)+'">اتصال</a>'
+  +'<button onclick="reqStatus('+id+',\''+(r.status==='جديد'?'تمت المتابعة':'جديد')+'\')">'+(r.status==='جديد'?'تمت المتابعة':'إعادة كجديد')+'</button>'
+  +'<button class="danger" onclick="reqDel('+id+')">حذف</button></div></div>';
+ }).join('');
+}
+async function openReqs(){
+ await loadReqs();
+ renderReqs();
+ document.getElementById('reqsModal').classList.add('show');
+}
+async function reqStatus(id,st){
+ const {error}=await db.from('requests').update({status:st}).eq('id',id);
+ if(error){alert('تعذر التحديث: '+error.message);return;}
+ await loadReqs();renderReqs();
+}
+async function reqDel(id){
+ if(!confirm('حذف هذا الطلب؟'))return;
+ const {error}=await db.from('requests').delete().eq('id',id);
+ if(error){alert('تعذر الحذف: '+error.message);return;}
+ await loadReqs();renderReqs();
+}
+
 /* ---------- الإدارة (مخفية عن الزوار) ---------- */
 let taps=0,tapTimer=null;
 function markTap(){
@@ -748,6 +894,7 @@ async function login(){
   return;
  }
  admin=true;
+ loadReqs();
  document.getElementById('adminbar').classList.add('show');
  closeModal('loginModal');
  document.getElementById('password').value='';
@@ -756,7 +903,7 @@ async function login(){
 }
 async function logout(){
  await db.auth.signOut();
- admin=false;
+ admin=false;reqs=[];
  document.getElementById('adminbar').classList.remove('show');
  renderAll();
 }
@@ -784,6 +931,7 @@ async function initialize(){
   }
  }
  await Promise.all(ORDER.map(loadSection));
+ loadReqs();
  checkHash();
 }
 initialize();
