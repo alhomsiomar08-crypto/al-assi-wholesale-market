@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173d34">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AL-ASSI">
 <meta name="description" content="AL-ASSI WHOLESALE MARKET - صفقات تجارية • سيارات • عقارات حمص • ملابس بالجملة">
 <title>AL-ASSI | WHOLESALE MARKET</title>
 <style>
@@ -28,6 +32,19 @@ button{cursor:pointer;border:0;border-radius:10px;padding:10px 15px;font-weight:
 .reqcard.new{border-color:var(--gold);background:#fffaf0}
 .badge2{background:var(--red);color:#fff;border-radius:20px;padding:0 7px;font-size:11px;margin-right:4px}
 .hp{position:absolute;left:-9999px;opacity:0;height:0;width:0}
+button.cursel{padding:8px 10px;font-weight:700}
+.cursel.on{background:var(--gold);color:#25352f;border-color:var(--gold)}
+.item.closed{opacity:.55}
+.item.focus{outline:3px solid var(--gold)}
+.feat{position:absolute;top:12px;left:12px;background:var(--gold);color:#25352f;border-radius:20px;padding:5px 10px;font-size:11px;font-weight:700}
+.sec{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.sec a,.sec button{flex:1 1 auto;min-width:68px;text-decoration:none;text-align:center;background:#edf1ed;color:var(--green);border:0;border-radius:9px;padding:8px 6px;font-size:12px;font-weight:700}
+.sec .fav.on{background:#fbe9e7;color:#c0392b}
+.sec .danger{background:#f8e9e8;color:var(--red)}
+.cnt{color:var(--muted);font-size:11px;margin-top:6px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#112e27;color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.toast.show{opacity:1}
+.stat{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 .tabs{background:#112e27;display:flex;gap:8px;padding:10px 5%;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:0 0 auto;padding:10px 18px;background:transparent;color:#cfe0d8;border:1px solid #3f5f54;white-space:nowrap}
@@ -117,13 +134,17 @@ footer a{color:#e8d5a8;text-decoration:none;display:inline-block;margin-top:12px
   <div><strong>AL-ASSI</strong><small>WHOLESALE MARKET</small></div>
  </div>
  <div class="hl">
-  <button class="reqbtn" onclick="openReq()">اطلب ما تبحث عنه</button>
+  <button class="reqbtn" onclick="openReq()" data-t="اطلب ما تبحث عنه">اطلب ما تبحث عنه</button>
   <select class="cursel" id="curSel" onchange="setCur(this.value)" aria-label="العملة"></select>
  </div>
 </header>
 <div class="cbar">
  <a id="socialTop" class="soc" target="_blank" rel="noopener"></a>
  <span id="waBox" style="display:flex;gap:8px;flex-wrap:wrap"></span>
+ <span style="margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap">
+  <button class="cursel" id="favBtn" onclick="toggleFavOnly()">♥ المفضلة</button>
+  <select class="cursel" id="langSel" onchange="setLang(this.value)" aria-label="Language"><option value="ar">العربية</option><option value="tr">Türkçe</option><option value="en">English</option></select>
+ </span>
 </div>
 
 <nav class="tabs" id="tabs"></nav>
@@ -133,6 +154,7 @@ footer a{color:#e8d5a8;text-decoration:none;display:inline-block;margin-top:12px
  <div class="admin-actions">
   <button class="primary" id="btnAdd" onclick="addNew()">＋ إضافة</button>
   <button id="btnReqs" onclick="openReqs()">الطلبات</button>
+  <button onclick="openStats()">الإحصائيات</button>
   <button onclick="exportData()">تصدير البيانات</button>
   <button class="danger" onclick="logout()">تسجيل خروج</button>
  </div>
@@ -146,7 +168,7 @@ footer a{color:#e8d5a8;text-decoration:none;display:inline-block;margin-top:12px
   <div class="searchbox">
    <input id="search" placeholder="ابحث..." oninput="render()">
    <select id="category" onchange="render()"></select>
-   <button onclick="render()">بحث</button>
+   <button onclick="render()" data-t="بحث">بحث</button>
   </div>
  </div>
 </section>
@@ -155,10 +177,8 @@ footer a{color:#e8d5a8;text-decoration:none;display:inline-block;margin-top:12px
 
 <footer>
  <strong>AL-ASSI WHOLESALE MARKET</strong><br>
- صفقات تجارية • سيارات • عقارات حمص • ملابس بالجملة<br>
- <a href="https://wa.me/963981058943" target="_blank" rel="noopener">واتساب سوريا: 00963981058943</a>
- &nbsp;•&nbsp;
- <a href="https://wa.me/905074462282" target="_blank" rel="noopener">واتساب تركيا: 00905074462282</a>
+ <span data-t="صفقات تجارية • سيارات • عقارات حمص • ملابس بالجملة">صفقات تجارية • سيارات • عقارات حمص • ملابس بالجملة</span><br>
+ <span id="ftWa"></span>
  <br><a id="socialFoot" target="_blank" rel="noopener" style="display:none"></a>
 </footer>
 
@@ -185,26 +205,26 @@ footer a{color:#e8d5a8;text-decoration:none;display:inline-block;margin-top:12px
 
 <div class="modal" id="reqModal">
  <div class="panel">
-  <div class="panelhead"><h2>اطلب ما تبحث عنه</h2><button class="close" onclick="closeModal('reqModal')">✕</button></div>
+  <div class="panelhead"><h2 data-t="اطلب ما تبحث عنه">اطلب ما تبحث عنه</h2><button class="close" onclick="closeModal('reqModal')">✕</button></div>
   <div id="reqFormBox">
-   <p class="muted" style="margin-top:0">اكتب ما تبحث عنه وسنتواصل معك فور توفره.</p>
+   <p class="muted" style="margin-top:0" data-t="اكتب ما تبحث عنه وسنتواصل معك فور توفره.">اكتب ما تبحث عنه وسنتواصل معك فور توفره.</p>
    <div class="formgrid">
-    <div class="field"><label>الاسم *</label><input id="rq_name" maxlength="80" autocomplete="name"></div>
-    <div class="field"><label>رقم الواتساب / الهاتف *</label><input id="rq_phone" type="tel" inputmode="tel" maxlength="30" placeholder="مع رمز الدولة" autocomplete="tel"></div>
-    <div class="field"><label>القسم</label><select id="rq_section"></select></div>
-    <div class="field"><label>المدينة</label><input id="rq_city" maxlength="60"></div>
-    <div class="field full"><label>الميزانية (اختياري)</label><div class="range"><input id="rq_budget" inputmode="decimal" maxlength="20" placeholder="الرقم"><select id="rq_cur"></select></div></div>
-    <div class="field full"><label>ماذا تبحث عنه؟ *</label><textarea id="rq_details" maxlength="1000" placeholder="مثلاً: شقة 3 غرف بحي الوعر، أو سيارة هيونداي 2018 أوتوماتيك..."></textarea></div>
+    <div class="field"><label data-t="الاسم *">الاسم *</label><input id="rq_name" maxlength="80" autocomplete="name"></div>
+    <div class="field"><label data-t="رقم الواتساب / الهاتف *">رقم الواتساب / الهاتف *</label><input id="rq_phone" type="tel" inputmode="tel" maxlength="30" data-tp="مع رمز الدولة" placeholder="مع رمز الدولة" autocomplete="tel"></div>
+    <div class="field"><label data-t="القسم">القسم</label><select id="rq_section"></select></div>
+    <div class="field"><label data-t="المدينة">المدينة</label><input id="rq_city" maxlength="60"></div>
+    <div class="field full"><label data-t="الميزانية (اختياري)">الميزانية (اختياري)</label><div class="range"><input id="rq_budget" inputmode="decimal" maxlength="20" data-tp="الرقم" placeholder="الرقم"><select id="rq_cur"></select></div></div>
+    <div class="field full"><label data-t="ماذا تبحث عنه؟ *">ماذا تبحث عنه؟ *</label><textarea id="rq_details" maxlength="1000" data-tp="مثلاً: شقة 3 غرف بحي الوعر، أو سيارة هيونداي 2018 أوتوماتيك..." placeholder="مثلاً: شقة 3 غرف بحي الوعر، أو سيارة هيونداي 2018 أوتوماتيك..."></textarea></div>
     <input class="hp" id="rq_hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <div class="field full"><button class="primary" id="rq_btn" type="button" onclick="sendReq()">إرسال الطلب</button></div>
+    <div class="field full"><button class="primary" id="rq_btn" type="button" onclick="sendReq()" data-t="إرسال الطلب">إرسال الطلب</button></div>
    </div>
    <div class="muted" id="rq_msg" style="margin-top:8px"></div>
   </div>
   <div id="reqDone" style="display:none">
-   <h3 style="margin-top:0">وصل طلبك ✓</h3>
-   <p class="muted">سنتواصل معك قريباً. لتسريع الرد أرسله أيضاً عبر واتساب:</p>
+   <h3 style="margin-top:0" data-t="وصل طلبك ✓">وصل طلبك ✓</h3>
+   <p class="muted" data-t="سنتواصل معك قريباً. لتسريع الرد أرسله أيضاً عبر واتساب:">سنتواصل معك قريباً. لتسريع الرد أرسله أيضاً عبر واتساب:</p>
    <div class="actions" id="reqWa"></div>
-   <button class="chip" style="margin-top:12px" onclick="closeModal('reqModal')">إغلاق</button>
+   <button class="chip" style="margin-top:12px" onclick="closeModal('reqModal')" data-t="إغلاق">إغلاق</button>
   </div>
  </div>
 </div>
@@ -216,14 +236,21 @@ footer a{color:#e8d5a8;text-decoration:none;display:inline-block;margin-top:12px
  </div>
 </div>
 
+<div class="modal" id="statsModal">
+ <div class="panel" style="width:min(720px,100%)">
+  <div class="panelhead"><h2>الإحصائيات</h2><button class="close" onclick="closeModal('statsModal')">✕</button></div>
+  <div id="statsBody"></div>
+ </div>
+</div>
+
 <div class="modal" id="lbModal">
  <div class="lbbox">
   <img id="lbImg" alt="">
   <div class="lbbar">
-   <button class="chip" onclick="lbMove(1)">التالية</button>
+   <button class="chip" onclick="lbMove(1)" data-t="التالية">التالية</button>
    <span class="muted" id="lbCount"></span>
-   <button class="chip" onclick="lbMove(-1)">السابقة</button>
-   <button class="close" onclick="closeModal('lbModal')">إغلاق</button>
+   <button class="chip" onclick="lbMove(-1)" data-t="السابقة">السابقة</button>
+   <button class="close" onclick="closeModal('lbModal')" data-t="إغلاق">إغلاق</button>
   </div>
  </div>
 </div>
@@ -236,6 +263,7 @@ const ADMIN_UID='bda2806f-e309-406e-bdbe-de61451f6f87';
 // روابط التواصل: ضع الرابط كاملاً بين علامتي الاقتباس (يبدأ بـ https://). اتركه فارغاً لإخفاء الأيقونة.
 const FB_URL='https://www.facebook.com/share/1kZQ7X5nHB/';   // فيسبوك (يظهر بقسم العقارات)
 const TG_URL='https://t.me/haydrujen4';   // تيليجرام (يظهر بقسم الألبسة)
+const CF_TOKEN='';   // رمز Cloudflare Web Analytics (اختياري، من Cloudflare ثم Web Analytics)
 
 const CONFIG_READY=SUPABASE_KEY.startsWith('sb_publishable_')&&!SUPABASE_KEY.includes('PASTE_');
 const db=CONFIG_READY?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
@@ -248,8 +276,102 @@ const ICON_TG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" strok
 const CURRENCIES=['دولار','يورو','ليرة تركية','ليرة سورية'];
 const CUR_KEYS={'دولار':['دولار','$','usd'],'يورو':['يورو','€','eur'],'ليرة تركية':['تركي','tl','₺','try'],'ليرة سورية':['سوري','syp','ل.س']};
 const CUR_FIELD={col:'currency',label:'العملة',type:'select',opts:['',...CURRENCIES],def:'دولار'};
+const FEAT_FIELD={col:'featured',label:'⭐ إعلان مميز (يظهر أولاً)',type:'check'};
+const CLOSED=['مباع','مؤجر','نفد','منتهي'];
 const OWN_LIST=['طابو أخضر','حكم محكمة','كاتب بالعدل','أسهم','عقد بيع قطعي','غير مسجل'];
 const BRANDS=['تويوتا','هيونداي','كيا','مرسيدس','بي إم دبليو','أودي','فولكس فاغن','نيسان','ميتسوبيشي','سوزوكي','هوندا','مازدا','شيفروليه','فورد','رينو','بيجو','سكودا','أوبل','جيلي','شيري','أخرى'];
+
+/* ---------- اللغات (عربي / Türkçe / English) ---------- */
+const DICT=[
+['اطلب ما تبحث عنه','Aradığınızı İsteyin','Request what you need'],
+['كل العملات','Tüm para birimleri','All currencies'],
+['دولار','Dolar','Dollar'],['يورو','Euro','Euro'],['ليرة تركية','Türk Lirası','Turkish Lira'],['ليرة سورية','Suriye Lirası','Syrian Pound'],
+['واتساب','WhatsApp','WhatsApp'],['اتصال','Ara','Call'],['سوريا','Suriye','Syria'],['تركيا','Türkiye','Türkiye'],
+['مشاركة','Paylaş','Share'],['المفضلة','Favoriler','Favorites'],['الخريطة','Harita','Map'],['مميز','Öne çıkan','Featured'],
+['تم نسخ الرابط','Bağlantı kopyalandı','Link copied'],['انسخ الرابط','Bağlantıyı kopyalayın','Copy the link'],['صور','fotoğraf','photos'],
+['صفقات تجارية','Ticari Fırsatlar','Business Deals'],['سيارات','Araçlar','Cars'],['عقارات حمص','Humus Emlak','Homs Real Estate'],['الألبسة بالجملة','Toptan Giyim','Wholesale Clothing'],
+['صفقات تجارية مميزة','Seçkin Ticari Fırsatlar','Featured Business Deals'],
+['سيارات للبيع والإيجار','Satılık ve Kiralık Araçlar','Cars for Sale and Rent'],
+['عقارات حمص للبيع والإيجار','Humus’ta Satılık ve Kiralık Emlak','Homs Real Estate for Sale and Rent'],
+['شروات وتصفيات الملابس بالجملة','Toptan Giyim Stok ve Tasfiye Fırsatları','Wholesale Clothing Stock Lots and Clearance'],
+['تصفيات مخزون، محلات للتقبيل، معدات، فرص شراكة واستثمار. تواصل معنا مباشرة للتفاصيل.','Stok tasfiyeleri, devren dükkânlar, ekipman, ortaklık ve yatırım fırsatları. Ayrıntılar için bizimle doğrudan iletişime geçin.','Stock clearance, shops for takeover, equipment, partnership and investment opportunities. Contact us directly for details.'],
+['سيارات جديدة ومستعملة للبيع والإيجار وطلبات الشراء. تواصل معنا مباشرة للمعاينة.','Satılık ve kiralık sıfır ve ikinci el araçlar ile alım talepleri. Görmek için bizimle doğrudan iletişime geçin.','New and used cars for sale and rent, plus purchase requests. Contact us directly to view.'],
+['شقق ومحلات وأراضٍ ومكاتب في مختلف مناطق حمص. تواصل معنا مباشرة للاستفسار والمعاينة.','Humus’un farklı bölgelerinde daire, dükkân, arsa ve ofisler. Bilgi ve gezi için bizimle doğrudan iletişime geçin.','Apartments, shops, land and offices across Homs. Contact us directly to inquire and arrange a viewing.'],
+['اكتشف عروض الملابس الرجالية والنسائية وملابس الأطفال والملابس الرياضية. تواصل معنا مباشرة للاستفسار عن الكميات والتفاصيل.','Erkek, kadın, çocuk ve spor giyim tekliflerini keşfedin. Miktar ve ayrıntılar için bizimle doğrudan iletişime geçin.','Discover offers on men’s, women’s, children’s and sportswear. Contact us directly about quantities and details.'],
+['ابحث عن صفقة أو كود أو موقع...','Fırsat, kod veya konum ara...','Search by deal, code or location...'],
+['ابحث بالماركة أو الموديل أو المدينة...','Marka, model veya şehir ara...','Search by brand, model or city...'],
+['ابحث بعنوان العقار أو المنطقة أو الكود...','Emlak başlığı, bölge veya kod ara...','Search by title, area or code...'],
+['ابحث باسم الشروة أو كود العرض...','Ürün adı veya teklif kodu ara...','Search by name or offer code...'],
+['بحث','Ara','Search'],
+['أحدث الصفقات','Son Fırsatlar','Latest Deals'],
+['عروض تجارية — التحديث من الإدارة','Ticari teklifler — yönetim tarafından güncellenir','Business offers — updated by management'],
+['أحدث السيارات','Son Araçlar','Latest Cars'],
+['بيع وشراء وإيجار — التحديث من الإدارة','Satış, alış ve kiralama — yönetim tarafından güncellenir','Sale, purchase and rent — updated by management'],
+['بيع وإيجار — تواصل معنا للاستفسار والمعاينة','Satılık ve kiralık — bilgi ve gezi için bize ulaşın','Sale and rent — contact us to inquire and view'],
+['أحدث الشروات والتصفيات','Son Stok ve Tasfiye Fırsatları','Latest Stock Lots and Clearance'],
+['عروض بالجملة — يتم تحديث التوفر من الإدارة','Toptan teklifler — stok durumu yönetim tarafından güncellenir','Wholesale offers — availability updated by management'],
+['صفقة','fırsat','deals'],['سيارة','araç','cars'],['عقار','emlak','properties'],['عرض','teklif','offers'],
+['الصفقة','fırsat','the deal'],['السيارة','araç','the car'],['العقار','emlak','the property'],['العرض','teklif','the offer'],
+['مرحباً، أريد الاستفسار عن','Merhaba, şu konuda bilgi almak istiyorum:','Hello, I would like to inquire about'],
+['كل التصنيفات','Tüm kategoriler','All categories'],['كل الماركات','Tüm markalar','All brands'],['كل الأنواع','Tüm türler','All types'],['كل الأقسام','Tüm bölümler','All sections'],
+['تصفية مخزون','Stok tasfiyesi','Stock clearance'],['تقبيل محل','Devren dükkân','Shop takeover'],['معدات وتجهيزات','Ekipman ve donanım','Equipment and fixtures'],
+['شراكة واستثمار','Ortaklık ve yatırım','Partnership and investment'],['وكالات وتوزيع','Bayilik ve dağıtım','Agencies and distribution'],
+['مواد أولية وجملة','Hammadde ve toptan','Raw materials and wholesale'],['مستودعات ومعامل','Depo ve fabrikalar','Warehouses and factories'],['أخرى','Diğer','Other'],
+['الكل','Tümü','All'],['بيع','Satış','Sale'],['إيجار','Kiralık','Rent'],['شراكة','Ortaklık','Partnership'],['طلب شراء','Alım talebi','Purchase request'],
+['مطلوب','Aranıyor','Wanted'],['للبيع','Satılık','For sale'],['للإيجار','Kiralık','For rent'],
+['متوفر','Mevcut','Available'],['محجوز','Rezerve','Reserved'],['مباع','Satıldı','Sold'],['مؤجر','Kiralandı','Rented'],['نفد','Tükendi','Sold out'],['منتهي','Sona erdi','Ended'],
+['🔍 فلترة متقدمة','🔍 Gelişmiş filtre','🔍 Advanced filter'],['مسح الفلاتر','Filtreleri temizle','Clear filters'],['من','Min','From'],['إلى','Maks','To'],
+['السعر (من - إلى)','Fiyat (min - maks)','Price (from - to)'],['الكمية (من - إلى)','Miktar (min - maks)','Quantity (from - to)'],
+['الموقع','Konum','Location'],['كل المواقع','Tüm konumlar','All locations'],
+['سنة الصنع (من - إلى)','Model yılı (min - maks)','Model year (from - to)'],['الممشى (من - إلى)','Kilometre (min - maks)','Mileage (from - to)'],
+['ناقل الحركة','Vites','Transmission'],['الوقود','Yakıt','Fuel'],['المدينة','Şehir','City'],['كل المدن','Tüm şehirler','All cities'],
+['المساحة (من - إلى)','Alan (min - maks)','Area (from - to)'],['الموقع / المنطقة','Konum / Bölge','Location / Area'],['كل المناطق','Tüm bölgeler','All areas'],
+['نوع الملكية','Tapu türü','Ownership type'],['كل أنواع الملكية','Tüm tapu türleri','All ownership types'],
+['الغرف (على الأقل)','Oda (en az)','Rooms (at least)'],['أي عدد','Herhangi','Any'],['المقاس','Beden','Size'],['مثلاً: XL','Örn: XL','e.g. XL'],
+['الترتيب','Sıralama','Sort'],['الأحدث أولاً','En yeni','Newest first'],['السعر: الأقل أولاً','Fiyat: düşükten yükseğe','Price: low to high'],
+['السعر: الأعلى أولاً','Fiyat: yüksekten düşüğe','Price: high to low'],['الكمية: الأكبر أولاً','Miktar: çoktan aza','Quantity: most first'],
+['الأحدث موديلاً','En yeni model','Newest model'],['الأقل ممشى','En az kilometre','Lowest mileage'],
+['المساحة: الأكبر أولاً','Alan: büyükten küçüğe','Area: largest first'],['المساحة: الأصغر أولاً','Alan: küçükten büyüğe','Area: smallest first'],
+['أوتوماتيك','Otomatik','Automatic'],['عادي','Manuel','Manual'],['نصف أوتوماتيك','Yarı otomatik','Semi-automatic'],
+['بنزين','Benzin','Petrol'],['ديزل','Dizel','Diesel'],['هايبرد','Hibrit','Hybrid'],['كهرباء','Elektrik','Electric'],['غاز','LPG','Gas'],
+['مستعملة','İkinci el','Used'],['جديدة','Sıfır','New'],
+['تويوتا','Toyota','Toyota'],['هيونداي','Hyundai','Hyundai'],['كيا','Kia','Kia'],['مرسيدس','Mercedes','Mercedes'],['بي إم دبليو','BMW','BMW'],['أودي','Audi','Audi'],
+['فولكس فاغن','Volkswagen','Volkswagen'],['نيسان','Nissan','Nissan'],['ميتسوبيشي','Mitsubishi','Mitsubishi'],['سوزوكي','Suzuki','Suzuki'],['هوندا','Honda','Honda'],
+['مازدا','Mazda','Mazda'],['شيفروليه','Chevrolet','Chevrolet'],['فورد','Ford','Ford'],['رينو','Renault','Renault'],['بيجو','Peugeot','Peugeot'],['سكودا','Skoda','Skoda'],
+['أوبل','Opel','Opel'],['جيلي','Geely','Geely'],['شيري','Chery','Chery'],
+['شقة','Daire','Apartment'],['محل','Dükkân','Shop'],['أرض','Arsa','Land'],['مكتب','Ofis','Office'],['فيلا','Villa','Villa'],
+['طابو أخضر','Yeşil tapu','Green title deed'],['حكم محكمة','Mahkeme kararı','Court ruling'],['كاتب بالعدل','Noter senedi','Notarized deed'],['أسهم','Hisseli','Shares'],
+['عقد بيع قطعي','Kesin satış sözleşmesi','Final sale contract'],['غير مسجل','Tapusuz','Unregistered'],
+['رجالي','Erkek','Men’s'],['نسائي','Kadın','Women’s'],['أطفال','Çocuk','Kids'],['رياضي','Spor','Sports'],['متنوع','Karışık','Mixed'],
+['السعر عند الاستفسار','Fiyat için bilgi alın','Price on request'],['الكمية عند الاستفسار','Miktar için bilgi alın','Quantity on request'],
+['مقاسات متنوعة','Çeşitli bedenler','Assorted sizes'],['غرف','oda','rooms'],['كم','km','km'],['حمص','Humus','Homs'],
+['لا توجد نتائج مطابقة حالياً.','Şu anda eşleşen sonuç yok.','No matching results right now.'],
+['لا توجد إعلانات في المفضلة','Favorilerde ilan yok','No favorites yet'],
+['تعذر تحميل البيانات حالياً.','Veriler şu anda yüklenemedi.','Could not load data right now.'],['جارٍ التحميل...','Yükleniyor...','Loading...'],
+['اكتب ما تبحث عنه وسنتواصل معك فور توفره.','Aradığınızı yazın, mevcut olur olmaz sizinle iletişime geçelim.','Tell us what you’re looking for and we’ll contact you as soon as it’s available.'],
+['الاسم *','Ad *','Name *'],['رقم الواتساب / الهاتف *','WhatsApp / telefon numarası *','WhatsApp / phone number *'],['مع رمز الدولة','Ülke koduyla','With country code'],
+['القسم','Bölüm','Section'],['الميزانية (اختياري)','Bütçe (isteğe bağlı)','Budget (optional)'],['الرقم','Tutar','Amount'],['العملة','Para birimi','Currency'],
+['ماذا تبحث عنه؟ *','Ne arıyorsunuz? *','What are you looking for? *'],
+['مثلاً: شقة 3 غرف بحي الوعر، أو سيارة هيونداي 2018 أوتوماتيك...','Örn: Vaar mahallesinde 3 odalı daire veya 2018 Hyundai otomatik araç...','e.g. a 3-bedroom apartment in Al-Waer, or a 2018 automatic Hyundai...'],
+['إرسال الطلب','Talebi gönder','Send request'],['وصل طلبك ✓','Talebiniz alındı ✓','Request received ✓'],
+['سنتواصل معك قريباً. لتسريع الرد أرسله أيضاً عبر واتساب:','Yakında sizinle iletişime geçeceğiz. Daha hızlı yanıt için WhatsApp ile de gönderin:','We will contact you soon. For a faster reply, also send it via WhatsApp:'],
+['إغلاق','Kapat','Close'],['اكتب اسمك من فضلك','Lütfen adınızı yazın','Please enter your name'],
+['اكتب رقم هاتف أو واتساب صحيح','Geçerli bir telefon / WhatsApp numarası yazın','Enter a valid phone / WhatsApp number'],
+['اكتب ما تبحث عنه بشكل أوضح','Ne aradığınızı daha net yazın','Please describe what you need more clearly'],
+['انتظر دقيقة قبل إرسال طلب جديد','Yeni talep göndermeden önce bir dakika bekleyin','Wait a minute before sending another request'],
+['الخدمة غير متاحة حالياً','Hizmet şu anda kullanılamıyor','Service unavailable right now'],
+['تعذر إرسال الطلب حالياً. تواصل معنا عبر واتساب مباشرة.','Talep şu anda gönderilemedi. Lütfen WhatsApp ile doğrudan ulaşın.','Could not send the request right now. Please contact us on WhatsApp directly.'],
+['ألبسة بالجملة','Toptan giyim','Wholesale clothing'],
+['التالية','Sonraki','Next'],['السابقة','Önceki','Previous'],
+['صفقات تجارية • سيارات • عقارات حمص • ملابس بالجملة','Ticari Fırsatlar • Araçlar • Humus Emlak • Toptan Giyim','Business Deals • Cars • Homs Real Estate • Wholesale Clothing'],
+['تابعنا على فيسبوك','Bizi Facebook’ta takip edin','Follow us on Facebook'],['تابعنا على تيليجرام','Bizi Telegram’da takip edin','Follow us on Telegram'],
+['صفحتنا على فيسبوك','Facebook sayfamız','Our Facebook page'],['قناتنا على تيليجرام','Telegram kanalımız','Our Telegram channel']
+];
+const I18N={tr:{},en:{}};
+DICT.forEach(r=>{I18N.tr[r[0]]=r[1];I18N.en[r[0]]=r[2];});
+let LANG='ar';
+try{const sl=localStorage.getItem('lang');if(sl==='tr'||sl==='en')LANG=sl;}catch(e){}
+function tr(s){return(LANG==='ar'||s==null)?s:(I18N[LANG][s]||s);}
 
 /* ---------- تعريف الأقسام ---------- */
 const SECTIONS={
@@ -270,7 +392,8 @@ const SECTIONS={
    {col:'location',label:'الموقع',type:'text',ph:'مثلاً: حمص، إسطنبول'},
    {col:'price',label:'السعر / رأس المال (رقم فقط)',type:'text',ph:'مثلاً: 15000'},CUR_FIELD,
    {col:'quantity',label:'الكمية / الحجم (اكتب الرقم أولاً)',type:'text',ph:'مثلاً: 3000 قطعة'},
-   {type:'photos'},
+   {col:'map_url',label:'رابط الموقع على الخريطة (اختياري)',type:'text',full:1,ph:'https://maps.google.com/...'},
+   {type:'photos'},FEAT_FIELD,
    {col:'status',label:'الحالة',type:'select',opts:['متوفر','محجوز','منتهي']},
    {col:'description',label:'التفاصيل',type:'textarea',full:1,ph:'وصف الصفقة وشروطها...'}
   ],
@@ -280,7 +403,7 @@ const SECTIONS={
    {t:'select',id:'loc',label:'الموقع',f:'location',all:'كل المواقع'},
    {t:'sort',id:'sort',opts:[['','الأحدث أولاً'],['price:1','السعر: الأقل أولاً'],['price:-1','السعر: الأعلى أولاً']]}
   ],
-  tag:x=>[x.category,x.deal].filter(Boolean).join(' • '),
+  tag:x=>[x.category,x.deal].filter(Boolean).map(tr).join(' • '),
   details:x=>['📍 '+(x.location||'—'),x.quantity&&'📦 '+x.quantity]
  },
  cars:{
@@ -306,7 +429,7 @@ const SECTIONS={
    {col:'deal',label:'نوع الإعلان',type:'select',opts:['بيع','إيجار','مطلوب']},
    {col:'city',label:'المدينة',type:'text',ph:'مثلاً: حمص'},
    {col:'price',label:'السعر (رقم فقط)',type:'text',ph:'مثلاً: 14000'},CUR_FIELD,
-   {type:'photos'},
+   {type:'photos'},FEAT_FIELD,
    {col:'status',label:'الحالة',type:'select',opts:['متوفر','محجوز','مباع','مؤجر']},
    {col:'description',label:'التفاصيل',type:'textarea',full:1,ph:'الفحص، الصيانة، الملحقات، شروط الإيجار...'}
   ],
@@ -319,8 +442,8 @@ const SECTIONS={
    {t:'select',id:'city',label:'المدينة',f:'city',all:'كل المدن'},
    {t:'sort',id:'sort',opts:[['','الأحدث أولاً'],['price:1','السعر: الأقل أولاً'],['price:-1','السعر: الأعلى أولاً'],['model_year:-1','الأحدث موديلاً'],['mileage:1','الأقل ممشى']]}
   ],
-  tag:x=>[x.deal,x.car_condition].filter(Boolean).join(' • '),
-  details:x=>[x.model_year&&'📅 '+x.model_year,x.mileage&&'🛣 '+x.mileage+' كم',x.gearbox,x.fuel,x.city&&'📍 '+x.city,x.color]
+  tag:x=>[x.deal,x.car_condition].filter(Boolean).map(tr).join(' • '),
+  details:x=>[x.model_year&&'📅 '+x.model_year,x.mileage&&'🛣 '+x.mileage+' '+tr('كم'),x.gearbox&&tr(x.gearbox),x.fuel&&tr(x.fuel),x.city&&'📍 '+x.city,x.color]
  },
  estate:{
   key:'estate',table:'properties',prefix:'HM',tab:'عقارات حمص',item:'العقار',unit:'عقار',addLabel:'＋ إضافة عقار',addTitle:'إضافة عقار جديد',
@@ -341,7 +464,8 @@ const SECTIONS={
    {col:'rooms',label:'عدد الغرف',type:'text',ph:'مثلاً: 3'},
    {col:'price',label:'السعر (رقم فقط)',type:'text',ph:'مثلاً: 45000'},CUR_FIELD,
    {col:'ownership',label:'نوع الملكية (اختر من القائمة أو اكتب)',type:'text',full:1,list:OWN_LIST,ph:'مثلاً: طابو أخضر'},
-   {type:'photos'},
+   {col:'map_url',label:'رابط الموقع على الخريطة (اختياري)',type:'text',full:1,ph:'https://maps.google.com/...'},
+   {type:'photos'},FEAT_FIELD,
    {col:'status',label:'الحالة',type:'select',opts:['متوفر','محجوز','مباع','مؤجر']},
    {col:'description',label:'الوصف',type:'textarea',full:1,ph:'الطابق، الإكساء، الاتجاه، تفاصيل إضافية...'}
   ],
@@ -353,8 +477,8 @@ const SECTIONS={
    {t:'minnum',id:'rooms',label:'الغرف (على الأقل)',f:'rooms'},
    {t:'sort',id:'sort',opts:[['','الأحدث أولاً'],['price:1','السعر: الأقل أولاً'],['price:-1','السعر: الأعلى أولاً'],['size:-1','المساحة: الأكبر أولاً'],['size:1','المساحة: الأصغر أولاً']]}
   ],
-  tag:x=>[x.type,x.deal].filter(Boolean).join(' • '),
-  details:x=>['📍 '+(x.district||'حمص'),x.size&&'📐 '+x.size,x.rooms&&'🛏 '+x.rooms+' غرف',x.ownership&&'📜 '+x.ownership]
+  tag:x=>[x.type,x.deal].filter(Boolean).map(tr).join(' • '),
+  details:x=>['📍 '+tr(x.district||'حمص'),x.size&&'📐 '+x.size,x.rooms&&'🛏 '+x.rooms+' '+tr('غرف'),x.ownership&&'📜 '+tr(x.ownership)]
  },
  clothes:{
   key:'clothes',table:'offers',prefix:'AA',tab:'الألبسة بالجملة',item:'العرض',unit:'عرض',addLabel:'＋ إضافة شروة',addTitle:'إضافة شروة جديدة',
@@ -372,7 +496,7 @@ const SECTIONS={
    {col:'price',label:'السعر للقطعة (رقم فقط)',type:'text',ph:'مثلاً: 4.5'},CUR_FIELD,
    {col:'quantity',label:'الكمية (اكتب الرقم أولاً)',type:'text',ph:'مثلاً: 500 قطعة'},
    {col:'sizes',label:'المقاسات',type:'text',ph:'S - XXL'},
-   {type:'photos'},
+   {type:'photos'},FEAT_FIELD,
    {col:'status',label:'الحالة',type:'select',opts:['متوفر','محجوز','نفد']},
    {col:'description',label:'تفاصيل إضافية',type:'textarea',full:1,ph:'وصف الشروة، نوع القماش، المنشأ، شروط البيع...'}
   ],
@@ -382,27 +506,169 @@ const SECTIONS={
    {t:'text',id:'sizes',label:'المقاس',f:'sizes',ph:'مثلاً: XL'},
    {t:'sort',id:'sort',opts:[['','الأحدث أولاً'],['price:1','السعر: الأقل أولاً'],['price:-1','السعر: الأعلى أولاً'],['quantity:-1','الكمية: الأكبر أولاً']]}
   ],
-  tag:x=>x.category||'متنوع',
-  details:x=>['📦 '+(x.quantity||'الكمية عند الاستفسار'),'📏 '+(x.sizes||'مقاسات متنوعة')]
+  tag:x=>tr(x.category||'متنوع'),
+  details:x=>['📦 '+(x.quantity||tr('الكمية عند الاستفسار')),'📏 '+(x.sizes||tr('مقاسات متنوعة'))]
  }
 };
 const ORDER=['deals','cars','estate','clothes'];
 const DATA={deals:[],cars:[],estate:[],clothes:[]};
 const chipVal={deals:'',cars:'',estate:'',clothes:''};
-let admin=false,section='clothes',curFilter='',reqs=[];
+let admin=false,section='clothes',curFilter='',reqs=[],evs=[],evCount={},visits={d1:0,d7:0,d30:0,all:0},favOnly=false,focusCode='',focusSec='';
+let favs=new Set();
+try{favs=new Set(JSON.parse(localStorage.getItem('favs')||'[]'));}catch(e){}
 let formSec=null,formOld=null,formImages=[],pendingUploads=[];
 let lbImgs=[],lbI=0;
 
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function val(id){const e=document.getElementById(id);return e?e.value.trim():''}
 
+/* ---------- أدوات عامة ---------- */
+function toast(m){
+ let t=document.getElementById('toast');
+ if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t);}
+ t.textContent=m;t.classList.add('show');
+ clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2200);
+}
+function logEv(kind,sec,code){
+ if(!db||admin)return;
+ const key='ev:'+kind+':'+(sec||'')+':'+(code||'');
+ try{if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,'1');}catch(e){}
+ try{db.from('events').insert({kind:kind,section:sec||'',code:code||''}).then(()=>{},()=>{});}catch(e){}
+}
+function usedElsewhere(url,k,id){
+ return ORDER.some(kk=>(DATA[kk]||[]).some(it=>!(kk===k&&it.id===id)&&it.images.indexOf(url)!==-1));
+}
+function saveFavs(){try{localStorage.setItem('favs',JSON.stringify([...favs]));}catch(e){}}
+function updateFavBtn(){
+ const b=document.getElementById('favBtn');
+ if(!b)return;
+ b.textContent='♥ '+tr('المفضلة')+(favs.size?' ('+favs.size+')':'');
+ b.classList.toggle('on',favOnly);
+}
+function toggleFav(k,id){
+ const key=k+'/'+id;
+ if(favs.has(key))favs.delete(key);else favs.add(key);
+ saveFavs();updateFavBtn();renderSection(k);
+}
+function toggleFavOnly(){favOnly=!favOnly;updateFavBtn();renderAll();}
+async function shareItem(k,id){
+ const x=DATA[k].find(a=>a.id===id);
+ if(!x)return;
+ const url=location.origin+location.pathname+'#'+k+'/'+encodeURIComponent(id);
+ logEv('share',k,id);
+ if(navigator.share){
+  try{await navigator.share({title:x.title,text:x.title,url:url});return;}catch(e){if(e&&e.name==='AbortError')return;}
+ }
+ try{await navigator.clipboard.writeText(url);toast(tr('تم نسخ الرابط'));}
+ catch(e){window.prompt(tr('انسخ الرابط'),url);}
+}
+function parseHash(){
+ let h='';
+ try{h=decodeURIComponent(location.hash.replace('#',''));}catch(e){h=location.hash.replace('#','');}
+ const p=h.split('/');
+ return {sec:p[0],code:p.slice(1).join('/')};
+}
+function scrollToFocus(){
+ if(!focusCode)return;
+ const el=document.getElementById('card_'+focusSec+'_'+focusCode);
+ if(el&&el.scrollIntoView)el.scrollIntoView({block:'center'});
+}
+function applyLang(){
+ document.documentElement.lang=LANG;
+ document.documentElement.dir=LANG==='ar'?'rtl':'ltr';
+ document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=tr(e.getAttribute('data-t'));});
+ document.querySelectorAll('[data-tp]').forEach(e=>{e.placeholder=tr(e.getAttribute('data-tp'));});
+ document.getElementById('langSel').value=LANG;
+ document.getElementById('ftWa').innerHTML=[WA_SY,WA_TR].map(w=>'<a href="https://wa.me/'+w[1]+'" target="_blank" rel="noopener">'+esc(tr('واتساب')+' '+tr(w[0]))+': 00'+w[1]+'</a>').join(' &nbsp;•&nbsp; ');
+ updateFavBtn();
+}
+function setLang(l){
+ LANG=l;
+ try{localStorage.setItem('lang',l);}catch(e){}
+ applyLang();buildUI();
+ document.getElementById('curSel').value=curFilter;
+ switchTab(section,true);
+ renderAll();
+}
+function makeIcon(n){
+ try{
+  const c=document.createElement('canvas');c.width=n;c.height=n;
+  const x=c.getContext('2d');if(!x)return '';
+  x.fillStyle='#173d34';x.fillRect(0,0,n,n);
+  x.strokeStyle='#d5bd8a';x.lineWidth=n*0.025;
+  const m=n*0.1,r=n*0.18;
+  x.beginPath();x.moveTo(m+r,m);x.arcTo(n-m,m,n-m,n-m,r);x.arcTo(n-m,n-m,m,n-m,r);x.arcTo(m,n-m,m,m,r);x.arcTo(m,m,n-m,m,r);x.closePath();x.stroke();
+  x.fillStyle='#d5bd8a';x.font='bold '+Math.round(n*0.5)+'px Georgia,serif';x.textAlign='center';x.textBaseline='middle';
+  x.fillText('A',n/2,n/2+n*0.03);
+  return c.toDataURL('image/png');
+ }catch(e){return '';}
+}
+function initExtras(){
+ try{
+  const I1=makeIcon(192),I2=makeIcon(512);
+  if(I1){
+   const a=document.createElement('link');a.rel='apple-touch-icon';a.href=I1;document.head.appendChild(a);
+   const b=document.createElement('link');b.rel='icon';b.type='image/png';b.href=I1;document.head.appendChild(b);
+   const m={name:'AL-ASSI WHOLESALE MARKET',short_name:'AL-ASSI',start_url:location.origin+location.pathname,scope:location.origin+'/',display:'standalone',background_color:'#173d34',theme_color:'#173d34',icons:[{src:I1,sizes:'192x192',type:'image/png'},{src:I2,sizes:'512x512',type:'image/png'}]};
+   const c=document.createElement('link');c.rel='manifest';c.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));document.head.appendChild(c);
+  }
+ }catch(e){}
+ if(CF_TOKEN){
+  const sc=document.createElement('script');sc.defer=true;sc.src='https://static.cloudflareinsights.com/beacon.min.js';
+  sc.setAttribute('data-cf-beacon','{"token": "'+CF_TOKEN+'"}');document.head.appendChild(sc);
+ }
+}
+
+/* ---------- الإحصائيات ---------- */
+function calcStats(){
+ evCount={};visits={d1:0,d7:0,d30:0,all:0};
+ const now=Date.now();
+ evs.forEach(e=>{
+  const t=new Date(e.created_at).getTime();
+  if(e.kind==='visit'){
+   visits.all++;const dd=(now-t)/864e5;
+   if(dd<1)visits.d1++;if(dd<7)visits.d7++;if(dd<30)visits.d30++;
+  }else{
+   const key=e.section+'/'+e.code;
+   if(!evCount[key])evCount[key]={whatsapp:0,call:0,share:0};
+   if(evCount[key][e.kind]!=null)evCount[key][e.kind]++;
+  }
+ });
+}
+async function loadStats(){
+ if(!admin||!db)return;
+ const {data,error}=await db.from('events').select('kind,section,code,created_at').order('created_at',{ascending:false}).limit(5000);
+ if(error){console.warn(error);evs=[];}else evs=data||[];
+ calcStats();
+}
+function renderStats(){
+ const rows=Object.keys(evCount).map(key=>{
+  const i=key.indexOf('/');const sec=key.slice(0,i),code=key.slice(i+1);
+  const it=(DATA[sec]||[]).find(a=>a.id===code);
+  const c=evCount[key];
+  return {title:it?it.title:code,sec:SEC_LABEL[sec]||sec,w:c.whatsapp,c:c.call,s:c.share};
+ }).sort((a,b)=>(b.w+b.c+b.s)-(a.w+a.c+a.s)).slice(0,40);
+ document.getElementById('statsBody').innerHTML=
+  '<div class="stat"><span>الزيارات (آخر 24 ساعة)</span><b>'+visits.d1+'</b></div>'
+  +'<div class="stat"><span>الزيارات (آخر 7 أيام)</span><b>'+visits.d7+'</b></div>'
+  +'<div class="stat"><span>الزيارات (آخر 30 يوم)</span><b>'+visits.d30+'</b></div>'
+  +'<div class="stat"><span>إجمالي الزيارات المسجلة</span><b>'+visits.all+'</b></div>'
+  +'<h3 style="margin:16px 0 6px">الأكثر تفاعلاً</h3>'
+  +(rows.length?rows.map(r=>'<div class="stat"><span>'+esc(r.title)+' <span class="muted">('+esc(r.sec)+')</span></span><span>واتساب '+r.w+' • اتصال '+r.c+' • مشاركة '+r.s+'</span></div>').join(''):'<div class="empty">لا توجد بيانات بعد.</div>')
+  +'<div class="note">الأرقام تُحسب مرة واحدة لكل زائر في الجلسة. زياراتك أنت وضغطاتك كمدير لا تُحسب.</div>';
+}
+async function openStats(){
+ await loadStats();renderAll();renderStats();
+ document.getElementById('statsModal').classList.add('show');
+}
+
 /* ---------- العملة ---------- */
 function priceText(x){
  const p=String(x.price||'').trim();
- if(!p)return 'السعر عند الاستفسار';
+ if(!p)return tr('السعر عند الاستفسار');
  if(x.currency&&/^[\d.,٬٫\s]+$/.test(p)){
   const n=parseNum(p);
-  return (n!=null?n.toLocaleString('en-US'):p)+' '+x.currency;
+  return (n!=null?n.toLocaleString('en-US'):p)+' '+tr(x.currency);
  }
  return p;
 }
@@ -443,8 +709,8 @@ function fillSel(id,vals,label){
  const el=document.getElementById(id);
  if(!el)return;
  const cur=el.value;
- const uniq=[...new Set(vals.map(s=>String(s||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
- el.innerHTML='<option value="">'+label+'</option>'+uniq.map(u=>'<option>'+esc(u)+'</option>').join('');
+ const uniq=[...new Set(vals.map(s=>String(s||'').trim()).filter(Boolean))].sort((a,b)=>tr(a).localeCompare(tr(b),LANG));
+ el.innerHTML='<option value="">'+esc(tr(label))+'</option>'+uniq.map(u=>'<option value="'+esc(u)+'">'+esc(tr(u))+'</option>').join('');
  if(uniq.indexOf(cur)!==-1)el.value=cur;
 }
 function toggleF(id){document.getElementById(id).classList.toggle('show')}
@@ -456,24 +722,25 @@ function clearF(k){
 /* ---------- بناء الواجهة ---------- */
 function filterHtml(k,f){
  const id='f_'+k+'_'+f.id;
- if(f.t==='range')return '<div class="field"><label>'+f.label+'</label><div class="range"><input id="'+id+'_min" inputmode="decimal" placeholder="من" oninput="render()"><input id="'+id+'_max" inputmode="decimal" placeholder="إلى" oninput="render()"></div></div>';
- if(f.t==='text')return '<div class="field"><label>'+f.label+'</label><input id="'+id+'" placeholder="'+(f.ph||'')+'" oninput="render()"></div>';
- if(f.t==='minnum')return '<div class="field"><label>'+f.label+'</label><select id="'+id+'" onchange="render()"><option value="">أي عدد</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option><option value="5">5+</option></select></div>';
- if(f.t==='select')return '<div class="field"><label>'+f.label+'</label><select id="'+id+'" onchange="render()"></select></div>';
- return '<div class="field"><label>الترتيب</label><select id="'+id+'" onchange="render()">'+f.opts.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('')+'</select></div>';
+ const lb=esc(tr(f.label||'الترتيب'));
+ if(f.t==='range')return '<div class="field"><label>'+lb+'</label><div class="range"><input id="'+id+'_min" inputmode="decimal" placeholder="'+esc(tr('من'))+'" oninput="render()"><input id="'+id+'_max" inputmode="decimal" placeholder="'+esc(tr('إلى'))+'" oninput="render()"></div></div>';
+ if(f.t==='text')return '<div class="field"><label>'+lb+'</label><input id="'+id+'" placeholder="'+esc(tr(f.ph||''))+'" oninput="render()"></div>';
+ if(f.t==='minnum')return '<div class="field"><label>'+lb+'</label><select id="'+id+'" onchange="render()"><option value="">'+esc(tr('أي عدد'))+'</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option><option value="5">5+</option></select></div>';
+ if(f.t==='select')return '<div class="field"><label>'+lb+'</label><select id="'+id+'" onchange="render()"></select></div>';
+ return '<div class="field"><label>'+lb+'</label><select id="'+id+'" onchange="render()">'+f.opts.map(o=>'<option value="'+o[0]+'">'+esc(tr(o[1]))+'</option>').join('')+'</select></div>';
 }
 function sectionHtml(s){
  const k=s.key;
  return '<section id="sec_'+k+'" style="display:none">'
- +'<div class="sectionhead"><div><h2>'+s.head+'</h2><div class="muted">'+s.sub+'</div></div><div class="muted" id="count_'+k+'"></div></div>'
- +'<div class="filters" id="chips_'+k+'">'+s.chips.list.map((c,i)=>'<button class="chip'+(i===0?' active':'')+'" onclick="setChip(\''+k+'\','+i+',this)">'+c[1]+'</button>').join('')+'</div>'
- +'<button class="fbtn" id="fbtn_'+k+'" onclick="toggleF(\'fp_'+k+'\')">🔍 فلترة متقدمة</button>'
- +'<div class="fpanel" id="fp_'+k+'"><div class="fgrid">'+s.filters.map(f=>filterHtml(k,f)).join('')+'</div><div class="frow"><button class="danger" onclick="clearF(\''+k+'\')">مسح الفلاتر</button></div></div>'
+ +'<div class="sectionhead"><div><h2>'+esc(tr(s.head))+'</h2><div class="muted">'+esc(tr(s.sub))+'</div></div><div class="muted" id="count_'+k+'"></div></div>'
+ +'<div class="filters" id="chips_'+k+'">'+s.chips.list.map((c,i)=>'<button class="chip'+(c[0]===chipVal[k]?' active':'')+'" onclick="setChip(\''+k+'\','+i+',this)">'+esc(tr(c[1]))+'</button>').join('')+'</div>'
+ +'<button class="fbtn" id="fbtn_'+k+'" onclick="toggleF(\'fp_'+k+'\')">'+esc(tr('🔍 فلترة متقدمة'))+'</button>'
+ +'<div class="fpanel" id="fp_'+k+'"><div class="fgrid">'+s.filters.map(f=>filterHtml(k,f)).join('')+'</div><div class="frow"><button class="danger" onclick="clearF(\''+k+'\')">'+esc(tr('مسح الفلاتر'))+'</button></div></div>'
  +'<div id="list_'+k+'" class="grid"></div></section>';
 }
 function buildUI(){
- document.getElementById('curSel').innerHTML='<option value="">كل العملات</option>'+CURRENCIES.map(c=>'<option>'+c+'</option>').join('');
- document.getElementById('tabs').innerHTML=ORDER.map(k=>'<button class="tab" id="tab_'+k+'" onclick="switchTab(\''+k+'\')">'+SECTIONS[k].tab+'</button>').join('');
+ document.getElementById('curSel').innerHTML='<option value="">'+esc(tr('كل العملات'))+'</option>'+CURRENCIES.map(c=>'<option value="'+c+'">'+esc(tr(c))+'</option>').join('');
+ document.getElementById('tabs').innerHTML=ORDER.map(k=>'<button class="tab" id="tab_'+k+'" onclick="switchTab(\''+k+'\')">'+esc(tr(SECTIONS[k].tab))+'</button>').join('');
  document.getElementById('app').innerHTML=ORDER.map(k=>sectionHtml(SECTIONS[k])).join('');
 }
 function setChip(k,i,btn){
@@ -572,7 +839,11 @@ function mainImg(i){
 /* ---------- تحميل وعرض البيانات ---------- */
 function fromRow(s,r){
  const o={_dbId:r.id,id:r.code||String(r.id)};
- s.fields.forEach(f=>{if(f.type!=='photos')o[f.col]=r[f.col]==null?'':String(r[f.col]);});
+ s.fields.forEach(f=>{
+  if(f.type==='photos')return;
+  if(f.type==='check'){o[f.col]=r[f.col]===true;return;}
+  o[f.col]=r[f.col]==null?'':String(r[f.col]);
+ });
  let imgs=Array.isArray(r.images)?r.images.filter(Boolean):[];
  if(!imgs.length&&r.image_url)imgs=[r.image_url];
  o.images=imgs;
@@ -582,26 +853,38 @@ async function loadSection(k){
  const s=SECTIONS[k];
  const el=document.getElementById('list_'+k);
  if(!CONFIG_READY){el.innerHTML='<div class="empty">إعداد Supabase غير مكتمل.</div>';return;}
- el.innerHTML='<div class="empty">جارٍ التحميل...</div>';
+ el.innerHTML='<div class="empty">'+esc(tr('جارٍ التحميل...'))+'</div>';
  const {data,error}=await db.from(s.table).select('*').order('created_at',{ascending:false});
- if(error){console.error(error);DATA[k]=[];el.className='';el.innerHTML='<div class="empty">تعذر تحميل البيانات حالياً.</div>';return;}
+ if(error){console.error(error);DATA[k]=[];el.className='';el.innerHTML='<div class="empty">'+esc(tr('تعذر تحميل البيانات حالياً.'))+'</div>';return;}
  DATA[k]=(data||[]).map(r=>fromRow(s,r));
  renderSection(k);
 }
 function cardHtml(s,x){
+ const k=s.key,id=esc(x.id);
  const first=x.images[0];
- const wa=s.wa.map(w=>'<a href="https://wa.me/'+w[1]+'?text='+encodeURIComponent('مرحباً، أريد الاستفسار عن '+s.item+' '+x.id+' - '+x.title)+'" target="_blank" rel="noopener">'+(s.wa.length>1?'واتساب '+w[0]:'واتساب')+'</a>').join('');
+ const closed=CLOSED.indexOf(x.status)!==-1;
+ const isFav=favs.has(k+'/'+x.id);
+ const msg=tr('مرحباً، أريد الاستفسار عن')+' '+tr(s.item)+' '+x.id+' - '+x.title;
+ const ev=(kind)=>' onclick="logEv(\''+kind+'\',\''+k+'\',\''+id+'\')"';
+ const wa=s.wa.map(w=>'<a href="https://wa.me/'+w[1]+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener"'+ev('whatsapp')+'>'+esc(tr('واتساب')+(s.wa.length>1?' '+tr(w[0]):''))+'</a>').join('');
+ const call=s.wa.map(w=>'<a href="tel:+'+w[1]+'"'+ev('call')+'>'+esc(tr('اتصال')+(s.wa.length>1?' '+tr(w[0]):''))+'</a>').join('');
+ const map=(x.map_url&&/^https?:\/\//.test(x.map_url))?'<a href="'+esc(x.map_url)+'" target="_blank" rel="noopener">'+esc(tr('الخريطة'))+'</a>':'';
  const det=s.details(x).filter(Boolean).map(d=>'<span>'+esc(d)+'</span>').join('');
- const adm=admin?'<button onclick="editItem(\''+s.key+'\',\''+esc(x.id)+'\')">تعديل</button><button class="danger" onclick="delItem(\''+s.key+'\',\''+esc(x.id)+'\')">حذف</button>':'';
- return '<article class="item"><div class="photo"'+(first?' onclick="openLb(\''+s.key+'\',\''+esc(x.id)+'\')"':'')+'>'
+ const c=evCount[k+'/'+x.id];
+ const adm=admin?'<div class="sec"><button onclick="editItem(\''+k+'\',\''+id+'\')">تعديل</button><button onclick="dupItem(\''+k+'\',\''+id+'\')">نسخ</button><button class="danger" onclick="delItem(\''+k+'\',\''+id+'\')">حذف</button></div>'
+  +(c?'<div class="cnt">واتساب '+c.whatsapp+' • اتصال '+c.call+' • مشاركة '+c.share+'</div>':''):'';
+ return '<article class="item'+(closed?' closed':'')+(x.id===focusCode&&k===focusSec?' focus':'')+'" id="card_'+k+'_'+id+'"><div class="photo"'+(first?' onclick="openLb(\''+k+'\',\''+id+'\')"':'')+'>'
   +(first?'<img src="'+esc(first)+'" alt="'+esc(x.title)+'" loading="lazy" onerror="this.style.display=\'none\'">':'')
   +'<span class="tag">'+esc(s.tag(x))+'</span>'
-  +(x.images.length>1?'<span class="pcount">'+x.images.length+' صور</span>':'')+'</div>'
-  +'<div class="itembody"><div class="code">'+esc(x.id)+' • '+esc(x.status)+'</div><h3>'+esc(x.title)+'</h3>'
+  +(x.featured?'<span class="feat">⭐ '+esc(tr('مميز'))+'</span>':'')
+  +(x.images.length>1?'<span class="pcount">'+x.images.length+' '+esc(tr('صور'))+'</span>':'')+'</div>'
+  +'<div class="itembody"><div class="code">'+esc(x.id)+' • '+esc(tr(x.status))+'</div><h3>'+esc(x.title)+'</h3>'
   +'<div class="details">'+det+'</div>'
   +'<div class="price">'+esc(priceText(x))+'</div>'
   +'<div class="muted">'+esc(x.description||'')+'</div>'
-  +'<div class="actions" style="margin-top:13px">'+wa+adm+'</div></div></article>';
+  +'<div class="actions" style="margin-top:13px">'+wa+'</div>'
+  +'<div class="sec">'+call+map+'<button onclick="shareItem(\''+k+'\',\''+id+'\')">'+esc(tr('مشاركة'))+'</button><button class="fav'+(isFav?' on':'')+'" onclick="toggleFav(\''+k+'\',\''+id+'\')" aria-label="'+esc(tr('المفضلة'))+'">'+(isFav?'♥':'♡')+'</button></div>'
+  +adm+'</div></article>';
 }
 function renderSection(k){
  const s=SECTIONS[k],list=DATA[k]||[];
@@ -609,8 +892,9 @@ function renderSection(k){
  if(k===section&&s.hero.opts===null)fillSel('category',list.map(x=>x[s.hero.field]),s.hero.all);
  const q=(document.getElementById('search').value||'').trim().toLowerCase();
  const hv=document.getElementById('category').value;
- let data=list.filter(x=>(!q||s.searchIn.map(f=>x[f]||'').join(' ').toLowerCase().includes(q))&&(!hv||String(x[s.hero.field]).trim()===hv)&&(!chipVal[k]||x[s.chips.field]===chipVal[k])&&curMatch(x));
- let n=0;
+ const fcode=(k===focusSec)?focusCode:'';
+ let data=list.filter(x=>(!q||s.searchIn.map(f=>x[f]||'').join(' ').toLowerCase().includes(q))&&(!hv||String(x[s.hero.field]).trim()===hv)&&(!chipVal[k]||x[s.chips.field]===chipVal[k])&&curMatch(x)&&(admin||CLOSED.indexOf(x.status)===-1||x.id===fcode)&&(!favOnly||favs.has(k+'/'+x.id)));
+ let n=0,sorted=false;
  s.filters.forEach(f=>{
   const id='f_'+k+'_'+f.id;
   if(f.t==='range'){
@@ -627,13 +911,15 @@ function renderSection(k){
    if(t!=null){n++;data=data.filter(x=>{const m=parseNum(x[f.f]);return m!=null&&m>=t;});}
   }else if(f.t==='sort'){
    const t=val(id);
-   if(t){n++;const p=t.split(':');data.sort(cmpNum(x=>parseNum(x[p[0]]),parseInt(p[1],10)));}
+   if(t){n++;sorted=true;const p=t.split(':');data.sort(cmpNum(x=>parseNum(x[p[0]]),parseInt(p[1],10)));}
   }
  });
- document.getElementById('fbtn_'+k).textContent='🔍 فلترة متقدمة'+(n?' ('+n+')':'');
- document.getElementById('count_'+k).textContent=data.length+' '+s.unit;
+ if(!sorted)data.sort((a,b)=>(b.featured?1:0)-(a.featured?1:0));
+ if(fcode){const fi=list.find(x=>x.id===fcode);if(fi){data=data.filter(x=>x!==fi);data.unshift(fi);}}
+ document.getElementById('fbtn_'+k).textContent=tr('🔍 فلترة متقدمة')+(n?' ('+n+')':'');
+ document.getElementById('count_'+k).textContent=data.length+' '+tr(s.unit);
  const el=document.getElementById('list_'+k);
- if(!data.length){el.className='grid';el.innerHTML='<div class="empty">لا توجد نتائج مطابقة حالياً.</div>';return;}
+ if(!data.length){el.className='grid';el.innerHTML='<div class="empty">'+esc(tr(favOnly?'لا توجد إعلانات في المفضلة':'لا توجد نتائج مطابقة حالياً.'))+'</div>';return;}
  el.className='grid';
  el.innerHTML=data.map(x=>cardHtml(s,x)).join('');
 }
@@ -671,6 +957,7 @@ function fieldHtml(f){
   +'<input type="file" accept="image/*" multiple onchange="addFiles(this)"><div class="muted" id="photoStatus"></div>'
   +'<div class="thumbs" id="thumbs"></div>'
   +'<div class="range"><input id="photoUrl" type="url" placeholder="أو الصق رابط صورة مباشر https://..."><button type="button" class="chip" onclick="addUrl()">إضافة</button></div></div>';
+ if(f.type==='check')return '<div class="field"><label>'+f.label+'</label><label style="display:flex;align-items:center;gap:8px;font-weight:400"><input type="checkbox" id="ff_'+f.col+'" style="width:20px;height:20px">نعم</label></div>';
  const cls='field'+(f.full?' full':'');
  let inner;
  if(f.type==='select')inner='<select id="ff_'+f.col+'">'+f.opts.map(o=>o===''?'<option value="">بدون</option>':'<option>'+o+'</option>').join('')+'</select>';
@@ -679,16 +966,17 @@ function fieldHtml(f){
   +(f.list?'<datalist id="dl_'+f.col+'">'+f.list.map(o=>'<option value="'+o+'">').join('')+'</datalist>':'');
  return '<div class="'+cls+'"><label>'+f.label+'</label>'+inner+'</div>';
 }
-function openForm(k,item){
+function openForm(k,item,asNew){
  if(!admin)return;
  const s=SECTIONS[k];
- formSec=k;formOld=item||null;pendingUploads=[];
+ formSec=k;formOld=asNew?null:(item||null);pendingUploads=[];
  formImages=item?item.images.slice():[];
- document.getElementById('formTitle').textContent=item?'تعديل '+item.id:s.addTitle;
+ document.getElementById('formTitle').textContent=asNew?'نسخ كإعلان جديد':(item?'تعديل '+item.id:s.addTitle);
  document.getElementById('formFields').innerHTML=s.fields.map(fieldHtml).join('');
  s.fields.forEach(f=>{
   if(f.type==='photos')return;
   const el=document.getElementById('ff_'+f.col);
+  if(f.type==='check'){el.checked=!!(item&&item[f.col]);return;}
   const v0=item?(item[f.col]||''):'';
   if(f.type==='select'){
    if(v0&&![...el.options].some(o=>o.value===v0))el.add(new Option(v0,v0));
@@ -699,6 +987,11 @@ function openForm(k,item){
  });
  renderThumbs();
  document.getElementById('formModal').classList.add('show');
+}
+function dupItem(k,id){
+ const x=DATA[k].find(a=>a.id===id);
+ if(!x)return;
+ openForm(k,Object.assign({},x,{images:x.images.slice(),featured:false}),true);
 }
 function addNew(){openForm(section,null)}
 function editItem(k,id){
@@ -718,7 +1011,11 @@ async function saveItem(e){
  btn.disabled=true;
  const code=formOld?formOld.id:s.prefix+'-'+String(Date.now()).slice(-8);
  const payload={code};
- s.fields.forEach(f=>{if(f.type!=='photos')payload[f.col]=val('ff_'+f.col);});
+ s.fields.forEach(f=>{
+  if(f.type==='photos')return;
+  if(f.type==='check'){payload[f.col]=document.getElementById('ff_'+f.col).checked;return;}
+  payload[f.col]=val('ff_'+f.col);
+ });
  payload.images=formImages.slice();
  payload.image_url=formImages[0]||null;
  let result;
@@ -726,7 +1023,7 @@ async function saveItem(e){
  else result=await db.from(s.table).insert(payload);
  btn.disabled=false;
  if(result.error){console.error(result.error);alert('لم يتم الحفظ: '+result.error.message);return;}
- const removed=(formOld?formOld.images:[]).filter(u=>formImages.indexOf(u)===-1);
+ const removed=(formOld?formOld.images:[]).filter(u=>formImages.indexOf(u)===-1&&!usedElsewhere(u,formSec,formOld.id));
  await Promise.all(removed.map(u=>removePhoto(u)));
  pendingUploads=[];
  closeModal('formModal');
@@ -738,7 +1035,7 @@ async function delItem(k,id){
  if(!x||!confirm('هل تريد حذف '+s.item+' '+id+'؟'))return;
  const {error}=await db.from(s.table).delete().eq('id',x._dbId);
  if(error){alert('تعذر الحذف: '+error.message);return;}
- await Promise.all(x.images.map(u=>removePhoto(u)));
+ await Promise.all(x.images.filter(u=>!usedElsewhere(u,k,id)).map(u=>removePhoto(u)));
  await loadSection(k);
 }
 
@@ -751,10 +1048,10 @@ function updateSocial(){
  if(/^https?:\/\//.test(url)){
   top.href=url;
   top.innerHTML=s.social==='fb'?ICON_FB:ICON_TG;
-  top.title=s.social==='fb'?'صفحتنا على فيسبوك':'قناتنا على تيليجرام';
+  top.title=tr(s.social==='fb'?'صفحتنا على فيسبوك':'قناتنا على تيليجرام');
   top.style.display='inline-flex';
   foot.href=url;
-  foot.textContent=s.social==='fb'?'تابعنا على فيسبوك':'تابعنا على تيليجرام';
+  foot.textContent=tr(s.social==='fb'?'تابعنا على فيسبوك':'تابعنا على تيليجرام');
   foot.style.display='inline-block';
  }else{
   top.style.display='none';
@@ -765,10 +1062,11 @@ function fillHeroSelect(){
  const s=SECTIONS[section];
  const sel=document.getElementById('category');
  if(s.hero.opts===null){fillSel('category',DATA[section].map(x=>x[s.hero.field]),s.hero.all);return;}
- sel.innerHTML='<option value="">'+s.hero.all+'</option>'+s.hero.opts.map(c=>'<option>'+c+'</option>').join('');
+ sel.innerHTML='<option value="">'+esc(tr(s.hero.all))+'</option>'+s.hero.opts.map(c=>'<option value="'+esc(c)+'">'+esc(tr(c))+'</option>').join('');
 }
 function switchTab(k,keepHash){
  section=k;
+ if(!keepHash){focusCode='';focusSec='';}
  const s=SECTIONS[k];
  ORDER.forEach(x=>{
   document.getElementById('tab_'+x).classList.toggle('active',x===k);
@@ -776,12 +1074,12 @@ function switchTab(k,keepHash){
  });
  document.getElementById('hero').style.background='linear-gradient(115deg,#173d34f5,#173d34d9),url(\''+s.img+'\') center/cover #173d34';
  document.getElementById('heroEyebrow').textContent=s.eyebrow;
- document.getElementById('heroTitle').textContent=s.title;
- document.getElementById('heroText').textContent=s.text;
- document.getElementById('search').placeholder=s.search;
+ document.getElementById('heroTitle').textContent=tr(s.title);
+ document.getElementById('heroText').textContent=tr(s.text);
+ document.getElementById('search').placeholder=tr(s.search);
  document.getElementById('search').value='';
  document.getElementById('btnAdd').textContent=s.addLabel;
- document.getElementById('waBox').innerHTML=s.wa.map(w=>'<a class="wab" href="https://wa.me/'+w[1]+'" target="_blank" rel="noopener">'+(s.wa.length>1?'واتساب '+w[0]:'واتساب: 00'+w[1])+'</a>').join('');
+ document.getElementById('waBox').innerHTML=s.wa.map(w=>'<a class="wab" href="https://wa.me/'+w[1]+'" target="_blank" rel="noopener">'+esc(tr('واتساب')+(s.wa.length>1?' '+tr(w[0]):': 00'+w[1]))+'</a>').join('');
  fillHeroSelect();
  updateSocial();
  if(!keepHash&&location.hash!=='#admin')history.replaceState(null,'','#'+k);
@@ -794,9 +1092,9 @@ function switchTab(k,keepHash){
 const SEC_LABEL={deals:'صفقات تجارية',cars:'سيارات',estate:'عقارات حمص',clothes:'ألبسة بالجملة'};
 function openReq(){
  const sel=document.getElementById('rq_section');
- sel.innerHTML=Object.values(SEC_LABEL).concat(['أخرى']).map(l=>'<option>'+l+'</option>').join('');
+ sel.innerHTML=Object.values(SEC_LABEL).concat(['أخرى']).map(l=>'<option value="'+l+'">'+esc(tr(l))+'</option>').join('');
  sel.value=SEC_LABEL[section];
- document.getElementById('rq_cur').innerHTML='<option value="">العملة</option>'+CURRENCIES.map(c=>'<option>'+c+'</option>').join('');
+ document.getElementById('rq_cur').innerHTML='<option value="">'+esc(tr('العملة'))+'</option>'+CURRENCIES.map(c=>'<option value="'+c+'">'+esc(tr(c))+'</option>').join('');
  document.getElementById('reqFormBox').style.display='';
  document.getElementById('reqDone').style.display='none';
  document.getElementById('rq_msg').textContent='';
@@ -806,21 +1104,21 @@ async function sendReq(){
  const msg=document.getElementById('rq_msg');
  if(val('rq_hp'))return;
  const name=val('rq_name'),phone=val('rq_phone'),details=val('rq_details');
- if(name.length<2){msg.textContent='اكتب اسمك من فضلك';return;}
- if(phone.replace(/\D/g,'').length<6){msg.textContent='اكتب رقم هاتف أو واتساب صحيح';return;}
- if(details.length<5){msg.textContent='اكتب ما تبحث عنه بشكل أوضح';return;}
- try{if(Date.now()-(+localStorage.getItem('lastReq')||0)<60000){msg.textContent='انتظر دقيقة قبل إرسال طلب جديد';return;}}catch(e){}
- if(!db){msg.textContent='الخدمة غير متاحة حالياً';return;}
+ if(name.length<2){msg.textContent=tr('اكتب اسمك من فضلك');return;}
+ if(phone.replace(/\D/g,'').length<6){msg.textContent=tr('اكتب رقم هاتف أو واتساب صحيح');return;}
+ if(details.length<5){msg.textContent=tr('اكتب ما تبحث عنه بشكل أوضح');return;}
+ try{if(Date.now()-(+localStorage.getItem('lastReq')||0)<60000){msg.textContent=tr('انتظر دقيقة قبل إرسال طلب جديد');return;}}catch(e){}
+ if(!db){msg.textContent=tr('الخدمة غير متاحة حالياً');return;}
  const btn=document.getElementById('rq_btn');
  btn.disabled=true;
  const budget=[val('rq_budget'),val('rq_cur')].filter(Boolean).join(' ');
  const payload={name:name,phone:phone,section:val('rq_section'),city:val('rq_city'),budget:budget,details:details,status:'جديد'};
  const {error}=await db.from('requests').insert(payload);
  btn.disabled=false;
- if(error){console.error(error);msg.textContent='تعذر إرسال الطلب حالياً. تواصل معنا عبر واتساب مباشرة.';return;}
+ if(error){console.error(error);msg.textContent=tr('تعذر إرسال الطلب حالياً. تواصل معنا عبر واتساب مباشرة.');return;}
  try{localStorage.setItem('lastReq',String(Date.now()));}catch(e){}
  const text='طلب جديد من الموقع\nالاسم: '+name+'\nالهاتف: '+phone+'\nالقسم: '+payload.section+(payload.city?'\nالمدينة: '+payload.city:'')+(budget?'\nالميزانية: '+budget:'')+'\nالطلب: '+details;
- document.getElementById('reqWa').innerHTML=[WA_SY,WA_TR].map(w=>'<a href="https://wa.me/'+w[1]+'?text='+encodeURIComponent(text)+'" target="_blank" rel="noopener">واتساب '+w[0]+'</a>').join('');
+ document.getElementById('reqWa').innerHTML=[WA_SY,WA_TR].map(w=>'<a href="https://wa.me/'+w[1]+'?text='+encodeURIComponent(text)+'" target="_blank" rel="noopener">'+esc(tr('واتساب')+' '+tr(w[0]))+'</a>').join('');
  ['rq_name','rq_phone','rq_city','rq_budget','rq_details'].forEach(i=>{document.getElementById(i).value='';});
  document.getElementById('reqFormBox').style.display='none';
  document.getElementById('reqDone').style.display='';
@@ -874,9 +1172,13 @@ function markTap(){
  if(taps>=5){taps=0;if(!admin)openLogin();}
 }
 function checkHash(){
- const h=location.hash.replace('#','');
- if(h==='admin'){if(!admin)openLogin();return;}
- if(SECTIONS[h]&&h!==section)switchTab(h,true);
+ const ph=parseHash();
+ if(ph.sec==='admin'){if(!admin)openLogin();return;}
+ if(SECTIONS[ph.sec]){
+  if(ph.code){focusCode=ph.code;focusSec=ph.sec;}
+  if(ph.sec!==section)switchTab(ph.sec,true);
+  else if(ph.code){renderSection(ph.sec);scrollToFocus();}
+ }
 }
 window.addEventListener('hashchange',checkHash);
 function openLogin(){document.getElementById('loginModal').classList.add('show')}
@@ -894,7 +1196,7 @@ async function login(){
   return;
  }
  admin=true;
- loadReqs();
+ loadReqs();loadStats().then(renderAll);
  document.getElementById('adminbar').classList.add('show');
  closeModal('loginModal');
  document.getElementById('password').value='';
@@ -903,7 +1205,7 @@ async function login(){
 }
 async function logout(){
  await db.auth.signOut();
- admin=false;reqs=[];
+ admin=false;reqs=[];evs=[];evCount={};
  document.getElementById('adminbar').classList.remove('show');
  renderAll();
 }
@@ -918,8 +1220,10 @@ function exportData(){
 }
 async function initialize(){
  buildUI();
- const h=location.hash.replace('#','');
- switchTab(SECTIONS[h]?h:'clothes',true);
+ applyLang();
+ const ph=parseHash();
+ if(SECTIONS[ph.sec]&&ph.code){focusSec=ph.sec;focusCode=ph.code;}
+ switchTab(SECTIONS[ph.sec]?ph.sec:'clothes',true);
  if(CONFIG_READY){
   const {data}=await db.auth.getSession();
   const user=data?.session?.user;
@@ -932,7 +1236,11 @@ async function initialize(){
  }
  await Promise.all(ORDER.map(loadSection));
  loadReqs();
+ if(admin)loadStats().then(renderAll);
+ logEv('visit','','');
  checkHash();
+ scrollToFocus();
+ initExtras();
 }
 initialize();
 </script>
