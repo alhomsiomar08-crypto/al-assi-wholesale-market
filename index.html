@@ -7,8 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AL-ASSI">
-<meta name="description" content="AL-ASSI WHOLESALE MARKET - صفقات تجارية • سيارات • عقارات حمص • ملابس بالجملة">
-<title>AL-ASSI | WHOLESALE MARKET</title>
+<meta name="description" content="AL-ASSI GATE - العاصي بوابة الفرص: عقارات، سيارات، ألبسة، صفقات تجارية، خدمات ومهن">
+<title>AL-ASSI GATE | العاصي - بوابة الفرص</title>
 <style>
 :root{--green:#173d34;--green2:#245548;--gold:#d5bd8a;--ink:#17221f;--muted:#6b7772;--bg:#f5f6f3;--card:#fff;--line:#e3e8e3;--red:#a63c36}
 *{box-sizing:border-box}
@@ -124,28 +124,73 @@ footer a{color:#e8d5a8;text-decoration:none;display:inline-block;margin-top:12px
 .note{font-size:12px;color:#66756d;background:#f4f6f3;padding:10px;border-radius:9px;margin-top:12px}
 @media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.searchbox{grid-template-columns:1fr 1fr}.searchbox button{grid-column:1/-1}.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.hl{flex-direction:column;align-items:stretch;gap:6px}.brand strong{font-size:15px}.mark{width:38px;height:38px}.grid{grid-template-columns:1fr}.photo{height:230px}.searchbox{grid-template-columns:1fr}.searchbox button{grid-column:auto}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.hero{padding:40px 5%}.sectionhead{align-items:start;flex-direction:column}}
+/* ===== AL-ASSI GATE theme ===== */
+body{padding-bottom:84px}
+.top{background:linear-gradient(160deg,#0c2a22,#173d34);padding:16px 5% 10px;align-items:flex-start;border-bottom:1px solid #d5bd8a55}
+.logo{width:60px;height:60px;border-radius:18px;background:linear-gradient(#124236,#0c2a22);border:1px solid var(--gold);display:grid;place-items:center;flex:0 0 auto;user-select:none}
+.bname strong{display:block;font-size:24px;letter-spacing:1px;color:#fff;line-height:1.1}
+.bname strong span{color:var(--gold)}
+.bname small{display:block;color:var(--gold);font-size:14px;letter-spacing:0;margin-top:2px}
+.hl{flex-direction:column;align-items:stretch;gap:8px}
+.reqbtn{border-radius:16px;background:linear-gradient(#f3dc9b,#d5bd8a);font-weight:900;font-size:14px;box-shadow:0 2px 10px #0006}
+.cursel{border-color:var(--gold);color:#fff;background:#0e2e25;border-radius:14px}
+.cbar{background:linear-gradient(#173d34,#12332b);padding:8px 5% 14px;gap:8px}
+.wab{border-color:var(--gold);border-radius:14px;background:#0e2e25;font-weight:700}
+.soc{border-color:var(--gold);border-radius:14px;background:#0e2e25}
+.gate{background:linear-gradient(#12332b,#0f2a23);padding:6px 5% 20px;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.gate::-webkit-scrollbar{display:none}
+.gcard{position:relative;flex:0 0 150px;scroll-snap-align:start;border-radius:22px;overflow:hidden;border:1px solid var(--gold);background:linear-gradient(#fbf1d6,#e6cc92);color:#17221f;text-align:center;cursor:pointer;padding-bottom:30px}
+.gimg{height:118px;background:#173d34 center/cover no-repeat}
+.gico{width:46px;height:46px;border-radius:50%;background:#173d34;color:var(--gold);border:2px solid var(--gold);display:grid;place-items:center;margin:-24px auto 6px;position:relative}
+.gcard h3{margin:0 8px;font-size:15px;line-height:1.3}
+.gcard small{display:block;margin:2px 8px 0;font-size:11px;color:#5b4a1f}
+.garrow{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:24px;height:24px;border-radius:50%;background:#173d34;color:var(--gold);display:grid;place-items:center;font-size:16px;line-height:1}
+.gnew{position:absolute;top:12px;left:-30px;transform:rotate(-45deg);background:var(--gold);color:#25352f;font-size:11px;font-weight:900;padding:2px 34px;box-shadow:0 1px 4px #0005}
+.hero.home{padding:26px 5% 24px}
+.hero.home .searchbox{display:none}
+.hero.home p{margin-bottom:0}
+.bnav{position:fixed;bottom:0;left:0;right:0;z-index:4;display:flex;background:linear-gradient(#0f3028,#0a221b);border-top:1px solid var(--gold);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+.bnav button{flex:1;background:transparent;color:#cfe0d8;padding:4px 2px;border-radius:0;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bnav button.on{color:var(--gold)}
+.bnav .bn-add{margin-top:-26px}
+.bnav .bn-add b{width:56px;height:56px;border-radius:50%;background:linear-gradient(#f6e2a2,#d5bd8a);color:#25352f;display:grid;place-items:center;font-size:32px;line-height:1;border:3px solid #0f3028;box-shadow:0 3px 12px #0008}
+.secrow{display:flex;align-items:center;gap:10px;width:100%;margin-bottom:8px;padding:12px;text-align:start}
+.secrow small{margin-inline-start:auto;color:var(--muted)}
+.gico2{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#173d34;color:var(--gold)}
+.toast{bottom:96px}
+.top{align-items:center;gap:12px}
+.brand{flex:1;min-width:0}
+.vdiv{width:1px;align-self:stretch;background:var(--gold);opacity:.55;margin:2px 2px}
+.reqbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;color:#25352f}
+.cityw{display:flex;align-items:center;gap:8px;border:1px solid var(--gold);border-radius:16px;padding:0 12px;background:#0e2e25;color:#fff;min-height:42px}
+.cityw select{background:transparent;border:0;color:#fff;font-size:13px;font-weight:700;flex:1;min-width:0;outline:0;appearance:none;-webkit-appearance:none}
+.cityw select option{color:#17221f}
+.cbar .pill,.cbar .wab{min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border:1px solid var(--gold);border-radius:16px;background:linear-gradient(#134134,#0d2e25);color:#fff;font-size:13px;font-weight:700;text-decoration:none}
+.cbar .pill.on{background:var(--gold);color:#25352f}
+.adminbar{margin:10px 4%;border-radius:20px;background:#fff;box-shadow:0 4px 18px #0002}
+@media(min-width:900px){.gate{display:grid;grid-template-columns:repeat(5,1fr)}.gcard{flex:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <header class="top">
  <div class="brand">
-  <div class="mark" onclick="markTap()">A</div>
-  <div><strong>AL-ASSI</strong><small>WHOLESALE MARKET</small></div>
+  <div class="logo" onclick="markTap()"><svg viewBox="0 0 64 64" width="42" height="42" fill="none" stroke="#d5bd8a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="48" height="48" rx="3"/><path d="M14 56V30a18 18 0 0 1 36 0v26"/><path d="M21 56V31a11 11 0 0 1 22 0v25"/><path d="M28 56V33a4 4 0 0 1 8 0v23"/><path d="M8 20h48"/><path d="M12 56h40"/></svg></div>
+  <div class="bname"><strong>AL-ASSI <span>GATE</span></strong><small>العاصي - بوابة الفرص</small></div>
  </div>
+ <div class="vdiv"></div>
  <div class="hl">
-  <button class="reqbtn" onclick="openReq()" data-t="اطلب ما تبحث عنه">اطلب ما تبحث عنه</button>
-  <select class="cursel" id="curSel" onchange="setCur(this.value)" aria-label="العملة"></select>
+  <button class="reqbtn" onclick="openReq()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span data-t="اطلب ما تبحث عنه">اطلب ما تبحث عنه</span></button>
+  <label class="cityw"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><select id="citySel" onchange="setCity(this.value)" aria-label="المدينة"></select></label>
  </div>
 </header>
 <div class="cbar">
+ <button class="pill" onclick="openMore()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg><span data-t="الدعم والمساعدة">الدعم والمساعدة</span></button>
+ <button class="pill" id="favBtn" onclick="navFav()">♥ المفضلة</button>
+ <span id="waBox" style="display:contents"></span>
  <a id="socialTop" class="soc" target="_blank" rel="noopener"></a>
- <span id="waBox" style="display:flex;gap:8px;flex-wrap:wrap"></span>
- <span style="margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap">
-  <button class="cursel" id="favBtn" onclick="toggleFavOnly()">♥ المفضلة</button>
-  <select class="cursel" id="langSel" onchange="setLang(this.value)" aria-label="Language"><option value="ar">العربية</option><option value="tr">Türkçe</option><option value="en">English</option></select>
- </span>
 </div>
+<div class="gate" id="gate"></div>
 
 <nav class="tabs" id="tabs"></nav>
 
@@ -156,7 +201,7 @@ footer a{color:#e8d5a8;text-decoration:none;display:inline-block;margin-top:12px
   <button id="btnReqs" onclick="openReqs()">الطلبات</button>
   <button onclick="openStats()">الإحصائيات</button>
   <button onclick="exportData()">تصدير البيانات</button>
-  <button class="danger" onclick="logout()">تسجيل خروج</button>
+  <button class="danger" onclick="logout()">تسجيل الخروج</button>
  </div>
 </div>
 
@@ -176,8 +221,8 @@ footer a{color:#e8d5a8;text-decoration:none;display:inline-block;margin-top:12px
 <main class="wrap" id="app"></main>
 
 <footer>
- <strong>AL-ASSI WHOLESALE MARKET</strong><br>
- <span data-t="صفقات تجارية • سيارات • عقارات حمص • ملابس بالجملة">صفقات تجارية • سيارات • عقارات حمص • ملابس بالجملة</span><br>
+ <strong>AL-ASSI GATE</strong> • العاصي - بوابة الفرص<br>
+ <span data-t="العقارات • السيارات • الألبسة والموضة • الصفقات التجارية • الخدمات والمهن">العقارات • السيارات • الألبسة والموضة • الصفقات التجارية • الخدمات والمهن</span><br>
  <span id="ftWa"></span>
  <br><a id="socialFoot" target="_blank" rel="noopener" style="display:none"></a>
 </footer>
@@ -199,29 +244,29 @@ footer a{color:#e8d5a8;text-decoration:none;display:inline-block;margin-top:12px
    <div id="formFields" style="display:contents"></div>
    <div class="field full"><button class="primary" type="submit" id="saveBtn">حفظ</button></div>
   </form>
-  <div class="note">الكود المرجعي يُنشأ تلقائياً. الصور تُضغط تلقائياً قبل الرفع. اكتب السعر بالرقم فقط واختر العملة من الخانة المجاورة لتعمل الفلترة بشكل صحيح.</div>
+  <div class="note">الرمز المرجعي يُنشأ تلقائياً. الصور تُضغط تلقائياً قبل الرفع. اكتب السعر بالرقم فقط واختر العملة من الخانة المجاورة لتعمل الفلترة بشكل صحيح.</div>
  </div>
 </div>
 
 <div class="modal" id="reqModal">
  <div class="panel">
-  <div class="panelhead"><h2 data-t="اطلب ما تبحث عنه">اطلب ما تبحث عنه</h2><button class="close" onclick="closeModal('reqModal')">✕</button></div>
+  <div class="panelhead"><h2 id="reqTitle">اطلب ما تبحث عنه</h2><button class="close" onclick="closeModal('reqModal')">✕</button></div>
   <div id="reqFormBox">
-   <p class="muted" style="margin-top:0" data-t="اكتب ما تبحث عنه وسنتواصل معك فور توفره.">اكتب ما تبحث عنه وسنتواصل معك فور توفره.</p>
+   <p class="muted" style="margin-top:0" id="reqIntro">اكتب ما تبحث عنه وسنتواصل معك فور توفره.</p>
    <div class="formgrid">
     <div class="field"><label data-t="الاسم *">الاسم *</label><input id="rq_name" maxlength="80" autocomplete="name"></div>
     <div class="field"><label data-t="رقم الواتساب / الهاتف *">رقم الواتساب / الهاتف *</label><input id="rq_phone" type="tel" inputmode="tel" maxlength="30" data-tp="مع رمز الدولة" placeholder="مع رمز الدولة" autocomplete="tel"></div>
     <div class="field"><label data-t="القسم">القسم</label><select id="rq_section"></select></div>
     <div class="field"><label data-t="المدينة">المدينة</label><input id="rq_city" maxlength="60"></div>
     <div class="field full"><label data-t="الميزانية (اختياري)">الميزانية (اختياري)</label><div class="range"><input id="rq_budget" inputmode="decimal" maxlength="20" data-tp="الرقم" placeholder="الرقم"><select id="rq_cur"></select></div></div>
-    <div class="field full"><label data-t="ماذا تبحث عنه؟ *">ماذا تبحث عنه؟ *</label><textarea id="rq_details" maxlength="1000" data-tp="مثلاً: شقة 3 غرف بحي الوعر، أو سيارة هيونداي 2018 أوتوماتيك..." placeholder="مثلاً: شقة 3 غرف بحي الوعر، أو سيارة هيونداي 2018 أوتوماتيك..."></textarea></div>
+    <div class="field full"><label id="rq_lbl">ماذا تبحث عنه؟ *</label><textarea id="rq_details" maxlength="1000" data-tp="مثلاً: شقة 3 غرف بحي الوعر، أو سيارة هيونداي 2018 أوتوماتيك..." placeholder="مثلاً: شقة 3 غرف بحي الوعر، أو سيارة هيونداي 2018 أوتوماتيك..."></textarea></div>
     <input class="hp" id="rq_hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div class="field full"><button class="primary" id="rq_btn" type="button" onclick="sendReq()" data-t="إرسال الطلب">إرسال الطلب</button></div>
    </div>
    <div class="muted" id="rq_msg" style="margin-top:8px"></div>
   </div>
   <div id="reqDone" style="display:none">
-   <h3 style="margin-top:0" data-t="وصل طلبك ✓">وصل طلبك ✓</h3>
+   <h3 style="margin-top:0" data-t="تم استلام طلبك ✓">تم استلام طلبك ✓</h3>
    <p class="muted" data-t="سنتواصل معك قريباً. لتسريع الرد أرسله أيضاً عبر واتساب:">سنتواصل معك قريباً. لتسريع الرد أرسله أيضاً عبر واتساب:</p>
    <div class="actions" id="reqWa"></div>
    <button class="chip" style="margin-top:12px" onclick="closeModal('reqModal')" data-t="إغلاق">إغلاق</button>
@@ -243,6 +288,25 @@ footer a{color:#e8d5a8;text-decoration:none;display:inline-block;margin-top:12px
  </div>
 </div>
 
+<div class="modal" id="moreModal">
+ <div class="panel">
+  <div class="panelhead"><h2 data-t="الدعم والمساعدة">الدعم والمساعدة</h2><button class="close" onclick="closeModal('moreModal')">✕</button></div>
+  <p class="muted" style="margin-top:0" data-t="فريقنا جاهز للمساعدة عبر واتساب أو الاتصال.">فريقنا جاهز للمساعدة عبر واتساب أو الاتصال.</p>
+  <div class="actions" id="moreWa"></div>
+  <div class="sec" id="moreCall"></div>
+  <div class="field" style="margin-top:14px"><label data-t="تصفية حسب العملة">تصفية حسب العملة</label><select id="curSel" onchange="setCur(this.value)" aria-label="العملة"></select></div>
+  <div class="field" style="margin-top:10px"><label data-t="اللغة">اللغة</label><select id="langSel" onchange="setLang(this.value)" aria-label="Language"><option value="ar">العربية</option><option value="tr">Türkçe</option><option value="en">English</option></select></div>
+  <div class="note" data-t="تثبيت التطبيق: من متصفحك اختر &quot;إضافة إلى الشاشة الرئيسية&quot;.">تثبيت التطبيق: من متصفحك اختر "إضافة إلى الشاشة الرئيسية".</div>
+ </div>
+</div>
+
+<div class="modal" id="secModal">
+ <div class="panel">
+  <div class="panelhead"><h2 id="secTitle">الأقسام</h2><button class="close" onclick="closeModal('secModal')">✕</button></div>
+  <div id="secList"></div>
+ </div>
+</div>
+
 <div class="modal" id="lbModal">
  <div class="lbbox">
   <img id="lbImg" alt="">
@@ -254,6 +318,14 @@ footer a{color:#e8d5a8;text-decoration:none;display:inline-block;margin-top:12px
   </div>
  </div>
 </div>
+
+<nav class="bnav" id="bnav">
+ <button id="bn_home" onclick="showHome()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span data-t="الرئيسية">الرئيسية</span></button>
+ <button id="bn_secs" onclick="openSecs('go')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg><span data-t="الأقسام">الأقسام</span></button>
+ <button class="bn-add" onclick="navAdd()" aria-label="نشر إعلان"><b>+</b><span data-t="نشر إعلان">نشر إعلان</span></button>
+ <button id="bn_fav" onclick="navFav()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21l8.8-8.3a5 5 0 0 0 0-7.1z"/></svg><span data-t="المفضلة">المفضلة</span></button>
+ <button onclick="openMore()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span data-t="المزيد">المزيد</span></button>
+</nav>
 
 <script>
 // إعدادات مشروع Supabase
@@ -278,7 +350,9 @@ const CUR_KEYS={'دولار':['دولار','$','usd'],'يورو':['يورو','�
 const CUR_FIELD={col:'currency',label:'العملة',type:'select',opts:['',...CURRENCIES],def:'دولار'};
 const FEAT_FIELD={col:'featured',label:'⭐ إعلان مميز (يظهر أولاً)',type:'check'};
 const CLOSED=['مباع','مؤجر','نفد','منتهي'];
-const OWN_LIST=['طابو أخضر','حكم محكمة','كاتب بالعدل','أسهم','عقد بيع قطعي','غير مسجل'];
+const SERVICE_GROUPS=['خدمات منزلية','نقل وشحن','مهن وأعمال','فرص عمل'];
+const SERVICE_TYPES=['كهرباء','سباكة','دهان','صيانة','تكييف','نقل أثاث','شحن بضائع','توصيل','مهندس','مقاول','مصمم','محاسب','وظيفة شاغرة','طلب توظيف','أخرى'];
+const OWN_LIST=['طابو أخضر','حكم محكمة','كاتب العدل','أسهم','عقد بيع قطعي','غير مسجل'];
 const BRANDS=['تويوتا','هيونداي','كيا','مرسيدس','بي إم دبليو','أودي','فولكس فاغن','نيسان','ميتسوبيشي','سوزوكي','هوندا','مازدا','شيفروليه','فورد','رينو','بيجو','سكودا','أوبل','جيلي','شيري','أخرى'];
 
 /* ---------- اللغات (عربي / Türkçe / English) ---------- */
@@ -293,22 +367,22 @@ const DICT=[
 ['صفقات تجارية مميزة','Seçkin Ticari Fırsatlar','Featured Business Deals'],
 ['سيارات للبيع والإيجار','Satılık ve Kiralık Araçlar','Cars for Sale and Rent'],
 ['عقارات حمص للبيع والإيجار','Humus’ta Satılık ve Kiralık Emlak','Homs Real Estate for Sale and Rent'],
-['شروات وتصفيات الملابس بالجملة','Toptan Giyim Stok ve Tasfiye Fırsatları','Wholesale Clothing Stock Lots and Clearance'],
+['تصفيات وعروض الملابس بالجملة','Toptan Giyim Stok ve Tasfiye Fırsatları','Wholesale Clothing Stock Lots and Clearance'],
 ['تصفيات مخزون، محلات للتقبيل، معدات، فرص شراكة واستثمار. تواصل معنا مباشرة للتفاصيل.','Stok tasfiyeleri, devren dükkânlar, ekipman, ortaklık ve yatırım fırsatları. Ayrıntılar için bizimle doğrudan iletişime geçin.','Stock clearance, shops for takeover, equipment, partnership and investment opportunities. Contact us directly for details.'],
 ['سيارات جديدة ومستعملة للبيع والإيجار وطلبات الشراء. تواصل معنا مباشرة للمعاينة.','Satılık ve kiralık sıfır ve ikinci el araçlar ile alım talepleri. Görmek için bizimle doğrudan iletişime geçin.','New and used cars for sale and rent, plus purchase requests. Contact us directly to view.'],
 ['شقق ومحلات وأراضٍ ومكاتب في مختلف مناطق حمص. تواصل معنا مباشرة للاستفسار والمعاينة.','Humus’un farklı bölgelerinde daire, dükkân, arsa ve ofisler. Bilgi ve gezi için bizimle doğrudan iletişime geçin.','Apartments, shops, land and offices across Homs. Contact us directly to inquire and arrange a viewing.'],
 ['اكتشف عروض الملابس الرجالية والنسائية وملابس الأطفال والملابس الرياضية. تواصل معنا مباشرة للاستفسار عن الكميات والتفاصيل.','Erkek, kadın, çocuk ve spor giyim tekliflerini keşfedin. Miktar ve ayrıntılar için bizimle doğrudan iletişime geçin.','Discover offers on men’s, women’s, children’s and sportswear. Contact us directly about quantities and details.'],
-['ابحث عن صفقة أو كود أو موقع...','Fırsat, kod veya konum ara...','Search by deal, code or location...'],
-['ابحث بالماركة أو الموديل أو المدينة...','Marka, model veya şehir ara...','Search by brand, model or city...'],
-['ابحث بعنوان العقار أو المنطقة أو الكود...','Emlak başlığı, bölge veya kod ara...','Search by title, area or code...'],
-['ابحث باسم الشروة أو كود العرض...','Ürün adı veya teklif kodu ara...','Search by name or offer code...'],
+['ابحث عن صفقة أو رمز أو موقع...','Fırsat, kod veya konum ara...','Search by deal, code or location...'],
+['ابحث بالماركة أو الطراز أو المدينة...','Marka, model veya şehir ara...','Search by brand, model or city...'],
+['ابحث بعنوان العقار أو المنطقة أو الرمز...','Emlak başlığı, bölge veya kod ara...','Search by title, area or code...'],
+['ابحث باسم العرض أو رمزه...','Ürün adı veya teklif kodu ara...','Search by name or offer code...'],
 ['بحث','Ara','Search'],
 ['أحدث الصفقات','Son Fırsatlar','Latest Deals'],
 ['عروض تجارية — التحديث من الإدارة','Ticari teklifler — yönetim tarafından güncellenir','Business offers — updated by management'],
 ['أحدث السيارات','Son Araçlar','Latest Cars'],
 ['بيع وشراء وإيجار — التحديث من الإدارة','Satış, alış ve kiralama — yönetim tarafından güncellenir','Sale, purchase and rent — updated by management'],
 ['بيع وإيجار — تواصل معنا للاستفسار والمعاينة','Satılık ve kiralık — bilgi ve gezi için bize ulaşın','Sale and rent — contact us to inquire and view'],
-['أحدث الشروات والتصفيات','Son Stok ve Tasfiye Fırsatları','Latest Stock Lots and Clearance'],
+['أحدث العروض والتصفيات','Son Stok ve Tasfiye Fırsatları','Latest Stock Lots and Clearance'],
 ['عروض بالجملة — يتم تحديث التوفر من الإدارة','Toptan teklifler — stok durumu yönetim tarafından güncellenir','Wholesale offers — availability updated by management'],
 ['صفقة','fırsat','deals'],['سيارة','araç','cars'],['عقار','emlak','properties'],['عرض','teklif','offers'],
 ['الصفقة','fırsat','the deal'],['السيارة','araç','the car'],['العقار','emlak','the property'],['العرض','teklif','the offer'],
@@ -323,18 +397,18 @@ const DICT=[
 ['🔍 فلترة متقدمة','🔍 Gelişmiş filtre','🔍 Advanced filter'],['مسح الفلاتر','Filtreleri temizle','Clear filters'],['من','Min','From'],['إلى','Maks','To'],
 ['السعر (من - إلى)','Fiyat (min - maks)','Price (from - to)'],['الكمية (من - إلى)','Miktar (min - maks)','Quantity (from - to)'],
 ['الموقع','Konum','Location'],['كل المواقع','Tüm konumlar','All locations'],
-['سنة الصنع (من - إلى)','Model yılı (min - maks)','Model year (from - to)'],['الممشى (من - إلى)','Kilometre (min - maks)','Mileage (from - to)'],
+['سنة الصنع (من - إلى)','Model yılı (min - maks)','Model year (from - to)'],['المسافة المقطوعة (من - إلى)','Kilometre (min - maks)','Mileage (from - to)'],
 ['ناقل الحركة','Vites','Transmission'],['الوقود','Yakıt','Fuel'],['المدينة','Şehir','City'],['كل المدن','Tüm şehirler','All cities'],
 ['المساحة (من - إلى)','Alan (min - maks)','Area (from - to)'],['الموقع / المنطقة','Konum / Bölge','Location / Area'],['كل المناطق','Tüm bölgeler','All areas'],
 ['نوع الملكية','Tapu türü','Ownership type'],['كل أنواع الملكية','Tüm tapu türleri','All ownership types'],
 ['الغرف (على الأقل)','Oda (en az)','Rooms (at least)'],['أي عدد','Herhangi','Any'],['المقاس','Beden','Size'],['مثلاً: XL','Örn: XL','e.g. XL'],
 ['الترتيب','Sıralama','Sort'],['الأحدث أولاً','En yeni','Newest first'],['السعر: الأقل أولاً','Fiyat: düşükten yükseğe','Price: low to high'],
 ['السعر: الأعلى أولاً','Fiyat: yüksekten düşüğe','Price: high to low'],['الكمية: الأكبر أولاً','Miktar: çoktan aza','Quantity: most first'],
-['الأحدث موديلاً','En yeni model','Newest model'],['الأقل ممشى','En az kilometre','Lowest mileage'],
+['الأحدث طرازاً','En yeni model','Newest model'],['الأقل مسافة','En az kilometre','Lowest mileage'],
 ['المساحة: الأكبر أولاً','Alan: büyükten küçüğe','Area: largest first'],['المساحة: الأصغر أولاً','Alan: küçükten büyüğe','Area: smallest first'],
 ['أوتوماتيك','Otomatik','Automatic'],['عادي','Manuel','Manual'],['نصف أوتوماتيك','Yarı otomatik','Semi-automatic'],
 ['بنزين','Benzin','Petrol'],['ديزل','Dizel','Diesel'],['هايبرد','Hibrit','Hybrid'],['كهرباء','Elektrik','Electric'],['غاز','LPG','Gas'],
-['مستعملة','İkinci el','Used'],['جديدة','Sıfır','New'],
+['يدوي','Manuel','Manual'],['هجين','Hibrit','Hybrid'],['كاتب العدل','Noter senedi','Notarized deed'],['تصفية حسب العملة','Para birimine göre filtrele','Filter by currency'],['اللغة','Dil','Language'],['مستعملة','İkinci el','Used'],['جديدة','Sıfır','New'],
 ['تويوتا','Toyota','Toyota'],['هيونداي','Hyundai','Hyundai'],['كيا','Kia','Kia'],['مرسيدس','Mercedes','Mercedes'],['بي إم دبليو','BMW','BMW'],['أودي','Audi','Audi'],
 ['فولكس فاغن','Volkswagen','Volkswagen'],['نيسان','Nissan','Nissan'],['ميتسوبيشي','Mitsubishi','Mitsubishi'],['سوزوكي','Suzuki','Suzuki'],['هوندا','Honda','Honda'],
 ['مازدا','Mazda','Mazda'],['شيفروليه','Chevrolet','Chevrolet'],['فورد','Ford','Ford'],['رينو','Renault','Renault'],['بيجو','Peugeot','Peugeot'],['سكودا','Skoda','Skoda'],
@@ -353,7 +427,7 @@ const DICT=[
 ['القسم','Bölüm','Section'],['الميزانية (اختياري)','Bütçe (isteğe bağlı)','Budget (optional)'],['الرقم','Tutar','Amount'],['العملة','Para birimi','Currency'],
 ['ماذا تبحث عنه؟ *','Ne arıyorsunuz? *','What are you looking for? *'],
 ['مثلاً: شقة 3 غرف بحي الوعر، أو سيارة هيونداي 2018 أوتوماتيك...','Örn: Vaar mahallesinde 3 odalı daire veya 2018 Hyundai otomatik araç...','e.g. a 3-bedroom apartment in Al-Waer, or a 2018 automatic Hyundai...'],
-['إرسال الطلب','Talebi gönder','Send request'],['وصل طلبك ✓','Talebiniz alındı ✓','Request received ✓'],
+['إرسال الطلب','Talebi gönder','Send request'],['تم استلام طلبك ✓','Talebiniz alındı ✓','Request received ✓'],
 ['سنتواصل معك قريباً. لتسريع الرد أرسله أيضاً عبر واتساب:','Yakında sizinle iletişime geçeceğiz. Daha hızlı yanıt için WhatsApp ile de gönderin:','We will contact you soon. For a faster reply, also send it via WhatsApp:'],
 ['إغلاق','Kapat','Close'],['اكتب اسمك من فضلك','Lütfen adınızı yazın','Please enter your name'],
 ['اكتب رقم هاتف أو واتساب صحيح','Geçerli bir telefon / WhatsApp numarası yazın','Enter a valid phone / WhatsApp number'],
@@ -365,7 +439,27 @@ const DICT=[
 ['التالية','Sonraki','Next'],['السابقة','Önceki','Previous'],
 ['صفقات تجارية • سيارات • عقارات حمص • ملابس بالجملة','Ticari Fırsatlar • Araçlar • Humus Emlak • Toptan Giyim','Business Deals • Cars • Homs Real Estate • Wholesale Clothing'],
 ['تابعنا على فيسبوك','Bizi Facebook’ta takip edin','Follow us on Facebook'],['تابعنا على تيليجرام','Bizi Telegram’da takip edin','Follow us on Telegram'],
-['صفحتنا على فيسبوك','Facebook sayfamız','Our Facebook page'],['قناتنا على تيليجرام','Telegram kanalımız','Our Telegram channel']
+['صفحتنا على فيسبوك','Facebook sayfamız','Our Facebook page'],['قناتنا على تيليجرام','Telegram kanalımız','Our Telegram channel'],
+['العقارات','Emlak','Real Estate'],['السيارات','Araçlar','Cars'],['الألبسة والموضة','Giyim ve Moda','Clothing & Fashion'],['الصفقات التجارية','Ticari Fırsatlar','Business Deals'],['الخدمات والمهن','Hizmetler ve Meslekler','Services & Professions'],
+['بيع • شراء • استثمار','Satış • Alış • Yatırım','Sell • Buy • Invest'],['بيع • شراء • إيجار','Satış • Alış • Kiralama','Sell • Buy • Rent'],['جملة • تجزئة • تصفيات','Toptan • Perakende • Tasfiye','Wholesale • Retail • Clearance'],['استيراد • تصدير','İthalat • İhracat','Import • Export'],['متنوعة ومتجددة','Çeşitli ve yenilenen','Diverse and updated'],
+['الرئيسية','Ana sayfa','Home'],['الأقسام','Bölümler','Sections'],['نشر إعلان','İlan ver','Post an ad'],['المزيد','Daha fazla','More'],['الدعم والمساعدة','Destek ve Yardım','Support & Help'],
+['بوابة الفرص','Fırsat Kapısı','Gateway to Opportunities'],
+['عقارات وسيارات وألبسة وصفقات تجارية وخدمات في مكان واحد. اختر القسم وتواصل معنا مباشرة.','Emlak, araç, giyim, ticari fırsatlar ve hizmetler tek yerde. Bölümü seçin, bizimle doğrudan iletişime geçin.','Real estate, cars, clothing, business deals and services in one place. Pick a section and contact us directly.'],
+['فريقنا جاهز للمساعدة عبر واتساب أو الاتصال.','Ekibimiz WhatsApp veya telefonla yardıma hazır.','Our team is ready to help via WhatsApp or phone.'],
+['تثبيت التطبيق: من متصفحك اختر "إضافة إلى الشاشة الرئيسية".','Uygulamayı yükleyin: tarayıcınızdan “Ana ekrana ekle” seçeneğini seçin.','Install the app: choose “Add to Home Screen” in your browser.'],
+['انشر إعلانك','İlanınızı yayınlayın','Publish your ad'],['اكتب تفاصيل إعلانك وسنتواصل معك لنشره.','İlan ayrıntılarınızı yazın, yayınlamak için sizinle iletişime geçelim.','Write your ad details and we will contact you to publish it.'],
+['ماذا تريد أن تنشر؟ *','Ne yayınlamak istiyorsunuz? *','What do you want to publish? *'],
+['كل الخدمات','Tüm hizmetler','All services'],['الخدمة / المهنة','Hizmet / Meslek','Service / Profession'],['الخدمة','hizmet','the service'],['إعلان','ilan','listings'],
+['أحدث الخدمات والفرص','Son Hizmetler ve Fırsatlar','Latest Services and Opportunities'],
+['خدمات ومهن وفرص عمل — التحديث من الإدارة','Hizmetler, meslekler ve iş fırsatları — yönetim tarafından güncellenir','Services, professions and jobs — updated by management'],
+['ابحث عن خدمة أو مهنة أو وظيفة...','Hizmet, meslek veya iş ara...','Search for a service, profession or job...'],
+['خدمات منزلية، نقل وشحن، مهنيون ومقاولون، وفرص عمل. تواصل معنا مباشرة للتفاصيل.','Ev hizmetleri, nakliye ve kargo, uzmanlar ve müteahhitler, iş fırsatları. Ayrıntılar için bizimle doğrudan iletişime geçin.','Home services, moving and shipping, professionals and contractors, and job opportunities. Contact us directly for details.'],
+['خدمات منزلية','Ev hizmetleri','Home services'],['نقل وشحن','Nakliye ve kargo','Moving and shipping'],['مهن وأعمال','Meslekler ve işler','Professions and business'],['فرص عمل','İş fırsatları','Job opportunities'],
+['كهرباء','Elektrik','Electrical'],['سباكة','Tesisat','Plumbing'],['دهان','Boya','Painting'],['صيانة','Bakım onarım','Maintenance'],['تكييف','Klima','Air conditioning'],
+['نقل أثاث','Mobilya nakliyesi','Furniture moving'],['شحن بضائع','Yük taşımacılığı','Cargo shipping'],['توصيل','Teslimat','Delivery'],
+['مهندس','Mühendis','Engineer'],['مقاول','Müteahhit','Contractor'],['مصمم','Tasarımcı','Designer'],['محاسب','Muhasebeci','Accountant'],
+['وظيفة شاغرة','Açık pozisyon','Job vacancy'],['طلب توظيف','İş talebi','Job request'],
+['العقارات • السيارات • الألبسة والموضة • الصفقات التجارية • الخدمات والمهن','Emlak • Araçlar • Giyim ve Moda • Ticari Fırsatlar • Hizmetler ve Meslekler','Real Estate • Cars • Clothing & Fashion • Business Deals • Services & Professions']
 ];
 const I18N={tr:{},en:{}};
 DICT.forEach(r=>{I18N.tr[r[0]]=r[1];I18N.en[r[0]]=r[2];});
@@ -376,11 +470,11 @@ function tr(s){return(LANG==='ar'||s==null)?s:(I18N[LANG][s]||s);}
 /* ---------- تعريف الأقسام ---------- */
 const SECTIONS={
  deals:{
-  key:'deals',table:'deals',prefix:'CD',tab:'صفقات تجارية',item:'الصفقة',unit:'صفقة',addLabel:'＋ إضافة صفقة',addTitle:'إضافة صفقة جديدة',
+  key:'deals',table:'deals',prefix:'CD',tab:'الصفقات التجارية',item:'الصفقة',unit:'صفقة',addLabel:'＋ إضافة صفقة',addTitle:'إضافة صفقة جديدة',
   eyebrow:'COMMERCIAL DEALS • LIQUIDATION • PARTNERSHIPS',title:'صفقات تجارية مميزة',
   text:'تصفيات مخزون، محلات للتقبيل، معدات، فرص شراكة واستثمار. تواصل معنا مباشرة للتفاصيل.',
   img:'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=1800',
-  head:'أحدث الصفقات',sub:'عروض تجارية — التحديث من الإدارة',search:'ابحث عن صفقة أو كود أو موقع...',
+  head:'أحدث الصفقات',sub:'عروض تجارية — التحديث من الإدارة',search:'ابحث عن صفقة أو رمز أو موقع...',
   hero:{field:'category',all:'كل التصنيفات',opts:['تصفية مخزون','تقبيل محل','معدات وتجهيزات','شراكة واستثمار','وكالات وتوزيع','مواد أولية وجملة','مستودعات ومعامل','أخرى']},
   chips:{field:'deal',list:[['','الكل'],['بيع','بيع'],['إيجار','إيجار'],['شراكة','شراكة'],['طلب شراء','مطلوب']]},
   wa:[WA_SY,WA_TR],social:null,
@@ -407,11 +501,11 @@ const SECTIONS={
   details:x=>['📍 '+(x.location||'—'),x.quantity&&'📦 '+x.quantity]
  },
  cars:{
-  key:'cars',table:'cars',prefix:'CR',tab:'سيارات',item:'السيارة',unit:'سيارة',addLabel:'＋ إضافة سيارة',addTitle:'إضافة سيارة جديدة',
+  key:'cars',table:'cars',prefix:'CR',tab:'السيارات',item:'السيارة',unit:'سيارة',addLabel:'＋ إضافة سيارة',addTitle:'إضافة سيارة جديدة',
   eyebrow:'CARS • SALE • RENT',title:'سيارات للبيع والإيجار',
   text:'سيارات جديدة ومستعملة للبيع والإيجار وطلبات الشراء. تواصل معنا مباشرة للمعاينة.',
   img:'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1800',
-  head:'أحدث السيارات',sub:'بيع وشراء وإيجار — التحديث من الإدارة',search:'ابحث بالماركة أو الموديل أو المدينة...',
+  head:'أحدث السيارات',sub:'بيع وشراء وإيجار — التحديث من الإدارة',search:'ابحث بالماركة أو الطراز أو المدينة...',
   hero:{field:'brand',all:'كل الماركات',opts:null},
   chips:{field:'deal',list:[['','الكل'],['بيع','للبيع'],['إيجار','للإيجار'],['مطلوب','مطلوب']]},
   wa:[WA_SY,WA_TR],social:null,
@@ -419,11 +513,11 @@ const SECTIONS={
   fields:[
    {col:'title',label:'عنوان الإعلان *',type:'text',req:1,full:1,ph:'مثلاً: كيا سبورتاج 2019 فل'},
    {col:'brand',label:'الماركة',type:'text',list:BRANDS,ph:'مثلاً: كيا'},
-   {col:'model',label:'الموديل',type:'text',ph:'مثلاً: سبورتاج'},
+   {col:'model',label:'الطراز',type:'text',ph:'مثلاً: سبورتاج'},
    {col:'model_year',label:'سنة الصنع',type:'text',ph:'مثلاً: 2019'},
-   {col:'mileage',label:'الممشى (كم)',type:'text',ph:'مثلاً: 85000'},
-   {col:'gearbox',label:'ناقل الحركة',type:'select',opts:['أوتوماتيك','عادي','نصف أوتوماتيك']},
-   {col:'fuel',label:'الوقود',type:'select',opts:['بنزين','ديزل','هايبرد','كهرباء','غاز']},
+   {col:'mileage',label:'المسافة المقطوعة (كم)',type:'text',ph:'مثلاً: 85000'},
+   {col:'gearbox',label:'ناقل الحركة',type:'select',opts:['أوتوماتيك','يدوي','نصف أوتوماتيك']},
+   {col:'fuel',label:'الوقود',type:'select',opts:['بنزين','ديزل','هجين','كهرباء','غاز']},
    {col:'color',label:'اللون',type:'text',ph:'مثلاً: أبيض'},
    {col:'car_condition',label:'الحالة العامة',type:'select',opts:['مستعملة','جديدة']},
    {col:'deal',label:'نوع الإعلان',type:'select',opts:['بيع','إيجار','مطلوب']},
@@ -436,21 +530,21 @@ const SECTIONS={
   filters:[
    {t:'range',id:'price',label:'السعر (من - إلى)',f:'price'},
    {t:'range',id:'year',label:'سنة الصنع (من - إلى)',f:'model_year'},
-   {t:'range',id:'km',label:'الممشى (من - إلى)',f:'mileage'},
+   {t:'range',id:'km',label:'المسافة المقطوعة (من - إلى)',f:'mileage'},
    {t:'select',id:'gear',label:'ناقل الحركة',f:'gearbox',all:'الكل'},
    {t:'select',id:'fuel',label:'الوقود',f:'fuel',all:'الكل'},
    {t:'select',id:'city',label:'المدينة',f:'city',all:'كل المدن'},
-   {t:'sort',id:'sort',opts:[['','الأحدث أولاً'],['price:1','السعر: الأقل أولاً'],['price:-1','السعر: الأعلى أولاً'],['model_year:-1','الأحدث موديلاً'],['mileage:1','الأقل ممشى']]}
+   {t:'sort',id:'sort',opts:[['','الأحدث أولاً'],['price:1','السعر: الأقل أولاً'],['price:-1','السعر: الأعلى أولاً'],['model_year:-1','الأحدث طرازاً'],['mileage:1','الأقل مسافة']]}
   ],
   tag:x=>[x.deal,x.car_condition].filter(Boolean).map(tr).join(' • '),
   details:x=>[x.model_year&&'📅 '+x.model_year,x.mileage&&'🛣 '+x.mileage+' '+tr('كم'),x.gearbox&&tr(x.gearbox),x.fuel&&tr(x.fuel),x.city&&'📍 '+x.city,x.color]
  },
  estate:{
-  key:'estate',table:'properties',prefix:'HM',tab:'عقارات حمص',item:'العقار',unit:'عقار',addLabel:'＋ إضافة عقار',addTitle:'إضافة عقار جديد',
+  key:'estate',table:'properties',prefix:'HM',tab:'العقارات',item:'العقار',unit:'عقار',addLabel:'＋ إضافة عقار',addTitle:'إضافة عقار جديد',
   eyebrow:'HOMS REAL ESTATE • SALE • RENT',title:'عقارات حمص للبيع والإيجار',
   text:'شقق ومحلات وأراضٍ ومكاتب في مختلف مناطق حمص. تواصل معنا مباشرة للاستفسار والمعاينة.',
   img:'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1800',
-  head:'عقارات حمص',sub:'بيع وإيجار — تواصل معنا للاستفسار والمعاينة',search:'ابحث بعنوان العقار أو المنطقة أو الكود...',
+  head:'عقارات حمص',sub:'بيع وإيجار — تواصل معنا للاستفسار والمعاينة',search:'ابحث بعنوان العقار أو المنطقة أو الرمز...',
   hero:{field:'type',all:'كل الأنواع',opts:['شقة','محل','أرض','مكتب','فيلا','أخرى']},
   chips:{field:'deal',list:[['','الكل'],['بيع','للبيع'],['إيجار','للإيجار']]},
   wa:[WA_SY],social:'fb',
@@ -460,6 +554,7 @@ const SECTIONS={
    {col:'type',label:'النوع',type:'select',opts:['شقة','محل','أرض','مكتب','فيلا','أخرى']},
    {col:'deal',label:'بيع أو إيجار',type:'select',opts:['بيع','إيجار']},
    {col:'district',label:'المنطقة بحمص',type:'text',ph:'مثلاً: الوعر، الإنشاءات، الحمراء'},
+   {col:'city',label:'المدينة',type:'text',def:'حمص',ph:'مثلاً: حمص'},
    {col:'size',label:'المساحة (اكتب الرقم أولاً)',type:'text',ph:'مثلاً: 120 م²'},
    {col:'rooms',label:'عدد الغرف',type:'text',ph:'مثلاً: 3'},
    {col:'price',label:'السعر (رقم فقط)',type:'text',ph:'مثلاً: 45000'},CUR_FIELD,
@@ -480,25 +575,55 @@ const SECTIONS={
   tag:x=>[x.type,x.deal].filter(Boolean).map(tr).join(' • '),
   details:x=>['📍 '+tr(x.district||'حمص'),x.size&&'📐 '+x.size,x.rooms&&'🛏 '+x.rooms+' '+tr('غرف'),x.ownership&&'📜 '+tr(x.ownership)]
  },
+ services:{
+  key:'services',table:'services',prefix:'SV',tab:'الخدمات والمهن',item:'الخدمة',unit:'إعلان',addLabel:'＋ إضافة خدمة',addTitle:'إضافة خدمة أو وظيفة',
+  eyebrow:'SERVICES • PROFESSIONS • JOBS',title:'الخدمات والمهن',
+  text:'خدمات منزلية، نقل وشحن، مهنيون ومقاولون، وفرص عمل. تواصل معنا مباشرة للتفاصيل.',
+  img:'https://images.unsplash.com/photo-1521791136064-7986c2920216?w=1800',
+  head:'أحدث الخدمات والفرص',sub:'خدمات ومهن وفرص عمل — التحديث من الإدارة',search:'ابحث عن خدمة أو مهنة أو وظيفة...',
+  hero:{field:'service',all:'كل الخدمات',opts:SERVICE_TYPES},
+  chips:{field:'service_group',list:[['','الكل'],['خدمات منزلية','خدمات منزلية'],['نقل وشحن','نقل وشحن'],['مهن وأعمال','مهن وأعمال'],['فرص عمل','فرص عمل']]},
+  wa:[WA_SY,WA_TR],social:null,
+  searchIn:['title','id','description','service','city','service_group'],
+  fields:[
+   {col:'title',label:'عنوان الإعلان *',type:'text',req:1,full:1,ph:'مثلاً: كهربائي منازل خبرة 10 سنوات'},
+   {col:'service_group',label:'المجموعة',type:'select',opts:SERVICE_GROUPS},
+   {col:'service',label:'الخدمة / المهنة',type:'select',opts:SERVICE_TYPES},
+   {col:'city',label:'المدينة',type:'text',ph:'مثلاً: حمص'},
+   {col:'price',label:'الأجر / السعر (رقم فقط)',type:'text',ph:'مثلاً: 20'},CUR_FIELD,
+   {col:'experience',label:'الخبرة / المتطلبات',type:'text',full:1,ph:'مثلاً: خبرة 5 سنوات، دوام كامل'},
+   {type:'photos'},FEAT_FIELD,
+   {col:'status',label:'الحالة',type:'select',opts:['متوفر','محجوز','منتهي']},
+   {col:'description',label:'التفاصيل',type:'textarea',full:1,ph:'وصف الخدمة أو الوظيفة وطريقة التواصل...'}
+  ],
+  filters:[
+   {t:'range',id:'price',label:'السعر (من - إلى)',f:'price'},
+   {t:'select',id:'service',label:'الخدمة / المهنة',f:'service',all:'الكل'},
+   {t:'select',id:'city',label:'المدينة',f:'city',all:'كل المدن'},
+   {t:'sort',id:'sort',opts:[['','الأحدث أولاً'],['price:1','السعر: الأقل أولاً'],['price:-1','السعر: الأعلى أولاً']]}
+  ],
+  tag:x=>[x.service,x.service_group].filter(Boolean).map(tr).join(' • '),
+  details:x=>[x.city&&'📍 '+x.city,x.experience&&'🧰 '+x.experience]
+ },
  clothes:{
-  key:'clothes',table:'offers',prefix:'AA',tab:'الألبسة بالجملة',item:'العرض',unit:'عرض',addLabel:'＋ إضافة شروة',addTitle:'إضافة شروة جديدة',
-  eyebrow:'TURKEY WHOLESALE • STOCK LOTS • CLEARANCE',title:'شروات وتصفيات الملابس بالجملة',
+  key:'clothes',table:'offers',prefix:'AA',tab:'الألبسة والموضة',item:'العرض',unit:'عرض',addLabel:'＋ إضافة عرض',addTitle:'إضافة عرض جديد',
+  eyebrow:'TURKEY WHOLESALE • STOCK LOTS • CLEARANCE',title:'تصفيات وعروض الملابس بالجملة',
   text:'اكتشف عروض الملابس الرجالية والنسائية وملابس الأطفال والملابس الرياضية. تواصل معنا مباشرة للاستفسار عن الكميات والتفاصيل.',
   img:'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1800',
-  head:'أحدث الشروات والتصفيات',sub:'عروض بالجملة — يتم تحديث التوفر من الإدارة',search:'ابحث باسم الشروة أو كود العرض...',
+  head:'أحدث العروض والتصفيات',sub:'عروض بالجملة — يتم تحديث التوفر من الإدارة',search:'ابحث باسم العرض أو رمزه...',
   hero:{field:'category',all:'كل الأقسام',opts:['رجالي','نسائي','أطفال','رياضي','متنوع']},
   chips:{field:'status',list:[['','الكل'],['متوفر','متوفر'],['محجوز','محجوز']]},
   wa:[WA_TR],social:'tg',
   searchIn:['title','id','description'],
   fields:[
-   {col:'title',label:'اسم الشروة *',type:'text',req:1,ph:'مثلاً: شروة أطقم رجالي'},
+   {col:'title',label:'اسم العرض *',type:'text',req:1,ph:'مثلاً: أطقم رجالية'},
    {col:'category',label:'القسم',type:'select',opts:['رجالي','نسائي','أطفال','رياضي','متنوع']},
    {col:'price',label:'السعر للقطعة (رقم فقط)',type:'text',ph:'مثلاً: 4.5'},CUR_FIELD,
    {col:'quantity',label:'الكمية (اكتب الرقم أولاً)',type:'text',ph:'مثلاً: 500 قطعة'},
    {col:'sizes',label:'المقاسات',type:'text',ph:'S - XXL'},
    {type:'photos'},FEAT_FIELD,
    {col:'status',label:'الحالة',type:'select',opts:['متوفر','محجوز','نفد']},
-   {col:'description',label:'تفاصيل إضافية',type:'textarea',full:1,ph:'وصف الشروة، نوع القماش، المنشأ، شروط البيع...'}
+   {col:'description',label:'تفاصيل إضافية',type:'textarea',full:1,ph:'وصف العرض، نوع القماش، المنشأ، شروط البيع...'}
   ],
   filters:[
    {t:'range',id:'price',label:'السعر (من - إلى)',f:'price'},
@@ -510,10 +635,21 @@ const SECTIONS={
   details:x=>['📦 '+(x.quantity||tr('الكمية عند الاستفسار')),'📏 '+(x.sizes||tr('مقاسات متنوعة'))]
  }
 };
-const ORDER=['deals','cars','estate','clothes'];
-const DATA={deals:[],cars:[],estate:[],clothes:[]};
-const chipVal={deals:'',cars:'',estate:'',clothes:''};
-let admin=false,section='clothes',curFilter='',reqs=[],evs=[],evCount={},visits={d1:0,d7:0,d30:0,all:0},favOnly=false,focusCode='',focusSec='';
+const WA_ICON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.5 7.5L3 21l1.6-5.3A8.5 8.5 0 1 1 21 12z"/></svg>';
+const ico=p=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+const CARD={
+ estate:{ico:ico('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),sub:'بيع • شراء • استثمار',img:'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=500'},
+ cars:{ico:ico('<path d="M4 13l2-6h12l2 6v4H4z"/><circle cx="8" cy="17" r="1.6"/><circle cx="16" cy="17" r="1.6"/>'),sub:'بيع • شراء • إيجار',img:'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=500'},
+ clothes:{ico:ico('<path d="M12 8a2.5 2.5 0 1 0-2.5-2.5"/><path d="M12 8v2.5L3 17a1.2 1.2 0 0 0 .7 2.2h16.6A1.2 1.2 0 0 0 21 17l-9-6.5"/>'),sub:'جملة • تجزئة • تصفيات',img:'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=500'},
+ deals:{ico:ico('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/>'),sub:'استيراد • تصدير',img:'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=500'},
+ services:{ico:ico('<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'),sub:'متنوعة ومتجددة',img:'https://images.unsplash.com/photo-1521791136064-7986c2920216?w=500',isNew:true}
+};
+const CITY_OF={deals:x=>x.location,cars:x=>x.city,estate:x=>x.city||'حمص',services:x=>x.city,clothes:null};
+const ORDER=['estate','cars','clothes','deals','services'];
+const DATA={deals:[],cars:[],estate:[],clothes:[],services:[]};
+const chipVal={deals:'',cars:'',estate:'',clothes:'',services:''};
+let admin=false,section='estate',view='home',cityFilter='',curFilter='',reqs=[],evs=[],evCount={},visits={d1:0,d7:0,d30:0,all:0},favOnly=false,focusCode='',focusSec='';
+let reqMode='',secMode='go';
 let favs=new Set();
 try{favs=new Set(JSON.parse(localStorage.getItem('favs')||'[]'));}catch(e){}
 let formSec=null,formOld=null,formImages=[],pendingUploads=[];
@@ -544,6 +680,7 @@ function updateFavBtn(){
  if(!b)return;
  b.textContent='♥ '+tr('المفضلة')+(favs.size?' ('+favs.size+')':'');
  b.classList.toggle('on',favOnly);
+ updateNav();
 }
 function toggleFav(k,id){
  const key=k+'/'+id;
@@ -587,7 +724,8 @@ function setLang(l){
  try{localStorage.setItem('lang',l);}catch(e){}
  applyLang();buildUI();
  document.getElementById('curSel').value=curFilter;
- switchTab(section,true);
+ document.getElementById('citySel').value=cityFilter;
+ if(view==='home')showHome();else switchTab(section,true);
  renderAll();
 }
 function makeIcon(n){
@@ -609,7 +747,7 @@ function initExtras(){
   if(I1){
    const a=document.createElement('link');a.rel='apple-touch-icon';a.href=I1;document.head.appendChild(a);
    const b=document.createElement('link');b.rel='icon';b.type='image/png';b.href=I1;document.head.appendChild(b);
-   const m={name:'AL-ASSI WHOLESALE MARKET',short_name:'AL-ASSI',start_url:location.origin+location.pathname,scope:location.origin+'/',display:'standalone',background_color:'#173d34',theme_color:'#173d34',icons:[{src:I1,sizes:'192x192',type:'image/png'},{src:I2,sizes:'512x512',type:'image/png'}]};
+   const m={name:'AL-ASSI GATE - بوابة الفرص',short_name:'AL-ASSI',start_url:location.origin+location.pathname,scope:location.origin+'/',display:'standalone',background_color:'#173d34',theme_color:'#173d34',icons:[{src:I1,sizes:'192x192',type:'image/png'},{src:I2,sizes:'512x512',type:'image/png'}]};
    const c=document.createElement('link');c.rel='manifest';c.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));document.head.appendChild(c);
   }
  }catch(e){}
@@ -740,9 +878,24 @@ function sectionHtml(s){
 }
 function buildUI(){
  document.getElementById('curSel').innerHTML='<option value="">'+esc(tr('كل العملات'))+'</option>'+CURRENCIES.map(c=>'<option value="'+c+'">'+esc(tr(c))+'</option>').join('');
+ fillCitySel();
  document.getElementById('tabs').innerHTML=ORDER.map(k=>'<button class="tab" id="tab_'+k+'" onclick="switchTab(\''+k+'\')">'+esc(tr(SECTIONS[k].tab))+'</button>').join('');
+ document.getElementById('gate').innerHTML=ORDER.map(k=>{const c=CARD[k];return '<div class="gcard" role="button" tabindex="0" onclick="switchTab(\''+k+'\')"><div class="gimg" style="background-image:url(\''+c.img+'\')"></div><div class="gico">'+c.ico+'</div><h3>'+esc(tr(SECTIONS[k].tab))+'</h3><small>'+esc(tr(c.sub))+'</small><span class="garrow">›</span>'+(c.isNew?'<span class="gnew">NEW</span>':'')+'</div>';}).join('');
  document.getElementById('app').innerHTML=ORDER.map(k=>sectionHtml(SECTIONS[k])).join('');
 }
+function cityOf(k,x){const f=CITY_OF[k];return f?String(f(x)||'').trim():null;}
+function cityMatch(k,x){
+ if(!cityFilter)return true;
+ const c=cityOf(k,x);
+ if(c===null)return true;
+ return c===cityFilter;
+}
+function fillCitySel(){
+ const vals=[];
+ ORDER.forEach(k=>(DATA[k]||[]).forEach(x=>{const c=cityOf(k,x);if(c)vals.push(c);}));
+ fillSel('citySel',vals,'كل المدن');
+}
+function setCity(v){cityFilter=v;renderAll();}
 function setChip(k,i,btn){
  chipVal[k]=SECTIONS[k].chips.list[i][0];
  btn.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
@@ -857,6 +1010,7 @@ async function loadSection(k){
  const {data,error}=await db.from(s.table).select('*').order('created_at',{ascending:false});
  if(error){console.error(error);DATA[k]=[];el.className='';el.innerHTML='<div class="empty">'+esc(tr('تعذر تحميل البيانات حالياً.'))+'</div>';return;}
  DATA[k]=(data||[]).map(r=>fromRow(s,r));
+ fillCitySel();
  renderSection(k);
 }
 function cardHtml(s,x){
@@ -893,7 +1047,7 @@ function renderSection(k){
  const q=(document.getElementById('search').value||'').trim().toLowerCase();
  const hv=document.getElementById('category').value;
  const fcode=(k===focusSec)?focusCode:'';
- let data=list.filter(x=>(!q||s.searchIn.map(f=>x[f]||'').join(' ').toLowerCase().includes(q))&&(!hv||String(x[s.hero.field]).trim()===hv)&&(!chipVal[k]||x[s.chips.field]===chipVal[k])&&curMatch(x)&&(admin||CLOSED.indexOf(x.status)===-1||x.id===fcode)&&(!favOnly||favs.has(k+'/'+x.id)));
+ let data=list.filter(x=>(!q||s.searchIn.map(f=>x[f]||'').join(' ').toLowerCase().includes(q))&&(!hv||String(x[s.hero.field]).trim()===hv)&&(!chipVal[k]||x[s.chips.field]===chipVal[k])&&curMatch(x)&&cityMatch(k,x)&&(admin||CLOSED.indexOf(x.status)===-1||x.id===fcode)&&(!favOnly||favs.has(k+'/'+x.id)));
  let n=0,sorted=false;
  s.filters.forEach(f=>{
   const id='f_'+k+'_'+f.id;
@@ -983,7 +1137,7 @@ function openForm(k,item,asNew){
    if(v0)el.value=v0;
    else if(!item&&f.def)el.value=f.def;
    else el.selectedIndex=0;
-  }else el.value=v0;
+  }else el.value=(item?v0:(f.def||''));
  });
  renderThumbs();
  document.getElementById('formModal').classList.add('show');
@@ -1065,9 +1219,13 @@ function fillHeroSelect(){
  sel.innerHTML='<option value="">'+esc(tr(s.hero.all))+'</option>'+s.hero.opts.map(c=>'<option value="'+esc(c)+'">'+esc(tr(c))+'</option>').join('');
 }
 function switchTab(k,keepHash){
- section=k;
+ section=k;view='section';
  if(!keepHash){focusCode='';focusSec='';}
  const s=SECTIONS[k];
+ document.getElementById('gate').style.display='none';
+ document.getElementById('tabs').style.display='';
+ document.getElementById('app').style.display='';
+ document.getElementById('hero').classList.remove('home');
  ORDER.forEach(x=>{
   document.getElementById('tab_'+x).classList.toggle('active',x===k);
   document.getElementById('sec_'+x).style.display=x===k?'':'none';
@@ -1079,18 +1237,73 @@ function switchTab(k,keepHash){
  document.getElementById('search').placeholder=tr(s.search);
  document.getElementById('search').value='';
  document.getElementById('btnAdd').textContent=s.addLabel;
- document.getElementById('waBox').innerHTML=s.wa.map(w=>'<a class="wab" href="https://wa.me/'+w[1]+'" target="_blank" rel="noopener">'+esc(tr('واتساب')+(s.wa.length>1?' '+tr(w[0]):': 00'+w[1]))+'</a>').join('');
+ document.getElementById('waBox').innerHTML=s.wa.map(w=>'<a class="wab" href="https://wa.me/'+w[1]+'" target="_blank" rel="noopener">'+WA_ICON+esc(tr('واتساب')+(s.wa.length>1?' '+tr(w[0]):': 00'+w[1]))+'</a>').join('');
  fillHeroSelect();
  updateSocial();
  if(!keepHash&&location.hash!=='#admin')history.replaceState(null,'','#'+k);
  render();
+ updateNav();
  const tb=document.getElementById('tab_'+k);
  if(tb&&tb.scrollIntoView)tb.scrollIntoView({inline:'center',block:'nearest'});
+ if(!keepHash&&window.scrollTo)window.scrollTo(0,0);
+}
+function showHome(){
+ view='home';focusCode='';focusSec='';
+ document.getElementById('gate').style.display='';
+ document.getElementById('tabs').style.display='none';
+ document.getElementById('app').style.display='none';
+ const h=document.getElementById('hero');
+ h.classList.add('home');
+ h.style.background='#173d34';
+ document.getElementById('heroEyebrow').textContent='AL-ASSI GATE • OPPORTUNITIES';
+ document.getElementById('heroTitle').textContent=tr('بوابة الفرص');
+ document.getElementById('heroText').textContent=tr('عقارات وسيارات وألبسة وصفقات تجارية وخدمات في مكان واحد. اختر القسم وتواصل معنا مباشرة.');
+ document.getElementById('waBox').innerHTML=[WA_SY,WA_TR].map(w=>'<a class="wab" href="https://wa.me/'+w[1]+'" target="_blank" rel="noopener">'+WA_ICON+esc(tr('واتساب')+' '+tr(w[0]))+'</a>').join('');
+ document.getElementById('socialTop').style.display='none';
+ document.getElementById('socialFoot').style.display='none';
+ if(location.hash!=='#admin')history.replaceState(null,'','#home');
+ updateNav();
+ if(window.scrollTo)window.scrollTo(0,0);
+}
+function updateNav(){
+ const h=document.getElementById('bn_home');if(h)h.classList.toggle('on',view==='home');
+ const f=document.getElementById('bn_fav');if(f)f.classList.toggle('on',favOnly);
+}
+function openMore(){
+ document.getElementById('moreWa').innerHTML=[WA_SY,WA_TR].map(w=>'<a href="https://wa.me/'+w[1]+'" target="_blank" rel="noopener">'+esc(tr('واتساب')+' '+tr(w[0]))+'</a>').join('');
+ document.getElementById('moreCall').innerHTML=[WA_SY,WA_TR].map(w=>'<a href="tel:+'+w[1]+'">'+esc(tr('اتصال')+' '+tr(w[0]))+'</a>').join('')
+  +(/^https?:\/\//.test(FB_URL)?'<a href="'+esc(FB_URL)+'" target="_blank" rel="noopener">Facebook</a>':'')
+  +(/^https?:\/\//.test(TG_URL)?'<a href="'+esc(TG_URL)+'" target="_blank" rel="noopener">Telegram</a>':'');
+ document.getElementById('moreModal').classList.add('show');
+}
+function openSecs(mode){
+ secMode=mode;
+ document.getElementById('secTitle').textContent=mode==='add'?'اختر القسم لإضافة إعلان':tr('الأقسام');
+ document.getElementById('secList').innerHTML=ORDER.map(k=>{const c=CARD[k];return '<button class="chip secrow" onclick="pickSec(\''+k+'\')"><span class="gico2">'+c.ico+'</span><b>'+esc(tr(SECTIONS[k].tab))+'</b><small>'+esc(tr(c.sub))+'</small></button>';}).join('');
+ document.getElementById('secModal').classList.add('show');
+}
+function pickSec(k){
+ closeModal('secModal');
+ switchTab(k);
+ if(secMode==='add')addNew();
+}
+function navAdd(){
+ if(!admin){openReq('publish');return;}
+ if(view==='home')openSecs('add');else addNew();
+}
+function navFav(){
+ if(view==='home')switchTab(section);
+ toggleFavOnly();
 }
 
 /* ---------- طلبات الزبائن ---------- */
-const SEC_LABEL={deals:'صفقات تجارية',cars:'سيارات',estate:'عقارات حمص',clothes:'ألبسة بالجملة'};
-function openReq(){
+const SEC_LABEL={};ORDER.forEach(k=>{SEC_LABEL[k]=SECTIONS[k].tab;});
+function openReq(mode){
+ const pub=mode==='publish';
+ reqMode=pub?'publish':'';
+ document.getElementById('reqTitle').textContent=tr(pub?'انشر إعلانك':'اطلب ما تبحث عنه');
+ document.getElementById('reqIntro').textContent=tr(pub?'اكتب تفاصيل إعلانك وسنتواصل معك لنشره.':'اكتب ما تبحث عنه وسنتواصل معك فور توفره.');
+ document.getElementById('rq_lbl').textContent=tr(pub?'ماذا تريد أن تنشر؟ *':'ماذا تبحث عنه؟ *');
  const sel=document.getElementById('rq_section');
  sel.innerHTML=Object.values(SEC_LABEL).concat(['أخرى']).map(l=>'<option value="'+l+'">'+esc(tr(l))+'</option>').join('');
  sel.value=SEC_LABEL[section];
@@ -1112,12 +1325,12 @@ async function sendReq(){
  const btn=document.getElementById('rq_btn');
  btn.disabled=true;
  const budget=[val('rq_budget'),val('rq_cur')].filter(Boolean).join(' ');
- const payload={name:name,phone:phone,section:val('rq_section'),city:val('rq_city'),budget:budget,details:details,status:'جديد'};
+ const payload={name:name,phone:phone,section:(reqMode==='publish'?'طلب نشر إعلان — ':'')+val('rq_section'),city:val('rq_city'),budget:budget,details:details,status:'جديد'};
  const {error}=await db.from('requests').insert(payload);
  btn.disabled=false;
  if(error){console.error(error);msg.textContent=tr('تعذر إرسال الطلب حالياً. تواصل معنا عبر واتساب مباشرة.');return;}
  try{localStorage.setItem('lastReq',String(Date.now()));}catch(e){}
- const text='طلب جديد من الموقع\nالاسم: '+name+'\nالهاتف: '+phone+'\nالقسم: '+payload.section+(payload.city?'\nالمدينة: '+payload.city:'')+(budget?'\nالميزانية: '+budget:'')+'\nالطلب: '+details;
+ const text=(reqMode==='publish'?'طلب نشر إعلان':'طلب جديد من الموقع')+'\nالاسم: '+name+'\nالهاتف: '+phone+'\nالقسم: '+payload.section+(payload.city?'\nالمدينة: '+payload.city:'')+(budget?'\nالميزانية: '+budget:'')+'\nالطلب: '+details;
  document.getElementById('reqWa').innerHTML=[WA_SY,WA_TR].map(w=>'<a href="https://wa.me/'+w[1]+'?text='+encodeURIComponent(text)+'" target="_blank" rel="noopener">'+esc(tr('واتساب')+' '+tr(w[0]))+'</a>').join('');
  ['rq_name','rq_phone','rq_city','rq_budget','rq_details'].forEach(i=>{document.getElementById(i).value='';});
  document.getElementById('reqFormBox').style.display='none';
@@ -1174,9 +1387,10 @@ function markTap(){
 function checkHash(){
  const ph=parseHash();
  if(ph.sec==='admin'){if(!admin)openLogin();return;}
+ if(ph.sec==='home'){if(view!=='home')showHome();return;}
  if(SECTIONS[ph.sec]){
   if(ph.code){focusCode=ph.code;focusSec=ph.sec;}
-  if(ph.sec!==section)switchTab(ph.sec,true);
+  if(ph.sec!==section||view!=='section')switchTab(ph.sec,true);
   else if(ph.code){renderSection(ph.sec);scrollToFocus();}
  }
 }
@@ -1223,7 +1437,7 @@ async function initialize(){
  applyLang();
  const ph=parseHash();
  if(SECTIONS[ph.sec]&&ph.code){focusSec=ph.sec;focusCode=ph.code;}
- switchTab(SECTIONS[ph.sec]?ph.sec:'clothes',true);
+ if(SECTIONS[ph.sec])switchTab(ph.sec,true);else showHome();
  if(CONFIG_READY){
   const {data}=await db.auth.getSession();
   const user=data?.session?.user;
