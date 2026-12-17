@@ -1501,5 +1501,163 @@ async function initialize(){
 }
 initialize();
 </script>
+ <style>
+.infosec{background:#112e27;margin-top:34px;padding:30px 5% 34px;color:#fff}
+.iw{max-width:1100px;margin:auto}
+.infosec h2{margin:0 0 4px;font-size:22px;color:var(--gold)}
+.infosec .isub{color:#cfe0d8;font-size:13px;margin-bottom:16px}
+.igrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.icard{border:1px solid var(--gold);border-radius:20px;background:linear-gradient(#fbf1d6,#e6cc92);color:#17221f;text-align:center;padding:16px 10px 14px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;width:100%;font-size:14px;line-height:1.35}
+.icard:last-child{grid-column:1/-1}
+.icard small{font-weight:400;font-size:11px;color:#5b4a1f}
+.iico{width:46px;height:46px;border-radius:50%;background:#173d34;color:var(--gold);border:2px solid var(--gold);display:grid;place-items:center;margin-bottom:2px}
+@media(min-width:900px){.igrid{grid-template-columns:repeat(5,minmax(0,1fr))}.icard:last-child{grid-column:auto}}
+.provgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.provgrid .chip{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:11px 12px;text-align:start}
+.provgrid .chip small{color:var(--muted);font-weight:400}
+.acc details{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:0 12px;background:#fff}
+.acc summary{cursor:pointer;font-weight:700;padding:12px 0}
+.infotxt{font-size:14px;color:#2a3833;padding-bottom:12px}
+.infotxt ul{padding-inline-start:20px;margin:6px 0}
+.infotxt li{margin:5px 0}
+.infotxt h3{margin:16px 0 6px;font-size:16px;color:var(--green)}
+.infotxt .primary{margin-top:6px}
+.faqq{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;margin-bottom:10px}
+</style>
+<script>
+(function(){
+ /* --- 1) إزالة صور الساعة وجامع خالد وآثار تدمر وزر صورة الغلاف --- */
+ window.loadBanner=function(){};
+ window.uploadBanner=function(){};
+ document.querySelectorAll('#adminbar .admin-actions button').forEach(b=>{if(b.textContent.indexOf('صورة الغلاف')!==-1)b.remove();});
+ const bf=document.getElementById('bannerFile');if(bf)bf.remove();
+
+ /* --- 2) المحافظات الـ14 --- */
+ const PROVS=['دمشق','ريف دمشق','حلب','حمص','حماة','اللاذقية','طرطوس','إدلب','دير الزور','الرقة','الحسكة','درعا','السويداء','القنيطرة'];
+ ['estate','cars','services'].forEach(k=>{const f=SECTIONS[k].fields.find(x=>x.col==='city');if(f)f.list=PROVS;});
+
+ /* --- 3) الترجمات للعناوين --- */
+ const T=(a,t,e)=>{I18N.tr[a]=t;I18N.en[a]=e;};
+ T('دليلك في بوابة الفرص','Fırsat Kapısı Rehberiniz','Your Guide to the Gateway');
+ T('كل ما تحتاجه قبل البيع والشراء في مكان واحد','Alım satımdan önce ihtiyacınız olan her şey tek yerde','Everything you need before buying and selling, in one place');
+ T('المحافظات السورية','Suriye İlleri','Syrian Governorates');T('دليل المدينة','Şehir Rehberi','City Guide');
+ T('المدونة والنصائح','Blog ve İpuçları','Blog & Tips');T('الأسئلة الشائعة','Sık Sorulan Sorular','FAQ');
+ T('من نحن وإخلاء المسؤولية','Hakkımızda ve Sorumluluk Reddi','About Us & Disclaimer');
+ T('14 محافظة','14 il','14 governorates');T('معلومات مفيدة','Faydalı bilgiler','Useful info');
+ T('نصائح قبل الشراء','Almadan önce ipuçları','Tips before you buy');T('أجوبة سريعة','Hızlı cevaplar','Quick answers');
+ T('تعريف وشروط','Tanıtım ve şartlar','Info & terms');T('تصفح','Göz at','Browse');T('كل المحافظات','Tüm iller','All governorates');
+ T('دمشق','Şam','Damascus');T('ريف دمشق','Şam Kırsalı','Rural Damascus');T('حلب','Halep','Aleppo');T('حماة','Hama','Hama');
+ T('اللاذقية','Lazkiye','Latakia');T('طرطوس','Tartus','Tartus');T('إدلب','İdlib','Idlib');T('دير الزور','Deyrizor','Deir ez-Zor');
+ T('الرقة','Rakka','Raqqa');T('الحسكة','Haseke','Hasakah');T('درعا','Dera','Daraa');T('السويداء','Süveyda','As-Suwayda');T('القنيطرة','Kuneytra','Quneitra');
+
+ /* --- 4) بطاقات الخانات مكان الصور --- */
+ const CARDS=[
+  ['prov','المحافظات السورية','14 محافظة',ico('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>')],
+  ['guide','دليل المدينة','معلومات مفيدة',ico('<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>')],
+  ['blog','المدونة والنصائح','نصائح قبل الشراء',ico('<path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6M8 11h6"/>')],
+  ['faq','الأسئلة الشائعة','أجوبة سريعة',ico('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>')],
+  ['about','من نحن وإخلاء المسؤولية','تعريف وشروط',ico('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>')]
+ ];
+ const sec=document.createElement('section');
+ sec.id='infoSec';sec.className='infosec';
+ sec.innerHTML='<div class="iw"><h2 data-t="دليلك في بوابة الفرص">دليلك في بوابة الفرص</h2><div class="isub" data-t="كل ما تحتاجه قبل البيع والشراء في مكان واحد">كل ما تحتاجه قبل البيع والشراء في مكان واحد</div><div class="igrid">'
+  +CARDS.map(c=>'<button class="icard" data-info="'+c[0]+'"><span class="iico">'+c[3]+'</span><span data-t="'+c[1]+'">'+c[1]+'</span><small data-t="'+c[2]+'">'+c[2]+'</small></button>').join('')
+  +'</div></div>';
+ const her=document.getElementById('heritage');
+ if(her)her.replaceWith(sec);else document.querySelector('footer').before(sec);
+
+ const modal=document.createElement('div');
+ modal.className='modal';modal.id='infoModal';
+ modal.innerHTML='<div class="panel" style="width:min(720px,100%)"><div class="panelhead"><h2 id="infoTitle"></h2><button class="close" onclick="closeModal(\'infoModal\')">✕</button></div><div id="infoBody" class="infotxt"></div></div>';
+ document.body.appendChild(modal);
+
+ /* --- 5) المحتوى --- */
+ const LM={'دمشق':'سوق الحميدية والجامع الأموي والمدينة القديمة','ريف دمشق':'معلولا والزبداني وبلودان','حلب':'قلعة حلب والأسواق القديمة','حمص':'جامع خالد بن الوليد وقلعة الحصن والمدينة القديمة','حماة':'النواعير على نهر العاصي وقلعة حماة','اللاذقية':'الكورنيش البحري وأوغاريت وقلعة صلاح الدين','طرطوس':'جزيرة أرواد وقلعة المرقب','إدلب':'تل مرديخ (إيبلا) والمدن المنسية','دير الزور':'نهر الفرات ودورا أوروبوس','الرقة':'باب بغداد وسور الرافقة','الحسكة':'تل براك ونهر الخابور','درعا':'بصرى الشام الأثرية','السويداء':'شهبا والقنوات','القنيطرة':'السهول والطبيعة الريفية'};
+ const BLOG=[
+  {t:'كيف تفحص سيارة مستعملة قبل الشراء',go:'cars',li:['افحص الهيكل والدهان: اختلاف اللون أو فراغات غير متساوية بين الأبواب قد يدل على حادث سابق.','شغّل المحرك وهو بارد، واسمع الأصوات الغريبة وراقب لون الدخان.','جرّب السيارة على طرق مختلفة، وتفقد الفرامل والتوجيه وناقل الحركة.','قارن قراءة العداد بحالة المقود والدواسات والمقاعد.','تأكد من الأوراق والرقم التسلسلي، وأنها باسم البائع.','اصطحب ميكانيكياً موثوقاً إن أمكن.']},
+  {t:'أوراق مهمة قبل شراء عقار',go:'estate',li:['تأكد من نوع الملكية (طابو أخضر، حكم محكمة...) وأن العقار مسجل باسم البائع.','اطلب بيان قيد عقاري حديثاً أو ما يعادله من الجهة المختصة للتأكد من خلوه من الرهون والإشارات.','تحقق من هوية البائع وصفته: مالك أو وكيل بوكالة نظامية.','لا تدفع أي مبلغ بدون إيصال موثّق، ويفضّل إتمام الدفع عند التوثيق.','استشر محامياً أو كاتباً بالعدل قبل التوقيع، فالإجراءات تختلف حسب المنطقة والبلد.']},
+  {t:'كيف تتجنب النصب في الإعلانات',li:['احذر الأسعار المغرية جداً مقارنة بالسوق.','لا تدفع عربوناً قبل المعاينة وإثبات الملكية.','عاين بنفسك أو عبر شخص تثق به، وفي مكان عام ما أمكن.','احذر من يستعجلك أو يرفض المعاينة أو مكالمة الفيديو.','لا تشارك رموز التحقق ولا بيانات حسابك أو بطاقتك مع أحد.','بلّغنا عن أي إعلان مشبوه عبر واتساب مع رمز الإعلان.']},
+  {t:'نصائح لشراء الملابس بالجملة',go:'clothes',li:['اطلب صوراً حقيقية أو عينة قبل الكمية الكبيرة.','اسأل عن المقاسات وتوزيعها والمنشأ.','احسب التكلفة الكاملة: الشحن والجمارك والتخزين، وليس سعر القطعة فقط.','اتفق كتابياً على السعر والكمية وموعد التسليم وشروط الإرجاع.','ابدأ بكمية صغيرة عند التعامل مع تاجر جديد.']},
+  {t:'كيف تكتب إعلاناً ناجحاً',pub:1,li:['اختر عنواناً واضحاً فيه النوع والمنطقة.','أضف صوراً حقيقية بإضاءة جيدة (حتى 6 صور).','اكتب السعر بالرقم فقط واختر العملة ليعمل الفلتر.','اذكر التفاصيل المهمة بصدق، بما فيها العيوب إن وجدت.','ردّ بسرعة على الاستفسارات، وحدّث حالة الإعلان عند البيع.']},
+  {t:'قبل تقبيل محل أو الدخول في شراكة',go:'deals',li:['اطلب جرداً واضحاً بالبضاعة والمعدات.','تأكد من عدم وجود ديون أو التزامات على المحل.','راجع عقد الإيجار ومدته وشروط التنازل.','اكتب اتفاق الشراكة بنداً بنداً، مع توزيع الأرباح والخسائر.','استعن بمحاسب أو محامٍ قبل دفع أي مبلغ.']}
+ ];
+ const FAQ=[
+  ['كيف أنشر إعلاني؟','اضغط على زر "نشر إعلان" في الشريط السفلي، واكتب تفاصيل إعلانك، وسيتواصل معك فريقنا لنشره.'],
+  ['كيف أتواصل مع صاحب الإعلان؟','من أزرار واتساب أو الاتصال الموجودة على كل إعلان.'],
+  ['لم أجد ما أبحث عنه، ماذا أفعل؟','اضغط على "اطلب ما تبحث عنه" في أعلى الصفحة وسنتواصل معك فور توفره.'],
+  ['كيف أحفظ الإعلانات التي أعجبتني؟','اضغط على زر القلب في الإعلان. تُحفظ المفضلة على جهازك ومتصفحك فقط، وقد تُحذف إذا مسحت بيانات المتصفح.'],
+  ['كيف أبحث حسب المحافظة أو المدينة؟','من بطاقة "المحافظات السورية" أو من قائمة المدن في أعلى الصفحة.'],
+  ['كيف أغيّر اللغة أو العملة؟','من زر "المزيد" أو "الدعم والمساعدة"، حيث تجد خيار اللغة (عربي / تركي / إنجليزي) وتصفية العملة.'],
+  ['كيف أثبّت الموقع كتطبيق على هاتفي؟','من متصفحك اختر "إضافة إلى الشاشة الرئيسية".'],
+  ['لماذا اختفى إعلان كنت أراه؟','عندما تصبح حالة الإعلان مباع أو مؤجر أو نفد أو منتهي، يُخفى تلقائياً عن الزوار.'],
+  ['هل الموقع طرف في الصفقة؟','لا. الموقع منصة إعلانات ووسيط للتعارف بين الأطراف، والاتفاق يتم بين البائع والمشتري. التفاصيل في "من نحن وإخلاء المسؤولية".'],
+  ['كيف أبلّغ عن إعلان مشبوه؟','أرسل لنا عبر واتساب رمز الإعلان (مثل CD-12345678) وسبب البلاغ، وسنراجعه.'],
+  ['هل هناك رسوم للنشر؟','للاستفسار عن شروط النشر والرسوم إن وجدت، تواصل معنا عبر واتساب.']
+ ];
+ const waBtns=(txt)=>'<div class="actions" style="margin-top:10px">'+[WA_SY,WA_TR].map(w=>'<a href="https://wa.me/'+w[1]+'?text='+encodeURIComponent(txt||'')+'" target="_blank" rel="noopener">'+esc(tr('واتساب')+' '+tr(w[0]))+'</a>').join('')+'</div>';
+ const acc=(arr)=>'<div class="acc">'+arr.join('')+'</div>';
+ function provCount(p){let n=0;ORDER.forEach(k=>(DATA[k]||[]).forEach(x=>{if(!admin&&CLOSED.indexOf(x.status)!==-1)return;if(cityOf(k,x)===p)n++;}));return n;}
+
+ const VIEWS={
+  prov:()=>'<p class="muted" style="margin-top:0">اختر محافظة لعرض إعلاناتها.</p><button class="chip" style="width:100%" data-prov="">'+esc(tr('كل المحافظات'))+'</button><div class="provgrid">'
+   +PROVS.map(p=>'<button class="chip" data-prov="'+esc(p)+'"><b>'+esc(tr(p))+'</b><small>'+provCount(p)+'</small></button>').join('')+'</div>',
+  guide:()=>'<h3 style="margin-top:0">أرقام الطوارئ</h3><ul><li>الإسعاف: 110</li><li>الإطفاء: 113</li><li>الشرطة: 112</li></ul><div class="note">هذه أرقام عامة حسب المتاح، وقد تختلف أو تتغير حسب المنطقة. تأكد منها محلياً.</div>'
+   +'<h3>نصائح للزائر والمغترب</h3><ul><li>احتفظ بنسخ من أوراقك الشخصية في مكان منفصل.</li><li>تأكد من سعر الصرف قبل أي عملية دفع أو تحويل.</li><li>اسأل عن أجرة المواصلات قبل الركوب.</li><li>تعامل مع أشخاص موثوقين، وعاين قبل أن تدفع.</li></ul>'
+   +'<h3>أبرز معالم المحافظات</h3><ul>'+PROVS.map(p=>'<li><b>'+esc(tr(p))+'</b>: '+esc(LM[p])+'</li>').join('')+'</ul>'
+   +'<div class="note">معلومات عامة للتعريف فقط. لإضافة معلومة أو تصحيحها راسلنا:</div>'+waBtns('أريد إضافة أو تصحيح معلومة في دليل المدينة'),
+  blog:()=>acc(BLOG.map(b=>'<details><summary>'+esc(b.t)+'</summary><div class="infotxt"><ul>'+b.li.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul>'
+   +(b.go?'<button class="primary" data-go="'+b.go+'">'+esc(tr('تصفح')+' '+tr(SECTIONS[b.go].tab))+'</button>':'')
+   +(b.pub?'<button class="primary" data-pub="1">'+esc(tr('انشر إعلانك'))+'</button>':'')+'</div></details>'))
+   +'<div class="note">هذه نصائح عامة للإرشاد فقط وليست استشارة قانونية أو فنية.</div>',
+  faq:()=>'<input class="faqq" id="faqQ" placeholder="ابحث في الأسئلة...">'
+   +acc(FAQ.map(f=>'<details><summary>'+esc(f[0])+'</summary><div class="infotxt">'+esc(f[1])+'</div></details>'))
+   +'<div class="note">ما لقيت جوابك؟ راسلنا:</div>'+waBtns('لدي سؤال'),
+  about:()=>'<h3 style="margin-top:0">من نحن</h3><p><b>AL-ASSI GATE</b> — العاصي، بوابة الفرص. منصة إعلانات تجمع في مكان واحد العقارات والسيارات والألبسة والصفقات التجارية والخدمات والمهن، وتسهّل التواصل المباشر بين أصحاب الفرص والباحثين عنها في سوريا وتركيا.</p>'
+   +'<p>نعمل بواتساب والاتصال المباشر، ونحدّث حالة الإعلانات من الإدارة.</p>'+waBtns('')
+   +'<h3>إخلاء المسؤولية</h3><ul>'
+   +'<li>الموقع منصة إعلانات ووسيط للتعارف، وليس طرفاً في أي عقد أو صفقة بين البائع والمشتري.</li>'
+   +'<li>الإعلانات والصور والأسعار والمواصفات من أصحابها، وقد تتغير دون إشعار، ولا نضمن دقتها أو توفرها.</li>'
+   +'<li>على المشتري التحقق بنفسه من الملكية والأوراق والحالة قبل الدفع أو التوقيع، والاستعانة بمختص قانوني أو فني عند الحاجة.</li>'
+   +'<li>لا ندفع بالنيابة عنك ولا ننصح بدفع عربون قبل المعاينة وإثبات الملكية.</li>'
+   +'<li>النصائح والمعلومات في الدليل والمدونة عامة للإرشاد، وليست استشارة قانونية أو مالية.</li>'
+   +'<li>لا نتحمل مسؤولية أي خسارة ناتجة عن التعامل بين الأطراف، بالقدر الذي يسمح به القانون.</li></ul>'
+   +'<h3>الخصوصية</h3><p>عند إرسال طلب نحفظ الاسم ورقم الهاتف وتفاصيل الطلب للتواصل معك فقط. نسجّل إحصاءات زيارات عامة لتحسين الموقع. المفضلة واللغة تُحفظ على جهازك.</p>'
+ };
+ const TITLES={prov:'المحافظات السورية',guide:'دليل المدينة',blog:'المدونة والنصائح',faq:'الأسئلة الشائعة',about:'من نحن وإخلاء المسؤولية'};
+
+ function openInfo(k){
+  document.getElementById('infoTitle').textContent=tr(TITLES[k]);
+  document.getElementById('infoBody').innerHTML=VIEWS[k]();
+  document.getElementById('infoBody').dataset.k=k;
+  document.getElementById('infoModal').classList.add('show');
+ }
+ function pickProv(p){
+  closeModal('infoModal');
+  const s=document.getElementById('citySel');
+  if(p&&![...s.options].some(o=>o.value===p))s.add(new Option(tr(p),p));
+  s.value=p||'';
+  setCity(p||'');
+  if(view==='home')switchTab('estate');
+  toast(p?tr(p):tr('كل المحافظات'));
+  if(window.scrollTo)window.scrollTo(0,0);
+ }
+ sec.addEventListener('click',e=>{const b=e.target.closest('[data-info]');if(b)openInfo(b.dataset.info);});
+ const body=document.getElementById('infoBody');
+ body.addEventListener('click',e=>{
+  const p=e.target.closest('[data-prov]');if(p){pickProv(p.dataset.prov);return;}
+  const g=e.target.closest('[data-go]');if(g){closeModal('infoModal');switchTab(g.dataset.go);return;}
+  if(e.target.closest('[data-pub]')){closeModal('infoModal');openReq('publish');}
+ });
+ body.addEventListener('input',e=>{
+  if(e.target.id!=='faqQ')return;
+  const q=e.target.value.trim().toLowerCase();
+  body.querySelectorAll('.acc details').forEach(d=>{d.style.display=(!q||d.textContent.toLowerCase().indexOf(q)!==-1)?'':'none';});
+ });
+ /* إعادة بناء المحتوى المفتوح عند تغيير اللغة */
+ const _setLang=window.setLang;
+ window.setLang=function(l){_setLang(l);const m=document.getElementById('infoModal');if(m&&m.classList.contains('show')){openInfo(body.dataset.k);}};
+ applyLang();
+})();
+</script>
 </body>
 </html>
