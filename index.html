@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#173d34">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="AL-ASSI">
+<meta name="apple-mobile-web-app-title" content="AL-ASSI GATE">
 <meta name="description" content="AL-ASSI GATE - العاصي بوابة الفرص: عقارات، سيارات، ألبسة، صفقات تجارية، خدمات ومهن">
 <title>AL-ASSI GATE | العاصي - بوابة الفرص</title>
 <style>
@@ -177,6 +177,10 @@ body{padding-bottom:112px}
 .hcap{position:absolute;bottom:10px;left:0;right:0;text-align:center;color:var(--gold);font-size:12px;font-weight:700;text-shadow:0 1px 3px #000a}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ <link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" href="/favicon-48.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 </head>
 <body>
 <header class="top">
@@ -1890,6 +1894,16 @@ initialize();
  }
  applyLang();
 })();
+</script>
+ <script>
+window.initExtras=function(){
+ if(CF_TOKEN){const sc=document.createElement('script');sc.defer=true;sc.src='https://static.cloudflareinsights.com/beacon.min.js';sc.setAttribute('data-cf-beacon','{"token": "'+CF_TOKEN+'"}');document.head.appendChild(sc);}
+};
+if('serviceWorker' in navigator){
+ window.addEventListener('load',function(){
+  navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(function(r){r.update();}).catch(function(){});
+ });
+}
 </script>
 </body>
 </html>
