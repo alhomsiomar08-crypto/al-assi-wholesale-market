@@ -190,7 +190,8 @@ body{padding-bottom:112px}
 .heritage svg,.heritage .himg{position:absolute;inset:0;width:100%;height:100%}
 .himg{object-fit:cover}
 .hcap{position:absolute;bottom:10px;left:0;right:0;text-align:center;color:var(--gold);font-size:12px;font-weight:700;text-shadow:0 1px 3px #000a}
-@media(min-width:900px){.bnav{display:none!important}body{padding-bottom:0!important}}
+@media(min-width:900px){.tab-home{display:inline-block!important}.bnav{display:none!important}body{padding-bottom:0!important}}
+.tab-home{display:none}
 .hlang{background:transparent;color:#fff;border:1px solid #739086;border-radius:10px;padding:8px 6px;font-size:12px}.hlang option{color:#17221f}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -203,7 +204,7 @@ body{padding-bottom:112px}
 <header class="top">
  <div class="brand">
   <div class="logo" onclick="markTap()"><svg viewBox="0 0 64 64" width="46" height="46" fill="none" stroke="#d9b64a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 11h48v3H8zM11 14h42v3H11z"/><path d="M13 17v38M19 17v38M45 17v38M51 17v38"/><path d="M19 36a13 13 0 0 1 26 0M23 36a9 9 0 0 1 18 0"/><path d="M24.2 31.5l-3.5-2M27.5 28.2l-2-3.5M32 27v-4M39.8 31.5l3.5-2M36.5 28.2l2-3.5"/><path d="M19 20.5h26M25 17v3.5M32 17v3.5M39 17v3.5M22 20.5v2.5M28.5 20.5v2M35.5 20.5v2M42 20.5v2.5"/><path d="M26 55V42Q26 35 32 31Q38 35 38 42V55M28.5 55V42.5Q28.5 37 32 34Q35.5 37 35.5 42.5V55M28.5 44h7"/><path d="M8 55h48M6 58h52"/></svg></div>
-  <div class="bname"><strong>AL-ASSI <span>GATE</span></strong><small>العاصي - بوابة الفرص</small></div>
+  <div class="bname" onclick="showHome()" style="cursor:pointer"><strong>AL-ASSI <span>GATE</span></strong><small>العاصي - بوابة الفرص</small></div>
  </div>
  <div class="vdiv"></div>
  <div class="hl">
@@ -944,7 +945,7 @@ function sectionHtml(s){
 function buildUI(){
  document.getElementById('curSel').innerHTML='<option value="">'+esc(tr('كل العملات'))+'</option>'+CURRENCIES.map(c=>'<option value="'+c+'">'+esc(tr(c))+'</option>').join('');
  fillCitySel();
- document.getElementById('tabs').innerHTML=ORDER.map(k=>'<button class="tab" id="tab_'+k+'" onclick="switchTab(\''+k+'\')">'+esc(tr(SECTIONS[k].tab))+'</button>').join('');
+ document.getElementById('tabs').innerHTML='<button class="tab tab-home" onclick="showHome()">🏠 '+esc(tr('الرئيسية'))+'</button>'+ORDER.map(k=>'<button class="tab" id="tab_'+k+'" onclick="switchTab(\''+k+'\')">'+esc(tr(SECTIONS[k].tab))+'</button>').join('');
  document.getElementById('gate').innerHTML=ORDER.map(k=>{const c=CARD[k];return '<div class="gcard" role="button" tabindex="0" onclick="switchTab(\''+k+'\')"><div class="gimg" style="background-image:url(\''+c.img+'\')"></div><div class="gico">'+c.ico+'</div><h3>'+esc(tr(SECTIONS[k].tab))+'</h3><small>'+esc(tr(c.sub))+'</small><span class="garrow">›</span>'+(c.isNew?'<span class="gnew">NEW</span>':'')+'</div>';}).join('');
  document.getElementById('app').innerHTML=ORDER.map(k=>sectionHtml(SECTIONS[k])).join('');
 }
