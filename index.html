@@ -8,6 +8,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="AL-ASSI GATE">
 <meta name="description" content="AL-ASSI GATE - العاصي بوابة الفرص: عقارات، سيارات، ألبسة، صفقات تجارية، خدمات ومهن">
+<link rel="canonical" href="https://rapid-haze-e28e.alhomsiomar08.workers.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AL-ASSI GATE">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:title" content="AL-ASSI GATE | العاصي - بوابة الفرص">
+<meta property="og:description" content="عقارات، سيارات، ألبسة، صفقات تجارية، خدمات ومهن في حمص">
+<meta property="og:url" content="https://rapid-haze-e28e.alhomsiomar08.workers.dev/">
+<meta property="og:image" content="https://rapid-haze-e28e.alhomsiomar08.workers.dev/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AL-ASSI GATE | العاصي - بوابة الفرص">
+<meta name="twitter:description" content="عقارات، سيارات، ألبسة، صفقات تجارية، خدمات ومهن في حمص">
+<meta name="twitter:image" content="https://rapid-haze-e28e.alhomsiomar08.workers.dev/og-image.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"AL-ASSI GATE","alternateName":"العاصي - بوابة الفرص","url":"https://rapid-haze-e28e.alhomsiomar08.workers.dev/","areaServed":"Homs, Syria","sameAs":["https://www.facebook.com/share/1kZQ7X5nHB/","https://t.me/haydrujen4"]}</script>
 <title>AL-ASSI GATE | العاصي - بوابة الفرص</title>
 <style>
 :root{--green:#173d34;--green2:#245548;--gold:#d5bd8a;--ink:#17221f;--muted:#6b7772;--bg:#f5f6f3;--card:#fff;--line:#e3e8e3;--red:#a63c36}
@@ -175,6 +190,8 @@ body{padding-bottom:112px}
 .heritage svg,.heritage .himg{position:absolute;inset:0;width:100%;height:100%}
 .himg{object-fit:cover}
 .hcap{position:absolute;bottom:10px;left:0;right:0;text-align:center;color:var(--gold);font-size:12px;font-weight:700;text-shadow:0 1px 3px #000a}
+@media(min-width:900px){.bnav{display:none!important}body{padding-bottom:0!important}}
+.hlang{background:transparent;color:#fff;border:1px solid #739086;border-radius:10px;padding:8px 6px;font-size:12px}.hlang option{color:#17221f}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <link rel="manifest" href="/manifest.json">
@@ -191,6 +208,7 @@ body{padding-bottom:112px}
  <div class="vdiv"></div>
  <div class="hl">
   <button class="reqbtn" onclick="openReq()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span data-t="اطلب ما تبحث عنه">اطلب ما تبحث عنه</span></button>
+  <select class="hlang" id="headLang" onchange="setLang(this.value)" aria-label="Language"><option value="ar">AR</option><option value="tr">TR</option><option value="en">EN</option></select>
   <label class="cityw"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><select id="citySel" onchange="setCity(this.value)" aria-label="المدينة"></select></label>
  </div>
 </header>
@@ -360,7 +378,7 @@ const ICON_FB='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" strok
 const ICON_TG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>';
 const CURRENCIES=['دولار','يورو','ليرة تركية','ليرة سورية'];
 const CUR_KEYS={'دولار':['دولار','$','usd'],'يورو':['يورو','€','eur'],'ليرة تركية':['تركي','tl','₺','try'],'ليرة سورية':['سوري','syp','ل.س']};
-const CUR_FIELD={col:'currency',label:'العملة',type:'select',opts:['',...CURRENCIES],def:'دولار'};
+const CUR_FIELD={col:'currency',label:'العملة',type:'select',opts:[...CURRENCIES],def:'دولار'};
 const FEAT_FIELD={col:'featured',label:'⭐ إعلان مميز (يظهر أولاً)',type:'check'};
 const CLOSED=['مباع','مؤجر','نفد','منتهي'];
 const SERVICE_GROUPS=['خدمات منزلية','نقل وشحن','مهن وأعمال','فرص عمل'];
@@ -572,7 +590,7 @@ const SECTIONS={
    {col:'size',label:'المساحة (اكتب الرقم أولاً)',type:'text',ph:'مثلاً: 120 م²'},
    {col:'rooms',label:'عدد الغرف',type:'text',ph:'مثلاً: 3'},
    {col:'price',label:'السعر (رقم فقط)',type:'text',ph:'مثلاً: 45000'},CUR_FIELD,
-   {col:'ownership',label:'نوع الملكية (اختر من القائمة أو اكتب)',type:'text',full:1,list:OWN_LIST,ph:'مثلاً: طابو أخضر'},
+   {col:'ownership',label:'نوع الملكية',type:'select',full:1,opts:OWN_LIST},
    {col:'map_url',label:'رابط الموقع على الخريطة (اختياري)',type:'text',full:1,ph:'https://maps.google.com/...'},
    {type:'photos'},FEAT_FIELD,
    {col:'status',label:'الحالة',type:'select',opts:['متوفر','محجوز','مباع','مؤجر']},
@@ -587,7 +605,7 @@ const SECTIONS={
    {t:'sort',id:'sort',opts:[['','الأحدث أولاً'],['price:1','السعر: الأقل أولاً'],['price:-1','السعر: الأعلى أولاً'],['size:-1','المساحة: الأكبر أولاً'],['size:1','المساحة: الأصغر أولاً']]}
   ],
   tag:x=>[x.type,x.deal].filter(Boolean).map(tr).join(' • '),
-  details:x=>['📍 '+tr(x.district||'حمص'),x.size&&'📐 '+x.size,x.rooms&&'🛏 '+x.rooms+' '+tr('غرف'),x.ownership&&'📜 '+tr(x.ownership)]
+  details:x=>['📍 '+tr(x.district||'حمص'),x.size&&'📐 '+fmtSize(x.size),x.rooms&&'🛏 '+x.rooms+' '+tr('غرف'),x.ownership&&'📜 '+tr(x.ownership)]
  },
  services:{
   key:'services',table:'services',prefix:'SV',tab:'الخدمات والمهن',item:'الخدمة',unit:'إعلان',addLabel:'＋ إضافة خدمة',addTitle:'إضافة خدمة أو وظيفة',
@@ -729,7 +747,7 @@ function applyLang(){
  document.documentElement.dir=LANG==='ar'?'rtl':'ltr';
  document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=tr(e.getAttribute('data-t'));});
  document.querySelectorAll('[data-tp]').forEach(e=>{e.placeholder=tr(e.getAttribute('data-tp'));});
- document.getElementById('langSel').value=LANG;
+ document.getElementById('langSel').value=LANG;{const hl=document.getElementById('headLang');if(hl)hl.value=LANG;}
  document.getElementById('ftWa').innerHTML=[WA_SY,WA_TR].map(w=>'<a href="https://wa.me/'+w[1]+'" target="_blank" rel="noopener">'+esc(tr('واتساب')+' '+tr(w[0]))+': 00'+w[1]+'</a>').join(' &nbsp;•&nbsp; ');
  updateFavBtn();
 }
@@ -847,6 +865,7 @@ async function openStats(){
 }
 
 /* ---------- العملة ---------- */
+function fmtSize(v){const t=String(v).trim();const m=t.match(/^([\d.,]+)\s*(?:m2|m²|m|م2|م²|م)?$/i);return m?m[1]+' م²':t;}
 function priceText(x){
  const p=String(x.price||'').trim();
  if(!p)return tr('السعر عند الاستفسار');
@@ -950,7 +969,7 @@ function setChip(k,i,btn){
 }
 
 /* ---------- الصور: ضغط ورفع وحذف ---------- */
-async function compressImage(file,maxSide=1280,quality=0.82){
+async function compressImage(file,maxSide=1200,quality=0.75){
  try{
   const url=URL.createObjectURL(file);
   const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url;});
@@ -963,7 +982,8 @@ async function compressImage(file,maxSide=1280,quality=0.82){
   const ctx=c.getContext('2d');
   ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
   ctx.drawImage(img,0,0,w,h);
-  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',quality));
+  let blob=await new Promise(r=>c.toBlob(r,'image/webp',quality));
+  if(!blob||blob.type!=='image/webp')blob=await new Promise(r=>c.toBlob(r,'image/jpeg',quality));
   if(blob&&blob.size<file.size)return blob;
  }catch(e){console.warn('compress failed',e);}
  return null;
@@ -981,10 +1001,10 @@ async function removePhoto(url){
 async function uploadOne(f){
  const small=await compressImage(f);
  const body=small||f;
- const type=small?'image/jpeg':(f.type||'image/jpeg');
- const ext=small?'jpg':(((f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''))||'jpg');
+ const type=small?(small.type||'image/jpeg'):(f.type||'image/jpeg');
+ const ext=small?(small.type==='image/webp'?'webp':'jpg'):(((f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,''))||'jpg');
  const path=Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
- const {error}=await db.storage.from('photos').upload(path,body,{contentType:type,upsert:false});
+ const {error}=await db.storage.from('photos').upload(path,body,{contentType:type,cacheControl:'31536000',upsert:false});
  if(error){console.error(error);return {error:error.message};}
  const {data}=db.storage.from('photos').getPublicUrl(path);
  return {url:data.publicUrl,size:body.size};
@@ -1074,7 +1094,7 @@ function cardHtml(s,x){
  const adm=admin?'<div class="sec"><button onclick="editItem(\''+k+'\',\''+id+'\')">تعديل</button><button onclick="dupItem(\''+k+'\',\''+id+'\')">نسخ</button><button class="danger" onclick="delItem(\''+k+'\',\''+id+'\')">حذف</button></div>'
   +(c?'<div class="cnt">واتساب '+c.whatsapp+' • اتصال '+c.call+' • مشاركة '+c.share+'</div>':''):'';
  return '<article class="item'+(closed?' closed':'')+(x.id===focusCode&&k===focusSec?' focus':'')+'" id="card_'+k+'_'+id+'"><div class="photo"'+(first?' onclick="openLb(\''+k+'\',\''+id+'\')"':'')+'>'
-  +(first?'<img src="'+esc(first)+'" alt="'+esc(x.title)+'" loading="lazy" onerror="this.style.display=\'none\'">':'')
+  +(first?'<img src="'+esc(first)+'" alt="'+esc(x.title)+'" loading="lazy" decoding="async" width="600" height="400" onerror="this.style.display=\'none\'">':'')
   +'<span class="tag">'+esc(s.tag(x))+'</span>'
   +(x.featured?'<span class="feat">⭐ '+esc(tr('مميز'))+'</span>':'')
   +(x.images.length>1?'<span class="pcount">'+x.images.length+' '+esc(tr('صور'))+'</span>':'')+'</div>'
@@ -1266,6 +1286,7 @@ function fillHeroSelect(){
 }
 function switchTab(k,keepHash){
  section=k;view='section';
+ try{document.title=tr(SECTIONS[k].title)+' | AL-ASSI GATE';}catch(e){}
  if(!keepHash){focusCode='';focusSec='';}
  const s=SECTIONS[k];
  document.getElementById('gate').style.display='none';
@@ -1294,7 +1315,7 @@ function switchTab(k,keepHash){
  if(!keepHash&&window.scrollTo)window.scrollTo(0,0);
 }
 function showHome(){
- view='home';focusCode='';focusSec='';
+ view='home';document.title='AL-ASSI GATE | العاصي - بوابة الفرص';focusCode='';focusSec='';
  document.getElementById('gate').style.display='';
  document.getElementById('tabs').style.display='none';
  document.getElementById('app').style.display='none';

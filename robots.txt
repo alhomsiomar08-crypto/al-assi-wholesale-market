@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rapid-haze-e28e.alhomsiomar08.workers.dev/sitemap.xml
