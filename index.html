@@ -2238,6 +2238,7 @@ if('serviceWorker' in navigator){
 .mv-bar{background:var(--green,#173d34);padding:0 4% 8px;display:flex;flex-direction:column;gap:6px}
 .mv-bar form{display:flex;gap:6px}.mv-bar input,.mv-bar select{flex:1;min-width:0;padding:10px;border-radius:10px;border:0;font:inherit}
 .mv-bar form button{background:var(--gold,#d5bd8a);color:#17221f;border-radius:10px;padding:0 16px}
+.mv-off{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:#fff;font-size:12px}.mv-off button{background:#ffffff22;color:#fff;border:1px solid #ffffff44;border-radius:12px;padding:5px 12px;font-size:12px}
 .mv-chips{display:flex;gap:6px;flex-wrap:wrap}.mv-chips button{background:#ffffff22;color:#fff;border:1px solid #ffffff44;border-radius:16px;padding:5px 13px;font-size:13px}
 .mv-chips button.on{background:var(--gold,#d5bd8a);color:#17221f;border-color:transparent}
 #mvMap{flex:1;min-height:0;position:relative}
@@ -2273,16 +2274,58 @@ if('serviceWorker' in navigator){
    return ((window.DATA&&DATA.estate)||[]).map(x=>({id:x.id,k:'estate',title:x.title,district:x.district||'',deal:x.deal||'',price:(typeof priceText==='function'?priceText(x):x.price),img:(x.images||[])[0]||'',lat:parseFloat(x.lat),lng:parseFloat(x.lng),closed:(typeof CLOSED!=='undefined')&&CLOSED.indexOf(x.status)!==-1}));
   }});
 
+ const FONTS=['Noto Sans Regular','Noto Sans Medium','Noto Sans Italic'],RANGES=['0-255','256-511','1536-1791','1792-2047','8192-8447','64256-64511','64512-64767','64768-65023','65024-65279'];
+ let MODE='online',localLibs=false;
+ const IDB={open(){return new Promise((ok,no)=>{const r=indexedDB.open('homs-map',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);});},
+  async get(k){try{const d=await this.open();return await new Promise((ok,no)=>{const q=d.transaction('f').objectStore('f').get(k);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>no(q.error);});}catch(e){return null;}},
+  async set(k,v){const d=await this.open();return new Promise((ok,no)=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error);});}};
+ function loadJs(u){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=()=>{e.remove();no(new Error(u));};document.head.appendChild(e);});}
+ function loadCss(h){const c=document.createElement('link');c.rel='stylesheet';c.href=h;document.head.appendChild(c);}
  function loadLibs(){
   if(window.maplibregl)return Promise.resolve();
   if(libP)return libP;
-  libP=new Promise((ok,no)=>{
-   const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdn.jsdelivr.net/npm/maplibre-gl@'+MLV+'/dist/maplibre-gl.css';document.head.appendChild(c);
-   const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/maplibre-gl@'+MLV+'/dist/maplibre-gl.js';
-   s.onload=()=>{try{maplibregl.setRTLTextPlugin('https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.3.0/mapbox-gl-rtl-text.js',true);}catch(e){}ok();};
-   s.onerror=()=>{libP=null;no(new Error('lib'));};document.head.appendChild(s);
-  });
+  libP=(async()=>{
+   try{loadCss('/m/maplibre-gl.css');await loadJs('/m/maplibre-gl.js');if(!window.maplibregl)throw 0;localLibs=true;}
+   catch(e){loadCss('https://cdn.jsdelivr.net/npm/maplibre-gl@'+MLV+'/dist/maplibre-gl.css');await loadJs('https://cdn.jsdelivr.net/npm/maplibre-gl@'+MLV+'/dist/maplibre-gl.js');}
+   try{maplibregl.setRTLTextPlugin(localLibs?'/m/rtl-text.js':'https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.3.0/mapbox-gl-rtl-text.js',true);}catch(e){}
+  })().catch(e=>{libP=null;throw e;});
   return libP;
+ }
+ async function exists(u){try{const r=await fetch(u,{method:'HEAD'});return r.ok&&!/html/i.test(r.headers.get('content-type')||'');}catch(e){return false;}}
+ const blobSrc=(b,key)=>({getKey:()=>key,getBytes:async(o,l)=>({data:await b.slice(o,o+l).arrayBuffer()})});
+ const fetchSrc=(key,url)=>{const f=new pmtiles.FetchSource(url);return {getKey:()=>key,getBytes:(o,l,sg,et)=>f.getBytes(o,l,sg,et)};};
+ async function mapStyle(){
+  let ok=!!(await IDB.get('main'));
+  if(!ok&&navigator.onLine!==false)ok=(await exists('/m/homs-main.pmtiles'))&&(await exists('/m/homs-style.json'));
+  if(!ok){MODE='online';return STYLE;}
+  try{
+   if(!window.pmtiles)await loadJs('/m/pmtiles.js');
+   if(!window.pmtiles)throw 0;
+   const pr=new pmtiles.Protocol();maplibregl.addProtocol('pmtiles',pr.tile);
+   for(const n of ['main','city']){const b=await IDB.get(n);pr.add(new pmtiles.PMTiles(b?blobSrc(b,n):fetchSrc(n,'/m/homs-'+n+'.pmtiles')));}
+   const st=await (await fetch('/m/homs-style.json')).json();MODE='local';return st;
+  }catch(e){console.error(e);MODE='online';return STYLE;}
+ }
+ async function offStatus(){const m=$('mvOff'),b=$('mvDl');if(!m)return;const has=!!(await IDB.get('main'));m.textContent=has?'✓ الخريطة محفوظة على جهازك وتعمل بدون إنترنت':'';b.textContent=has?'📥 تحديث الخريطة المحفوظة':'📥 حمّل الخريطة للاستخدام دون إنترنت';}
+ async function download(){
+  const m=$('mvOff'),b=$('mvDl');b.disabled=true;
+  try{
+   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+   const urls=['/m/homs-style.json','/m/maplibre-gl.js','/m/maplibre-gl.css','/m/pmtiles.js','/m/rtl-text.js'];
+   FONTS.forEach(f=>RANGES.forEach(r=>urls.push('/m/fonts/'+f+'/'+r+'.pbf')));
+   let n=0;
+   for(const u of urls){const r=await fetch(encodeURI(u));if(!r.ok)throw new Error('ملفات الخريطة غير مرفوعة بعد');await r.arrayBuffer();m.textContent='جارٍ التحميل… '+Math.round(++n/urls.length*20)+'%';}
+   const names=['main','city'];
+   for(let i=0;i<names.length;i++){
+    const r=await fetch('/m/homs-'+names[i]+'.pmtiles');if(!r.ok)throw new Error('ملف الخريطة غير مرفوع بعد');
+    const tot=+r.headers.get('content-length')||0,rd=r.body.getReader(),ch=[];let got=0;
+    for(;;){const x=await rd.read();if(x.done)break;ch.push(x.value);got+=x.value.length;m.textContent='جارٍ التحميل… '+Math.round(20+(i+(tot?got/tot:0.5))/names.length*80)+'%';}
+    await IDB.set(names[i],new Blob(ch));
+   }
+   m.textContent='✓ تم الحفظ، الخريطة تعمل الآن بدون إنترنت';
+   if(map){map.remove();map=null;await open();}
+  }catch(e){m.textContent='تعذر التحميل: '+(e&&e.message||'تحقق من الإنترنت');}
+  b.disabled=false;
  }
  function build(){
   if(view)return;
@@ -2290,10 +2333,10 @@ if('serviceWorker' in navigator){
   view.innerHTML='<div class="mv-top"><b>🗺 خريطة حمص</b><button id="mvClose">✕ إغلاق</button></div>'
    +'<div class="mv-bar"><form id="mvForm"><input id="mvQ" placeholder="ابحث عن حي أو قرية أو شارع..." autocomplete="off"><button>بحث</button></form>'
    +'<select id="mvDist"><option value="">اختر الحي أو المنطقة</option></select>'
-   +'<div class="mv-chips" id="mvChips"><button data-d="" class="on">الكل</button><button data-d="بيع">للبيع</button><button data-d="إيجار">للإيجار</button></div></div>'
+   +'<div class="mv-off"><button type="button" id="mvDl">📥 حمّل الخريطة للاستخدام دون إنترنت</button><span id="mvOff"></span></div><div class="mv-chips" id="mvChips"><button data-d="" class="on">الكل</button><button data-d="بيع">للبيع</button><button data-d="إيجار">للإيجار</button></div></div>'
    +'<div id="mvMap"><div id="mvSheet"></div><div id="mvPick"><div>اضغط على الخريطة لتحديد موقع العقار</div><button class="primary" id="mvPickOk">تأكيد الموقع</button><button id="mvPickNo">إلغاء</button></div></div>';
   document.body.appendChild(view);
-  $('mvClose').onclick=close;
+  $('mvClose').onclick=close;$('mvDl').onclick=download;
   $('mvChips').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;dealF=b.dataset.d;[...$('mvChips').children].forEach(x=>x.classList.toggle('on',x===b));draw();if(curSel)chooseArea(curSel.name,curSel.ll,curSel.r,true);};
   $('mvForm').onsubmit=e=>{e.preventDefault();search($('mvQ').value.trim());};
   $('mvDist').onchange=function(){if(this.value)chooseArea(this.value,null,0);};
@@ -2311,8 +2354,9 @@ if('serviceWorker' in navigator){
   for(const l of Object.values(L)){try{ITEMS[l.id]=await l.items();}catch(e){ITEMS[l.id]=[];}}
   fillDist();draw();
  }
- function initMap(){
-  map=new maplibregl.Map({container:'mvMap',style:STYLE,center:HOMS,zoom:11,maxBounds:BOUNDS,attributionControl:true});
+ async function initMap(){
+  const style=await mapStyle();
+  map=new maplibregl.Map({container:'mvMap',style:style,center:HOMS,zoom:11,maxBounds:BOUNDS,attributionControl:true});
   map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
   map.addControl(new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:false,showUserLocation:true}),'top-right');
   map.on('load',()=>{
@@ -2382,15 +2426,15 @@ if('serviceWorker' in navigator){
  async function open(o){
   build();view.classList.remove('picking');view.classList.add('show');
   try{await loadLibs();}catch(e){toast('تعذر تحميل الخريطة، تحقق من الإنترنت');return;}
-  if(!map)initMap();else setTimeout(()=>map.resize(),50);
-  await refresh();
+  if(!map)await initMap();else setTimeout(()=>map.resize(),50);
+  await refresh();offStatus();
  }
  function close(){if(view)view.classList.remove('show','picking');picking=null;}
  async function pick(cb,start){
   build();picking={cb:cb};pickLL=null;if(pickMk){pickMk.remove();pickMk=null;}
   view.classList.add('show','picking');
   try{await loadLibs();}catch(e){toast('تعذر تحميل الخريطة');close();return;}
-  if(!map)initMap();else setTimeout(()=>map.resize(),50);
+  if(!map)await initMap();else setTimeout(()=>map.resize(),50);
   if(start&&isFinite(start.lat)&&isFinite(start.lng))map.jumpTo({center:[start.lng,start.lat],zoom:15});
  }
  function formHook(k){

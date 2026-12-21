@@ -1,6 +1,6 @@
 /* AL-ASSI GATE — Service Worker
    عدّل رقم النسخة عند أي تغيير في هذا الملف: */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = 'alassi-' + VERSION;
 const SHELL = '/';
 const OFFLINE = '/offline.html';
@@ -87,5 +87,7 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== self.location.origin) return;
   if (req.mode === 'navigate') { e.respondWith(page(req)); return; }
   if (url.pathname === '/sw.js') return;
+  /* ملفات الخريطة الكبيرة (Range requests) لا نتدخل فيها */
+  if (url.pathname.endsWith('.pmtiles')) return;
   e.respondWith(swr(req));
 });
