@@ -2221,7 +2221,7 @@ if('serviceWorker' in navigator){
     const u = r.data&&r.data.session&&r.data.session.user;
     applyMode(u||null);
     // إذا كان الرابط استعادة كلمة مرور
-    if(location.hash && /type=recovery|type=recovery/.test(location.hash) || /type=recovery/.test(location.search)){
+    if((location.hash && /type=recovery|access_token/.test(location.hash)) || /type=recovery/.test(location.search)){
       start();
       mode='reset';
       setTimeout(()=>{ if(m){ m.classList.add('show'); auth(); } }, 200);
@@ -2285,10 +2285,10 @@ if('serviceWorker' in navigator){
 <script>
 /* ===== محرك خريطة حمص: محرك واحد + طبقات قابلة للتوسع ===== */
 (function(){
- const BOUNDS = [[36.05, 34.05], [38.55, 35.55]];   // محافظة حمص + الأرياف والقرى
+ const BOUNDS = [[35.8, 33.8], [38.8, 35.7]];   // محافظة حمص + أرياف أوسع
  const HOMS   = [36.7137, 34.7324];
  const MLV    = '4.7.1';
- const STYLE  = 'https://tiles.openfreemap.org/styles/bright';
+ const STYLE  = 'https://tiles.openfreemap.org/styles/liberty';
  const $=id=>document.getElementById(id);
  const norm=s=>String(s||'').replace(/[\u064B-\u065F\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim().toLowerCase();
  const dkm=(a,b)=>{const t=Math.PI/180,R=6371,p=(b.lat-a.lat)*t,q=(b.lng-a.lng)*t;const h=Math.sin(p/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(q/2)**2;return 2*R*Math.asin(Math.sqrt(h));};
@@ -2471,11 +2471,6 @@ if('serviceWorker' in navigator){
   } else {
     setTimeout(() => map.resize(), 80);
   }
-  setTimeout(() => {
-    if (map && !picking) {
-      map.flyTo({ center: HOMS, zoom: 11.8, essential: true });
-    }
-  }, 300);
   await refresh();offStatus();
  }
  function close(){if(view)view.classList.remove('show','picking');picking=null;}
