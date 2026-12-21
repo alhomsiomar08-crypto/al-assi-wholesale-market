@@ -1076,6 +1076,8 @@ function fromRow(s,r){
  if(!imgs.length&&r.image_url)imgs=[r.image_url];
  o.images=imgs;
  o._warn=r.warn||'';
+ o.review_status=r.review_status||'published';
+ o.owner_id=r.owner_id||null;
  return o;
 }
 async function loadSection(k){
@@ -1125,7 +1127,7 @@ function renderSection(k){
  const q=(document.getElementById('search').value||'').trim().toLowerCase();
  const hv=document.getElementById('category').value;
  const fcode=(k===focusSec)?focusCode:'';
- let data=list.filter(x=>(!q||s.searchIn.map(f=>x[f]||'').join(' ').toLowerCase().includes(q))&&(!hv||String(x[s.hero.field]).trim()===hv)&&(!chipVal[k]||x[s.chips.field]===chipVal[k])&&curMatch(x)&&cityMatch(k,x)&&(admin||CLOSED.indexOf(x.status)===-1||x.id===fcode)&&(!favOnly||favs.has(k+'/'+x.id)));
+ let data=list.filter(x=>(!q||s.searchIn.map(f=>x[f]||'').join(' ').toLowerCase().includes(q))&&(!hv||String(x[s.hero.field]).trim()===hv)&&(!chipVal[k]||x[s.chips.field]===chipVal[k])&&curMatch(x)&&cityMatch(k,x)&&(admin||CLOSED.indexOf(x.status)===-1||x.id===fcode)&&(admin||!x.review_status||x.review_status==='published'||x.id===fcode)&&(!favOnly||favs.has(k+'/'+x.id)));
  let n=0,sorted=false;
  s.filters.forEach(f=>{
   const id='f_'+k+'_'+f.id;
@@ -1255,6 +1257,13 @@ async function saveItem(e){
  payload.images=formImages.slice();
  payload.image_url=formImages[0]||null;
  if(!admin)delete payload.featured;
+ if(!admin && window.advUid){
+  payload.owner_id = window.advUid;
+  // إذا كان للمعلن صلاحية النشر المباشر → published، وإلا pending
+  payload.review_status = (window.LP && window.LP.can_publish) ? 'published' : 'pending';
+ } else if(admin){
+  if(!payload.review_status) payload.review_status = 'published';
+ }
  ['lat','lng'].forEach(c=>{if(c in payload){const v=parseFloat(payload[c]);payload[c]=isFinite(v)?v:null;}});
  let result;
  if(formOld&&formOld._dbId!=null)result=await db.from(s.table).update(payload).eq('id',formOld._dbId);
@@ -2100,7 +2109,7 @@ if('serviceWorker' in navigator){
      else{const {data,error}=await db.auth.signUp({email:g('a_mail'),password:g('a_pass'),options:{emailRedirectTo:location.origin+'/?adv',data:{full_name:g('a_name'),phone:g('a_phone')}}});
       if(error)say(error.message);else if(data.session){flash='تم إنشاء الحساب';route();}else say('تم إنشاء الحساب. تحقق من بريدك لتأكيده ثم سجّل الدخول.',true);}
     }
-    else if(mode==='forgot'){const {error}=await db.auth.resetPasswordForEmail(g('a_mail'),{redirectTo:location.origin+'/#adv'});say(error?error.message:'إذا كان البريد مسجلاً سيصلك رابط الاستعادة.',!error);}
+    else if(mode==='forgot'){const {error}=await db.auth.resetPasswordForEmail(g('a_mail'),{redirectTo:location.origin+'/?adv=1#adv'});say(error?error.message:'إذا كان البريد مسجلاً سيصلك رابط الاستعادة.',!error);}
     else if(mode==='reset'){if(g('a_pass').length<8)say('8 أحرف على الأقل');else{const {error}=await db.auth.updateUser({password:g('a_pass')});if(error)say(error.message);else{mode='login';route();}}}
    }catch(e){say('حدث خطأ، حاول مرة أخرى');}
    this.disabled=false;
@@ -2113,7 +2122,7 @@ if('serviceWorker' in navigator){
   const pr=await db.from('profiles').select('*').eq('id',u.id).maybeSingle();
   const p=pr.data||{};
   const lists=await Promise.all(ORDER.map(k=>db.from(SECTIONS[k].table).select('*').eq('owner_id',u.id)));
-  ROWS={};LP=p;
+  ROWS={};LP=p;window.LP=p;
   const sr=await db.rpc('my_ad_stats');const stats={};((sr&&sr.data)||[]).forEach(s=>stats[s.section+'|'+s.code]=s);
   let h=bn()+'<div class="advh">'+esc(p.full_name||u.email)+'</div><div class="muted">'+(p.active===false?'⛔ حسابك موقوف':'✅ حسابك مفعّل')+' • '+(p.can_publish?'نشر مباشر':'نشر بعد مراجعة الإدارة')+(p.sub_until?' • الاشتراك حتى '+esc(String(p.sub_until).slice(0,10)):'')+'</div>';
   h+='<div class="advh">إضافة إعلان جديد</div>'+(p.active===false?'<div class="muted">حسابك موقوف، تواصل مع الإدارة.</div>':ORDER.map(k=>'<button class="advs p" data-add="'+k+'">+ '+LAB[k]+'</button>').join(''));
@@ -2183,8 +2192,8 @@ if('serviceWorker' in navigator){
   if(!user){role=null;document.body.classList.remove('adv-mode','adm-mode');if(bar){bar.remove();bar=null;}if(tick){clearInterval(tick);tick=null;}return;}
   injectModeCss();
   const nr=user.id===ADMIN_UID?'admin':'adv';
-  let last=0;try{last=+localStorage.getItem('advLast')||0;}catch(e){}
-  if(last&&Date.now()-last>LIMIT[nr]*60000){role=nr;doLogout(true);return;}
+  // لا نطرد المستخدم عند تحديث الصفحة — فقط نحدّث آخر نشاط إذا كانت الجلسة صالحة
+  try{ localStorage.setItem('advLast', String(Date.now())); }catch(e){}
   role=nr;
   document.body.classList.toggle('adv-mode',nr==='adv');document.body.classList.toggle('adm-mode',nr==='admin');
   if(!bar){bar=document.createElement('div');bar.id='advModeBar';document.body.insertBefore(bar,document.body.firstChild);}
@@ -2199,7 +2208,26 @@ if('serviceWorker' in navigator){
    document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});}
  }
  try{if(sessionStorage.getItem('advIdle')==='1'){sessionStorage.removeItem('advIdle');setTimeout(()=>{try{toast('تم تسجيل خروجك لعدم النشاط');}catch(e){}},800);}}catch(e){}
- try{db.auth.onAuthStateChange((ev,ss)=>{if(ev==='PASSWORD_RECOVERY'){start();mode='reset';m.classList.add('show');auth();}applyMode(ss&&ss.user||null);});db.auth.getSession().then(r=>applyMode(r.data&&r.data.session&&r.data.session.user||null));}catch(e){}
+ try{
+  db.auth.onAuthStateChange((ev,ss)=>{
+    if(ev==='PASSWORD_RECOVERY' || (ss && location.hash && /type=recovery|access_token/.test(location.hash))){
+      start();
+      mode='reset';
+      setTimeout(()=>{ if(m){ m.classList.add('show'); auth(); } }, 100);
+    }
+    applyMode(ss&&ss.user||null);
+  });
+  db.auth.getSession().then(r=>{
+    const u = r.data&&r.data.session&&r.data.session.user;
+    applyMode(u||null);
+    // إذا كان الرابط استعادة كلمة مرور
+    if(location.hash && /type=recovery|type=recovery/.test(location.hash) || /type=recovery/.test(location.search)){
+      start();
+      mode='reset';
+      setTimeout(()=>{ if(m){ m.classList.add('show'); auth(); } }, 200);
+    }
+  });
+}catch(e){}
  let taps=0,lastT=0;
  document.addEventListener('click',function(e){const t=e.target.closest&&e.target.closest('.ft-t');if(!t)return;taps=(Date.now()-lastT<2000)?taps+1:1;lastT=Date.now();if(taps>=5){taps=0;try{localStorage.setItem('advOn','1');}catch(x){}start();m.classList.add('show');route();}});
  let hasSess=false;try{hasSess=Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k));}catch(e){}
@@ -2257,8 +2285,10 @@ if('serviceWorker' in navigator){
 <script>
 /* ===== محرك خريطة حمص: محرك واحد + طبقات قابلة للتوسع ===== */
 (function(){
- const BOUNDS=[[35.4,33.0],[39.6,35.9]],HOMS=[36.7137,34.7324];
- const MLV='4.7.1',STYLE='https://tiles.openfreemap.org/styles/liberty';
+ const BOUNDS = [[36.05, 34.05], [38.55, 35.55]];   // محافظة حمص + الأرياف والقرى
+ const HOMS   = [36.7137, 34.7324];
+ const MLV    = '4.7.1';
+ const STYLE  = 'https://tiles.openfreemap.org/styles/bright';
  const $=id=>document.getElementById(id);
  const norm=s=>String(s||'').replace(/[\u064B-\u065F\u0640]/g,'').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim().toLowerCase();
  const dkm=(a,b)=>{const t=Math.PI/180,R=6371,p=(b.lat-a.lat)*t,q=(b.lng-a.lng)*t;const h=Math.sin(p/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(q/2)**2;return 2*R*Math.asin(Math.sqrt(h));};
@@ -2356,7 +2386,17 @@ if('serviceWorker' in navigator){
  }
  async function initMap(){
   const style=await mapStyle();
-  map=new maplibregl.Map({container:'mvMap',style:style,center:HOMS,zoom:11,maxBounds:BOUNDS,attributionControl:true});
+  map = new maplibregl.Map({
+    container: 'mvMap',
+    style: style,
+    center: HOMS,
+    zoom: 11.5,
+    minZoom: 8,
+    maxZoom: 18,
+    maxBounds: BOUNDS,
+    attributionControl: true,
+    fadeDuration: 0
+  });
   map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
   map.addControl(new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:false,showUserLocation:true}),'top-right');
   map.on('load',()=>{
@@ -2426,7 +2466,16 @@ if('serviceWorker' in navigator){
  async function open(o){
   build();view.classList.remove('picking');view.classList.add('show');
   try{await loadLibs();}catch(e){toast('تعذر تحميل الخريطة، تحقق من الإنترنت');return;}
-  if(!map)await initMap();else setTimeout(()=>map.resize(),50);
+  if (!map) {
+    await initMap();
+  } else {
+    setTimeout(() => map.resize(), 80);
+  }
+  setTimeout(() => {
+    if (map && !picking) {
+      map.flyTo({ center: HOMS, zoom: 11.8, essential: true });
+    }
+  }, 300);
   await refresh();offStatus();
  }
  function close(){if(view)view.classList.remove('show','picking');picking=null;}
@@ -2434,7 +2483,11 @@ if('serviceWorker' in navigator){
   build();picking={cb:cb};pickLL=null;if(pickMk){pickMk.remove();pickMk=null;}
   view.classList.add('show','picking');
   try{await loadLibs();}catch(e){toast('تعذر تحميل الخريطة');close();return;}
-  if(!map)await initMap();else setTimeout(()=>map.resize(),50);
+  if (!map) {
+    await initMap();
+  } else {
+    setTimeout(() => map.resize(), 80);
+  }
   if(start&&isFinite(start.lat)&&isFinite(start.lng))map.jumpTo({center:[start.lng,start.lat],zoom:15});
  }
  function formHook(k){
