@@ -2462,10 +2462,10 @@ if('serviceWorker' in navigator){
   view.innerHTML='<div class="mv-top"><b>🗺 خريطة حمص</b><button id="mvClose">✕ إغلاق</button></div>'
    +'<div class="mv-bar"><form id="mvForm"><input id="mvQ" placeholder="ابحث عن حي أو قرية أو شارع..." autocomplete="off"><button>بحث</button></form>'
    +'<select id="mvDist"><option value="">اختر الحي أو المنطقة</option></select>'
-   +'<div class="mv-off"><button type="button" id="mvDl">📥 حمّل الخريطة للاستخدام دون إنترنت</button><span id="mvOff"></span></div><div class="mv-chips" id="mvChips"><button data-d="" class="on">الكل</button><button data-d="بيع">للبيع</button><button data-d="إيجار">للإيجار</button></div></div>'
+   +'<div class="mv-off"><button type="button" id="mvDl">📥 حمّل الخريطة للاستخدام دون إنترنت</button><button type="button" id="mvHome">🎯 مركز حمص</button><span id="mvOff"></span></div><div class="mv-chips" id="mvChips"><button data-d="" class="on">الكل</button><button data-d="بيع">للبيع</button><button data-d="إيجار">للإيجار</button></div></div>'
    +'<div id="mvMap"><div id="mvSheet"></div><div id="mvPick"><div>اضغط على الخريطة لتحديد موقع العقار</div><button class="primary" id="mvPickOk">تأكيد الموقع</button><button id="mvPickNo">إلغاء</button></div></div>';
   document.body.appendChild(view);
-  $('mvClose').onclick=close;$('mvDl').onclick=download;
+  $('mvClose').onclick=close;$('mvHome').onclick=()=>{if(map)map.flyTo({center:HOMS,zoom:13});};$('mvDl').onclick=download;
   $('mvChips').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;dealF=b.dataset.d;[...$('mvChips').children].forEach(x=>x.classList.toggle('on',x===b));draw();if(curSel)chooseArea(curSel.name,curSel.ll,curSel.r,true);};
   $('mvForm').onsubmit=e=>{e.preventDefault();search($('mvQ').value.trim());};
   $('mvDist').onchange=function(){if(this.value)chooseArea(this.value,null,0);};
@@ -2483,12 +2483,26 @@ if('serviceWorker' in navigator){
   for(const l of Object.values(L)){try{ITEMS[l.id]=await l.items();}catch(e){ITEMS[l.id]=[];}}
   fillDist();draw();
  }
+ /* أسماء عربية وأكبر للأحياء والشوارع */
+ function clearLabels(){
+  map.getStyle().layers.forEach(l=>{
+   const src=l['source-layer'];
+   if(l.type!=='symbol'||(src!=='place'&&src!=='transportation_name'))return;
+   if(!JSON.stringify((l.layout||{})['text-field']||'').includes('name'))return;
+   const road=src==='transportation_name';
+   map.setLayoutProperty(l.id,'text-field',['coalesce',['get','name:ar'],['get','name']]);
+   map.setLayoutProperty(l.id,'text-size',['interpolate',['linear'],['zoom'],11,road?12:14,17,road?17:21]);
+   map.setPaintProperty(l.id,'text-halo-color','#ffffff');
+   map.setPaintProperty(l.id,'text-halo-width',1.8);
+  });
+ }
  async function initMap(){
   const style=await mapStyle();
-  map=new maplibregl.Map({container:'mvMap',style:style,center:HOMS,zoom:11,maxBounds:BOUNDS,attributionControl:true});
+  map=new maplibregl.Map({container:'mvMap',style:style,center:HOMS,zoom:13,maxZoom:19,maxBounds:BOUNDS,attributionControl:true});
   map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
   map.addControl(new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:false,showUserLocation:true}),'top-right');
   map.on('load',()=>{
+   clearLabels();
    Object.values(L).forEach(l=>{
     map.addSource('s-'+l.id,{type:'geojson',data:fc(l),cluster:true,clusterRadius:45,clusterMaxZoom:15});
     map.addLayer({id:'c-'+l.id,type:'circle',source:'s-'+l.id,filter:['has','point_count'],paint:{'circle-color':l.color,'circle-radius':['step',['get','point_count'],16,10,20,50,26],'circle-stroke-width':2,'circle-stroke-color':'#d5bd8a'}});
