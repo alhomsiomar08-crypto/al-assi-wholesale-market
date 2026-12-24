@@ -2947,13 +2947,14 @@ show();const bar=document.querySelector('.cbar');if(bar)bar.appendChild(b);})();
   };
   ta.after(b);
  }
+ let lastQ=null;
  const el=(t,a,txt)=>{const e=document.createElement(t);Object.assign(e,a||{});if(txt)e.textContent=txt;return e;};
  const fab=el('button',{id:'aiFab',type:'button'},'✨ AL-ASSI AI'),box=el('section',{id:'aiBox'});
  box.innerHTML='<header><span>✨ AL-ASSI AI</span><button type="button" aria-label="إغلاق">✕</button></header><div id="aiLog" aria-live="polite"></div><form id="aiForm"><input id="aiIn" maxlength="300" placeholder="مثلاً: بدي شقة للبيع بحمص" autocomplete="off"><button id="aiGo">إرسال</button></form>';
  document.body.append(fab,box);
  const log=box.querySelector('#aiLog'),inp=box.querySelector('#aiIn'),go=box.querySelector('#aiGo');
  const add=(e)=>{log.appendChild(e);log.scrollTop=log.scrollHeight;return e;};
- add(el('div',null,'أهلاً! أنا AL-ASSI AI. قلّي شو عم تدوّر: عقار، سيارة، ألبسة، خدمة، إلكترونيات أو صفقة تجارية. (كل رسالة طلب مستقل، فاكتب طلبك كامل)'));
+ add(el('div',null,'أهلاً! أنا AL-ASSI AI. قلّي شو عم تدوّر: عقار، سيارة، ألبسة، خدمة، إلكترونيات أو صفقة تجارية. (وفيك تكمّل بعدها، مثلاً: في أرخص؟)'));
  fab.onclick=()=>{box.style.display='flex';fab.style.display='none';inp.focus();};
  const close=()=>{box.style.display='none';fab.style.display='';};
  box.querySelector('header button').onclick=close;
@@ -2964,8 +2965,8 @@ show();const bar=document.querySelector('.cbar');if(bar)bar.appendChild(b);})();
   const wait=add(el('div',null,'عم دوّر...'));
   let stop=false;
   try{
-   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:m})});
-   const d=await r.json();stop=!!d.stop;wait.textContent=d.reply;
+   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:m,prev:lastQ})});
+   const d=await r.json();stop=!!d.stop;wait.textContent=d.reply;if(d.q)lastQ=d.q;
    (d.results||[]).forEach(x=>{
     const p=x.section+'/'+encodeURIComponent(x.code);
     const a=el('a',{href:'/?ad='+p+'#'+p},x.title+'\n'+x.price+(x.place?' • '+x.place:''));
@@ -2976,6 +2977,84 @@ show();const bar=document.querySelector('.cbar');if(bar)bar.appendChild(b);})();
   }catch(e){wait.textContent='تعذر الاتصال بالمساعد، جرّب بعد شوي.';}
   go.disabled=stop;inp.disabled=stop;
  };
+})();
+</script>
+<script>
+(function(){ /* مطابقة الطلبات: للإدارة فقط، داخل المتصفح، بدون ذكاء اصطناعي */
+ const N=v=>String(v||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase();
+ const SEC=[['estate','عقار'],['cars','سيار'],['clothes','البس'],['electronics','الكترون'],['services','خدم'],['deals','صفق']];
+ const STOP=['بدي','مطلوب','اريد','للبيع','للايجار','بحمص','حمص','سعر','اقل','دولار','تكون','منطقه'];
+ window.aiMatch=function(r){
+  const hit=SEC.find(s=>N(r.section).includes(s[1]));
+  const words=[...new Set(N(r.details).split(/[^\u0600-\u06FFa-z0-9]+/).filter(w=>w.length>2&&!STOP.includes(w)))];
+  const max=parseFloat(N(r.budget).replace(/[,\s]/g,'').match(/\d+/)),out=[];
+  (hit?[hit[0]]:SEC.map(s=>s[0])).forEach(k=>(DATA[k]||[]).forEach(x=>{
+   if(['مباع','مؤجر','نفد','منتهي'].includes(x.status)||x.deal==='مطلوب'||x.deal==='طلب شراء'||(x.review_status&&x.review_status!=='published'))return;
+   const t=N([x.title,x.description,x.type,x.brand,x.model,x.district,x.city,x.location,x.category,x.cat,x.service,x.rooms].join(' '));
+   const price=parseFloat(N(x.price).replace(/[,\s]/g,''));
+   if(max>=100&&price&&(x.currency||'دولار')==='دولار'&&price>max*1.1)return;
+   const n=words.filter(w=>t.includes(w.replace(/^ال/,''))).length;
+   if(n)out.push({k,x,score:n*2+(r.city&&t.includes(N(r.city))?1:0)});
+  }));
+  return out.sort((a,b)=>b.score-a.score).slice(0,3);
+ };
+ const old=window.renderReqs;
+ window.renderReqs=function(){
+  old.apply(this,arguments);
+  try{document.querySelectorAll('#reqsList .reqcard').forEach((c,i)=>{
+   const m=aiMatch(reqs[i]),d=document.createElement('div');d.className='muted';d.textContent=m.length?'إعلانات ممكن تناسبه (راجعها):':'ما في إعلان مطابق حالياً.';
+   m.forEach(({k,x})=>{const a=document.createElement('a');a.style.display='block';a.target='_blank';a.href='/?ad='+k+'/'+encodeURIComponent(x.id)+'#'+k+'/'+encodeURIComponent(x.id);a.textContent='• '+x.title+' — '+(x.price||'')+' '+(x.currency||'');d.appendChild(a);});
+   c.appendChild(d);
+  });}catch(e){console.error(e);}
+ };
+})();
+</script>
+<script>
+(function(){ /* تنبيهات على الإعلانات المنتظرة للمراجعة: قواعد ثابتة، القرار للإدارة */
+ const box=document.getElementById('advBody');if(!box)return;
+ window.aiFlags=function(x){
+  const t=[x.title,x.description].join(' '),f=[];
+  if(!(x.images&&x.images.length)&&!x.image_url)f.push('بلا صور');
+  if('price' in x&&!x.price)f.push('بلا سعر');
+  if(String(x.description||'').trim().length<20)f.push('الوصف قصير أو فارغ');
+  if(/(?:\+|00)?[0-9٠-٩]{9,}/.test(t.replace(/[\s-]/g,'')))f.push('فيه رقم هاتف أو رقم طويل بالنص');
+  if(/عربون|حواله|حوالة|دفعة مقدمة|دفعه مقدمه|حول(وا)? المبلغ|western union/i.test(t))f.push('يذكر دفعاً مسبقاً، انتبه');
+  if(/https?:\/\/|www\.|t\.me\//i.test(t))f.push('فيه رابط خارجي');
+  return f;
+ };
+ new MutationObserver(()=>{
+  box.querySelectorAll('[data-ap]').forEach(async btn=>{
+   const row=btn.closest('.advrow');if(!row||row.dataset.chk)return;row.dataset.chk=1;
+   try{
+    const [k,id]=btn.dataset.ap.split('|');
+    const {data}=await db.from(SECTIONS[k].table).select('*').eq('id',id).limit(1);
+    const f=data&&data[0]?aiFlags(data[0]):[];if(!f.length)return;
+    const d=document.createElement('div');d.style.cssText='background:#fff3cd;color:#7a4b00;border-radius:10px;padding:6px 10px;margin:6px 0;font-size:13px';d.textContent='⚠️ '+f.join(' • ');row.prepend(d);
+   }catch(e){console.error(e);}
+  });
+ }).observe(box,{childList:true,subtree:true});
+})();
+</script>
+<script>
+(function(){ /* ترجمة الإعلان: تظهر فقط لما تكون لغة الموقع تركي أو إنجليزي */
+ const API='https://al-assi-ai.alhomsiomar08.workers.dev',cache={},old=window.cardHtml;
+ window.cardHtml=function(s,x){
+  let h=old.apply(this,arguments);
+  if(LANG!=='ar')h=h.replace('<div class="actions"','<button type="button" class="chip" data-trk="'+s.key+'" data-tri="'+esc(x.id)+'">🌐 '+(LANG==='tr'?'Çevir':'Translate')+'</button><div class="actions"');
+  return h;
+ };
+ document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-trk]');if(!b)return;
+  const k=b.dataset.trk,x=(DATA[k]||[]).find(a=>a.id===b.dataset.tri);if(!x)return;
+  const key=LANG+k+x.id;b.disabled=true;
+  try{
+   if(!cache[key]){
+    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'translate',lang:LANG,details:x.title+'\n'+(x.description||'')})});
+    const d=await r.json();if(!d.text){alert(d.reply||'Error');b.disabled=false;return;}cache[key]=d.text;
+   }
+   const p=document.createElement('div');p.className='muted';p.dir='ltr';p.style.whiteSpace='pre-wrap';p.textContent=cache[key];b.replaceWith(p);
+  }catch(err){console.error(err);b.disabled=false;}
+ });
 })();
 </script>
 </body>
