@@ -2910,5 +2910,48 @@ const show=()=>{b.textContent=M[d.dataset.mode]||M.day;};
 b.onclick=()=>{d.dataset.mode=K[(K.indexOf(d.dataset.mode)+1)%3];try{localStorage.setItem('mode',d.dataset.mode)}catch(e){}show();};
 show();const bar=document.querySelector('.cbar');if(bar)bar.appendChild(b);})();
 </script>
+<!-- ===== AL-ASSI AI ===== -->
+<script>
+(function(){
+ const API='https://al-assi-ai.alhomsiomar08.workers.dev'; /* ضع هنا رابط Worker المساعد، مثال: https://al-assi-ai.xxxx.workers.dev  (فارغ = المساعد مخفي) */
+ if(!API)return;
+ const st=document.createElement('style');
+ st.textContent='#aiFab{position:fixed;right:12px;bottom:78px;z-index:4;background:#173d34;color:#e1cf9f;border:1.5px solid #e1cf9f;border-radius:22px;padding:9px 14px;font-weight:700;font-size:13px;font-family:inherit;cursor:pointer}body.adm-mode #aiFab,body.adv-mode #aiFab{display:none}'
+ +'#aiBox{position:fixed;right:12px;bottom:78px;z-index:100;width:min(370px,calc(100vw - 24px));height:min(520px,calc(100dvh - 100px));display:none;flex-direction:column;background:#fff;color:#17221f;border:1.5px solid #e1cf9f;border-radius:18px;overflow:hidden;box-shadow:0 10px 34px #0005;direction:rtl}'
+ +'#aiBox header{display:flex;justify-content:space-between;align-items:center;background:#173d34;color:#e1cf9f;padding:10px 14px;font-weight:700}#aiBox header button{background:none;border:0;color:inherit;font-size:18px;cursor:pointer}'
+ +'#aiLog{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:14px}#aiLog div{padding:8px 11px;border-radius:12px;background:#f1f3ef;white-space:pre-wrap;align-self:flex-start;max-width:92%}#aiLog .me{background:#173d34;color:#fff;align-self:flex-end}#aiLog a{display:block;border:1px solid #e1cf9f;border-radius:12px;padding:8px 11px;color:#17221f;text-decoration:none;background:#fffaf0}'
+ +'#aiForm{display:flex;gap:6px;padding:8px;border-top:1px solid #ddd}#aiIn{flex:1;min-width:0;border:1px solid #ccc;border-radius:10px;padding:9px;font-size:16px;background:#fff;color:#17221f}#aiGo{background:#173d34;color:#e1cf9f;border:0;border-radius:10px;padding:0 16px;font-weight:700}#aiGo:disabled{opacity:.5}';
+ document.head.appendChild(st);
+ const el=(t,a,txt)=>{const e=document.createElement(t);Object.assign(e,a||{});if(txt)e.textContent=txt;return e;};
+ const fab=el('button',{id:'aiFab',type:'button'},'✨ AL-ASSI AI'),box=el('section',{id:'aiBox'});
+ box.innerHTML='<header><span>✨ AL-ASSI AI</span><button type="button" aria-label="إغلاق">✕</button></header><div id="aiLog" aria-live="polite"></div><form id="aiForm"><input id="aiIn" maxlength="300" placeholder="مثلاً: بدي شقة للبيع بحمص" autocomplete="off"><button id="aiGo">إرسال</button></form>';
+ document.body.append(fab,box);
+ const log=box.querySelector('#aiLog'),inp=box.querySelector('#aiIn'),go=box.querySelector('#aiGo');
+ const add=(e)=>{log.appendChild(e);log.scrollTop=log.scrollHeight;return e;};
+ add(el('div',null,'أهلاً! أنا AL-ASSI AI. قلّي شو عم تدوّر: عقار، سيارة، ألبسة، خدمة، إلكترونيات أو صفقة تجارية. (كل رسالة طلب مستقل، فاكتب طلبك كامل)'));
+ fab.onclick=()=>{box.style.display='flex';fab.style.display='none';inp.focus();};
+ const close=()=>{box.style.display='none';fab.style.display='';};
+ box.querySelector('header button').onclick=close;
+ box.querySelector('#aiForm').onsubmit=async ev=>{
+  ev.preventDefault();
+  const m=inp.value.trim();if(!m||go.disabled)return;
+  add(el('div',{className:'me'},m));inp.value='';go.disabled=true;
+  const wait=add(el('div',null,'عم دوّر...'));
+  let stop=false;
+  try{
+   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:m})});
+   const d=await r.json();stop=!!d.stop;wait.textContent=d.reply;
+   (d.results||[]).forEach(x=>{
+    const p=x.section+'/'+encodeURIComponent(x.code);
+    const a=el('a',{href:'/?ad='+p+'#'+p},x.title+'\n'+x.price+(x.place?' • '+x.place:''));
+    a.style.whiteSpace='pre-wrap';
+    a.onclick=close;
+    add(a);
+   });
+  }catch(e){wait.textContent='تعذر الاتصال بالمساعد، جرّب بعد شوي.';}
+  go.disabled=stop;inp.disabled=stop;
+ };
+})();
+</script>
 </body>
 </html>
