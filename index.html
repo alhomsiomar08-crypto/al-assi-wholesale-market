@@ -2922,6 +2922,31 @@ show();const bar=document.querySelector('.cbar');if(bar)bar.appendChild(b);})();
  +'#aiLog{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:14px}#aiLog div{padding:8px 11px;border-radius:12px;background:#f1f3ef;white-space:pre-wrap;align-self:flex-start;max-width:92%}#aiLog .me{background:#173d34;color:#fff;align-self:flex-end}#aiLog a{display:block;border:1px solid #e1cf9f;border-radius:12px;padding:8px 11px;color:#17221f;text-decoration:none;background:#fffaf0}'
  +'#aiForm{display:flex;gap:6px;padding:8px;border-top:1px solid #ddd}#aiIn{flex:1;min-width:0;border:1px solid #ccc;border-radius:10px;padding:9px;font-size:16px;background:#fff;color:#17221f}#aiGo{background:#173d34;color:#e1cf9f;border:0;border-radius:10px;padding:0 16px;font-weight:700}#aiGo:disabled{opacity:.5}';
  document.head.appendChild(st);
+ const openFormOld=window.openForm;
+ window.openForm=function(){openFormOld.apply(this,arguments);try{addWriter();}catch(e){console.error(e);}};
+ function addWriter(){
+  const ta=document.getElementById('ff_description');
+  if(!ta||document.getElementById('aiWrite'))return;
+  const b=document.createElement('button');b.type='button';b.id='aiWrite';b.className='chip';b.textContent='✨ اكتبلي الوصف';
+  b.onclick=async()=>{
+   const skip=/description|phone|whats|contact|owner|lat|lng|map|url|link|featured|verified/i;
+   const parts=[];
+   document.querySelectorAll('#formFields [id^=ff_]').forEach(f=>{
+    if(skip.test(f.id)||f.type==='checkbox'||!f.value.trim())return;
+    const l=f.closest('.field');parts.push((l?l.querySelector('label').textContent.replace('*','').trim():'')+': '+f.value.trim());
+   });
+   if(ta.value.trim())parts.push('ملاحظات المعلن: '+ta.value.trim());
+   b.disabled=true;b.textContent='عم أكتب...';
+   try{
+    const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'describe',details:parts.join('\n')})});
+    const d=await r.json();
+    if(!d.text)alert(d.reply||'تعذرت الكتابة');
+    else if(ta.isConnected&&(!ta.value.trim()||confirm('استبدال الوصف الحالي بهذا؟\n\n'+d.text)))ta.value=d.text;
+   }catch(e){alert('تعذر الاتصال بالمساعد، اكتب الوصف يدوياً أو جرّب لاحقاً.');}
+   b.disabled=false;b.textContent='✨ اكتبلي الوصف';
+  };
+  ta.after(b);
+ }
  const el=(t,a,txt)=>{const e=document.createElement(t);Object.assign(e,a||{});if(txt)e.textContent=txt;return e;};
  const fab=el('button',{id:'aiFab',type:'button'},'✨ AL-ASSI AI'),box=el('section',{id:'aiBox'});
  box.innerHTML='<header><span>✨ AL-ASSI AI</span><button type="button" aria-label="إغلاق">✕</button></header><div id="aiLog" aria-live="polite"></div><form id="aiForm"><input id="aiIn" maxlength="300" placeholder="مثلاً: بدي شقة للبيع بحمص" autocomplete="off"><button id="aiGo">إرسال</button></form>';
