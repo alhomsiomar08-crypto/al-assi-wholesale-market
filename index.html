@@ -579,7 +579,8 @@ const SECTIONS={
    {col:'title',label:'عنوان الإعلان *',type:'text',req:1,full:1,ph:'مثلاً: كيا سبورتاج 2019 فل'},
    {col:'cat',label:'القسم الفرعي',type:'select',opts:['سيارات للبيع','سيارات للإيجار','مستلزمات وقطع السيارات','الدراجات النارية','السيارات التجارية']},
     {col:'brand',label:'الماركة',type:'text',list:BRANDS,ph:'مثلاً: كيا'},
-   {col:'model',label:'الطراز',type:'text',ph:'مثلاً: سبورتاج'},
+   {col:'body_type',label:'نوع الهيكل',type:'select',opts:['','دفع رباعي','سيدان','هاتشباك','كوبيه','كابريوليه','فان','سيارة رياضية','سيارة فاخرة']},
+    {col:'model',label:'الطراز',type:'text',ph:'مثلاً: سبورتاج'},
    {col:'model_year',label:'سنة الصنع',type:'text',ph:'مثلاً: 2019'},
    {col:'mileage',label:'المسافة المقطوعة (كم)',type:'text',ph:'مثلاً: 85000'},
    {col:'gearbox',label:'ناقل الحركة',type:'select',opts:['','أوتوماتيك','يدوي','نصف أوتوماتيك']},
@@ -603,7 +604,7 @@ const SECTIONS={
    {t:'sort',id:'sort',opts:[['','الأحدث أولاً'],['price:1','السعر: الأقل أولاً'],['price:-1','السعر: الأعلى أولاً'],['model_year:-1','الأحدث طرازاً'],['mileage:1','الأقل مسافة']]}
   ],
   tag:x=>[x.deal,x.car_condition].filter(Boolean).map(tr).join(' • '),
-  details:x=>[x.model_year&&'📅 '+x.model_year,x.mileage&&'🛣 '+x.mileage+' '+tr('كم'),x.gearbox&&tr(x.gearbox),x.fuel&&tr(x.fuel),x.city&&'📍 '+x.city,x.color]
+  details:x=>[x.model_year&&'📅 '+x.model_year,x.mileage&&'🛣 '+x.mileage+' '+tr('كم'),x.body_type&&tr(x.body_type),x.gearbox&&tr(x.gearbox),x.fuel&&tr(x.fuel),x.city&&'📍 '+x.city,x.color]
  },
  estate:{
   key:'estate',table:'properties',prefix:'HM',tab:'العقارات',item:'العقار',unit:'عقار',addLabel:'＋ إضافة عقار',addTitle:'إضافة عقار جديد',
@@ -988,12 +989,54 @@ function filterHtml(k,f){
  return '<div class="field"><label>'+lb+'</label><select id="'+id+'" onchange="render()">'+f.opts.map(o=>'<option value="'+o[0]+'">'+esc(tr(o[1]))+'</option>').join('')+'</select></div>';
 }
 const SUB_IC={car:'<path d="M4 17v-5l2-6h12l2 6v5zM4 12h16"/><circle cx="8" cy="17" r="1.5"/><circle cx="16" cy="17" r="1.5"/>',key:'<circle cx="16" cy="8" r="5"/><path d="M12 12l-8 8M7 17l2 2"/>',engine:'<path d="M5 10h4l2-3h5v3h3v8H9l-4-3zM2 10v7M22 11v5"/>',moto:'<circle cx="5" cy="16" r="3"/><circle cx="19" cy="16" r="3"/><path d="M5 16l5-6h5l4 6M13 6h3"/>',truck:'<path d="M3 6h11v11H3zM14 10h4l3 4v3h-7"/><circle cx="7" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/>',shirt:'<path d="M8 4L3 7l2 5 2-1v9h10v-9l2 1 2-5-5-3c-2 3-6 3-8 0z"/>',shoe:'<path d="M3 17V7h6l2 4 9 3v3zM3 15h17"/>',spark:'<path d="M9 5l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM18 3v5M15.500 5.500h5"/>',stroller:'<path d="M3 4h3l2 9h10a8 8 0 0 0-6-8v8"/><circle cx="9" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',washer:'<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="14" r="4"/><path d="M8 7h3"/>',game:'<path d="M7 7h10c4 0 6 11 3 11-2 0-3-3-4-3H8c-1 0-2 3-4 3-3 0-1-11 3-11zM8 9v4M6 11h4M16 11h1"/>',phone:'<rect x="9" y="6" width="11" height="15" rx="2"/><path d="M9 17H4V3h11v3"/>',tv:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 3l4 4 4-4"/>',router:'<rect x="3" y="14" width="18" height="6" rx="2"/><path d="M12 14v-3M8 9a6 6 0 0 1 8 0M5 6a10 10 0 0 1 14 0"/>',pc:'<path d="M2 5h13v10H2zM6 19h5M8.500 15v4M18 5h4v14h-4z"/>'};
+/* واجهة السيارات: نوع الهيكل + الماركات */
+let carPick=null,carAllBrands=false;
+const CAR_BODIES=[
+ ['suv','دفع رباعي','SUV','SUV','دفع رباعي|جيب|suv|4x4|سبورتاج|توسان|سانتافي|سورينتو|برادو|لاندكروزر|راف ?4|كشقاي|تيجوان|اكس ?تريل|باجيرو|فيتارا|كريتا'],
+ ['sedan','سيدان','Sedan','Sedan','سيدان|sedan|النترا|افانتي|سوناتا|اكسنت|فيرنا|سيراتو|اوبتيما|كورولا|كامري|صني|سنترا|التيما|لانسر|باسات|جيتا'],
+ ['hatch','هاتشباك','Hatchback','Hatchback','هاتشباك|هاتش باك|hatchback|بيكانتو|غولف|جولف|سويفت|ياريس هاتش|i10|i20'],
+ ['coupe','كوبيه','Coupe','Coupe','كوبيه|coupe'],
+ ['cabrio','كابريوليه','Cabrio','Convertible','كابريو|كشف|مكشوف|cabrio|convertible'],
+ ['van','فان','Van','Van','فان|van|ميكرو|h1|ستاريا|فيتو|سبرنتر'],
+ ['sport','سيارة رياضية','Spor araba','Sports car','رياضية|sport car|911|كامارو|موستانج|موستنغ'],
+ ['lux','سيارة فاخرة','Lüks araba','Luxury','فاخرة|luxury|مايباخ|الفئة اس|s ?class|الفئة السابعة|لكزس']
+];
+const CAR_BRANDS=[['تويوتا','Toyota'],['هيونداي','Hyundai'],['كيا','Kia'],['مرسيدس','Mercedes'],['نيسان','Nissan'],['بي إم دبليو','BMW'],['رينج روفر','Range Rover'],['شانجان','Changan'],['أودي','Audi'],['فولكس فاغن','Volkswagen'],['ميتسوبيشي','Mitsubishi'],['سوزوكي','Suzuki'],['هوندا','Honda'],['مازدا','Mazda'],['شيفروليه','Chevrolet'],['فورد','Ford'],['لكزس','Lexus'],['جيب','Jeep'],['رينو','Renault'],['بيجو','Peugeot'],['سكودا','Skoda'],['أوبل','Opel'],['جيلي','Geely'],['شيري','Chery'],['إم جي','MG'],['بي واي دي','BYD'],['هافال','Haval'],['دايو','Daewoo'],['سوبارو','Subaru'],['فيات','Fiat']];
+/* لإضافة شعار لماركة: 'Kia':'رابط الصورة' */
+const BRAND_LOGOS={};
+const carNorm=t=>String(t||'').toLowerCase().replace(/[أإآ]/g,'ا');
+function carL(a,t,e){return LANG==='tr'?t:LANG==='en'?e:a;}
+function carIs(x,p){
+ if(p[0]==='brand'){const b=carNorm(x.brand),c=CAR_BRANDS[p[1]];return !!b&&(b.includes(carNorm(c[0]))||b.includes(carNorm(c[1])));}
+ if(x.body_type)return x.body_type===CAR_BODIES[p[1]][1];
+ if(x.cat==='مستلزمات وقطع السيارات'||x.cat==='الدراجات النارية')return false;
+ const t=' '+carNorm([x.title,x.model,x.description].join(' '))+' ';
+ return new RegExp('(^|[^a-z0-9\\u0621-\\u064a])(ال)?('+carNorm(CAR_BODIES[p[1]][4])+')(?![a-z0-9\\u0621-\\u064a])').test(t);
+}
+if(typeof I18N!=='undefined')CAR_BODIES.forEach(b=>{if(I18N.tr)I18N.tr[b[1]]=b[2];if(I18N.en)I18N.en[b[1]]=b[3];});
+function carShape(id){
+ const body={suv:'M8 42V26l14-2 10-12h40l14 13 8 3v14z',sedan:'M6 42V31l20-4 14-12h28l16 12 12 3v12z',hatch:'M12 42V28l14-4 12-11h34l10 14 4 3v12z',coupe:'M6 42V32l26-6 20-11h20l18 13 8 3v11z',cabrio:'M6 42V29h34l6-11h4l-3 11h43l6 4v9z',van:'M10 42V12h60l18 15 6 3v12z',sport:'M4 42V33l30-7 18-9h18l18 12 10 3v10z',lux:'M3 42V30l19-3 15-12h34l15 12 12 3v12z'}[id];
+ return '<svg viewBox="0 0 100 56" aria-hidden="true"><path fill="currentColor" d="'+body+'"/><g fill="var(--ink)" stroke="var(--card)" stroke-width="3"><circle cx="27" cy="43" r="9"/><circle cx="75" cy="43" r="9"/></g></svg>';
+}
+function pickCar(t,i){carPick=t?[t,i]:null;pickSub('cars',-1,true);document.getElementById('sec_cars').scrollIntoView({behavior:'smooth'});}
+function renderCarShow(){
+ const el=document.getElementById('carShow');if(!el)return;
+ const live=(DATA.cars||[]).filter(x=>(admin||CLOSED.indexOf(x.status)===-1)&&curMatch(x)&&cityMatch('cars',x));
+ const n=p=>live.filter(x=>carIs(x,p)).length, cnt=v=>'<small>'+v+' '+esc(tr('سيارة'))+'</small>';
+ const pic=(live.find(x=>x.images&&x.images[0])||{images:[]}).images[0];
+ const brands=CAR_BRANDS.map((b,i)=>[b,i,n(['brand',i])]);
+ el.innerHTML='<div class="cbodies"><button class="ctile" onclick="pickCar()"><span class="call">▦</span><b>'+carL('الكل','Tümü','All')+'</b>'+cnt(live.length)+'</button>'
+ +CAR_BODIES.map((b,i)=>'<button class="ctile" onclick="pickCar(\'body\','+i+')">'+carShape(b[0])+'<b>'+carL(b[1],b[2],b[3])+'</b>'+cnt(n(['body',i]))+'</button>').join('')+'</div>'
+ +'<button class="cbanner" onclick="pickCar()">'+(pic?'<img src="'+esc(pic)+'" alt="" loading="lazy">':'')+'<span><b>'+carL('اطلع على أحدث العروض','Yeni ilanlara göz atın','See the latest offers')+'</b><em>'+carL('شاهد العروض ←','İlanları gör','View offers')+'</em></span></button>'
+ +'<div class="chead"><h3>'+carL('تصفح حسب الماركة','Markaya göre','Browse by brand')+'</h3><button onclick="carAllBrands=!carAllBrands;renderCarShow()">'+(carAllBrands?carL('عرض أقل','Daha az','Show less'):carL('عرض الكل','Tümünü gör','View all'))+'</button></div>'
+ +'<div class="cbrands'+(carAllBrands?' all':'')+'">'+brands.map(a=>{const b=a[0],logo=BRAND_LOGOS[b[1]];return '<button class="ctile" onclick="pickCar(\'brand\','+a[1]+')">'+(logo?'<img src="'+esc(logo)+'" alt="">':'<span class="cen">'+b[1]+'</span>')+'<b>'+esc(LANG==='ar'?b[0]:b[1])+'</b>'+cnt(a[2])+'</button>';}).join('')+'</div>';
+}
 function subMenu(s){
  if(!s.subs)return '';
  const k=s.key,go=i=>'onclick="pickSub(\''+k+'\','+i+')"';
- return '<div class="submenu"><button class="suball" '+go(-1)+'>'+esc(tr(s.allLabel))+'</button>'+s.subs.map((c,i)=>'<button class="subrow" '+go(i)+'><span class="subic" style="background:'+c[1]+'">'+ico(SUB_IC[c[2]])+'</span><b>'+esc(tr(c[0]))+'</b></button>').join('')+'</div><button class="chip subback" onclick="pickSub(\''+k+'\',null)">› '+esc(tr('كل الأقسام الفرعية'))+'</button>';
+ return '<div class="submenu"><button class="suball" '+go(-1)+'>'+esc(tr(s.allLabel))+'</button>'+s.subs.map((c,i)=>'<button class="subrow" '+go(i)+'><span class="subic" style="background:'+c[1]+'">'+ico(SUB_IC[c[2]])+'</span><b>'+esc(tr(c[0]))+'</b></button>').join('')+(k==='cars'?'<div id="carShow"></div>':'')+'</div><button class="chip subback" onclick="pickSub(\''+k+'\',null)">› '+esc(tr('كل الأقسام الفرعية'))+'</button>';
 }
-function pickSub(k,i){subSel[k]=i===null?null:i<0?'':SECTIONS[k].subs[i][0];document.getElementById('search').value='';document.getElementById('category').value='';render();}
+function pickSub(k,i,keep){if(!keep&&k==='cars')carPick=null;subSel[k]=i===null?null:i<0?'':SECTIONS[k].subs[i][0];document.getElementById('search').value='';document.getElementById('category').value='';render();}
 function sectionHtml(s){
  const k=s.key;
  return '<section id="sec_'+k+'" style="display:none">'
@@ -1186,7 +1229,8 @@ function renderSection(k){
  const fcode=(k===focusSec)?focusCode:'';
  const sel=subSel[k];
  document.getElementById('sec_'+k).classList.toggle('menu',!!s.subs&&sel==null&&!q&&!hv&&!fcode&&!favOnly);
- let data=list.filter(x=>(!sel||x.cat===sel)&&(!q||s.searchIn.map(f=>x[f]||'').join(' ').toLowerCase().includes(q))&&(!hv||String(x[s.hero.field]).trim()===hv)&&(!chipVal[k]||x[s.chips.field]===chipVal[k])&&curMatch(x)&&cityMatch(k,x)&&(admin||CLOSED.indexOf(x.status)===-1||x.id===fcode)&&(!favOnly||favs.has(k+'/'+x.id)));
+ if(k==='cars')renderCarShow();
+ let data=list.filter(x=>(k!=='cars'||!carPick||carIs(x,carPick))&&(!sel||x.cat===sel)&&(!q||s.searchIn.map(f=>x[f]||'').join(' ').toLowerCase().includes(q))&&(!hv||String(x[s.hero.field]).trim()===hv)&&(!chipVal[k]||x[s.chips.field]===chipVal[k])&&curMatch(x)&&cityMatch(k,x)&&(admin||CLOSED.indexOf(x.status)===-1||x.id===fcode)&&(!favOnly||favs.has(k+'/'+x.id)));
  let n=0,sorted=false;
  s.filters.forEach(f=>{
   const id='f_'+k+'_'+f.id;
@@ -1214,7 +1258,7 @@ function renderSection(k){
  const el=document.getElementById('list_'+k);
  if(!data.length){el.className='grid';el.innerHTML='<div class="empty">'+esc(tr(favOnly?'لا توجد إعلانات في المفضلة':'لا توجد نتائج مطابقة حالياً.'))+'</div>';return;}
  el.className='grid';
- const sig=[q,hv,chipVal[k],curFilter,cityFilter,favOnly,...[...document.querySelectorAll('[id^="f_'+k+'_"]')].map(e=>e.value)].join('|');
+ const sig=[k==='cars'?String(carPick):'',q,hv,chipVal[k],curFilter,cityFilter,favOnly,...[...document.querySelectorAll('[id^="f_'+k+'_"]')].map(e=>e.value)].join('|');
   if(pageSig[k]!==sig){pageSig[k]=sig;pageN[k]=PAGE;}
   const shown=pageN[k];
   el.innerHTML=data.slice(0,shown).map(x=>cardHtml(s,x)).join('')+(data.length>shown?'<button type="button" class="chip" style="grid-column:1/-1;justify-self:center;font-weight:700" onclick="showMore(\''+k+'\')">'+esc(LANG==='tr'?'Daha fazla göster':LANG==='en'?'Show more':'عرض المزيد')+' ('+(data.length-shown)+')</button>':'');
@@ -1375,7 +1419,7 @@ function fillHeroSelect(){
 }
 function switchTab(k,keepHash){
  section=k;view='section';
- if(!keepHash)subSel[k]=null;
+ if(!keepHash){subSel[k]=null;if(k==='cars')carPick=null;}
  try{document.title=tr(SECTIONS[k].title)+' | AL-ASSI GATE';}catch(e){}
  if(!keepHash){focusCode='';focusSec='';}
  const s=SECTIONS[k];
@@ -2888,6 +2932,18 @@ main.wrap section{margin-top:0;padding-top:4px}
 }
 </style>
 <style>
+#carShow{display:flex;flex-direction:column;gap:14px;margin-top:8px;min-width:0}
+.cbodies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ctile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px 4px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;font:inherit;cursor:pointer}
+.ctile b{font-size:13px}.ctile small{color:var(--muted)}.ctile svg{width:80%;max-width:110px;color:var(--green2)}
+.call{font-size:40px;line-height:1.2;color:var(--green2)}
+.cbanner{position:relative;overflow:hidden;min-height:130px;border:0;border-radius:18px;background:#214a37;color:#fff;font:inherit;text-align:start;padding:18px;cursor:pointer}
+.cbanner img{position:absolute;inset-block:0;inset-inline-end:0;width:55%;height:100%;object-fit:cover;opacity:.75}
+.cbanner span{position:relative;display:flex;flex-direction:column;gap:10px;max-width:65%;text-shadow:0 1px 6px #000}.cbanner b{font-size:19px}.cbanner em{font-style:normal;color:#bfe8d0}
+.chead{display:flex;justify-content:space-between;align-items:center}.chead h3{margin:0}.chead button{background:none;border:0;color:var(--green2);font:inherit;font-weight:700;cursor:pointer}
+.cbrands{display:grid;grid-auto-flow:column;grid-auto-columns:110px;gap:10px;overflow-x:auto;padding-bottom:6px}
+.cbrands.all{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
+.cbrands .ctile{min-height:110px}.cbrands img{width:64px;height:44px;object-fit:contain}.cen{height:44px;display:flex;align-items:center;font-weight:800;font-size:13px;text-align:center}
 #app section.menu>:not(.submenu){display:none!important}
 .submenu,.subback{display:none}section.menu>.submenu{display:flex;flex-direction:column;gap:10px;margin:14px 0}
 section:not(.menu)>.subback{display:inline-block;margin:8px 0}
