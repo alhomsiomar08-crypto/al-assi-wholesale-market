@@ -1026,10 +1026,10 @@ function renderCarShow(){
  const pic=(live.find(x=>x.images&&x.images[0])||{images:[]}).images[0];
  const brands=CAR_BRANDS.map((b,i)=>[b,i,n(['brand',i])]);
  el.innerHTML='<div class="cbodies"><button class="ctile" onclick="pickCar()"><span class="call">▦</span><b>'+carL('الكل','Tümü','All')+'</b>'+cnt(live.length)+'</button>'
- +CAR_BODIES.map((b,i)=>'<button class="ctile" onclick="pickCar(\'body\','+i+')">'+carShape(b[0])+'<b>'+carL(b[1],b[2],b[3])+'</b>'+cnt(n(['body',i]))+'</button>').join('')+'</div>'
+ +CAR_BODIES.map((b,i)=>'<button class="ctile" onclick="pickCar(\'body\','+i+')">'+'<span class="cart">'+carShape(b[0])+'<img src="/cars/'+b[0]+'.png" alt="" onload="this.parentNode.classList.add(\'has\')" onerror="this.remove()"></span><b>'+carL(b[1],b[2],b[3])+'</b>'+cnt(n(['body',i]))+'</button>').join('')+'</div>'
  +'<button class="cbanner" onclick="pickCar()">'+(pic?'<img src="'+esc(pic)+'" alt="" loading="lazy">':'')+'<span><b>'+carL('اطلع على أحدث العروض','Yeni ilanlara göz atın','See the latest offers')+'</b><em>'+carL('شاهد العروض ←','İlanları gör','View offers')+'</em></span></button>'
  +'<div class="chead"><h3>'+carL('تصفح حسب الماركة','Markaya göre','Browse by brand')+'</h3><button onclick="carAllBrands=!carAllBrands;renderCarShow()">'+(carAllBrands?carL('عرض أقل','Daha az','Show less'):carL('عرض الكل','Tümünü gör','View all'))+'</button></div>'
- +'<div class="cbrands'+(carAllBrands?' all':'')+'">'+brands.map(a=>{const b=a[0],logo=BRAND_LOGOS[b[1]];return '<button class="ctile" onclick="pickCar(\'brand\','+a[1]+')">'+(logo?'<img src="'+esc(logo)+'" alt="">':'<span class="cen">'+b[1]+'</span>')+'<b>'+esc(LANG==='ar'?b[0]:b[1])+'</b>'+cnt(a[2])+'</button>';}).join('')+'</div>';
+ +'<div class="cbrands'+(carAllBrands?' all':'')+'">'+brands.map(a=>{const b=a[0],logo=BRAND_LOGOS[b[1]];return '<button class="ctile" onclick="pickCar(\'brand\','+a[1]+')">'+'<span class="cen"><i>'+b[1]+'</i><img src="'+esc(logo||'/logos/'+b[1].toLowerCase().replace(/ /g,'-')+'.png')+'" alt="" onload="this.parentNode.classList.add(\'has\')" onerror="this.remove()"></span>'+'<b>'+esc(LANG==='ar'?b[0]:b[1])+'</b>'+cnt(a[2])+'</button>';}).join('')+'</div>';
 }
 function subMenu(s){
  if(!s.subs)return '';
@@ -2943,7 +2943,7 @@ main.wrap section{margin-top:0;padding-top:4px}
 .chead{display:flex;justify-content:space-between;align-items:center}.chead h3{margin:0}.chead button{background:none;border:0;color:var(--green2);font:inherit;font-weight:700;cursor:pointer}
 .cbrands{display:grid;grid-auto-flow:column;grid-auto-columns:110px;gap:10px;overflow-x:auto;padding-bottom:6px}
 .cbrands.all{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
-.cbrands .ctile{min-height:110px}.cbrands img{width:64px;height:44px;object-fit:contain}.cen{height:44px;display:flex;align-items:center;font-weight:800;font-size:13px;text-align:center}
+.cbrands .ctile{min-height:110px}.cart{display:flex;justify-content:center;align-items:center;width:100%;height:62px}.cart img,.cen img{display:none;max-width:90%;max-height:100%;object-fit:contain}.has img{display:block}.has svg,.has i{display:none}.cen i{font-style:normal}.cen{height:44px;display:flex;align-items:center;font-weight:800;font-size:13px;text-align:center}
 #app section.menu>:not(.submenu){display:none!important}
 .submenu,.subback{display:none}section.menu>.submenu{display:flex;flex-direction:column;gap:10px;margin:14px 0}
 section:not(.menu)>.subback{display:inline-block;margin:8px 0}
