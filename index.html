@@ -197,6 +197,28 @@ body{padding-bottom:112px}
 .tab-home{display:none}
 .cbar .deskadd{display:none}@media(min-width:900px){.cbar .deskadd{display:inline-flex}}
 .hlang{background:transparent;color:#fff;border:1px solid #739086;border-radius:10px;padding:8px 6px;font-size:12px}.hlang option{color:#17221f}
+
+/* واجهة الموضة */
+#fashion{grid-column:1/-1;width:100%}
+#fashion .ftabs{display:flex;gap:8px;overflow-x:auto;padding:10px 0;border-bottom:1px solid var(--line)}
+#fashion .ftabs button{flex:none;border:1px solid var(--gold);background:var(--card);color:var(--ink);border-radius:30px;padding:8px 20px;font:inherit;cursor:pointer}
+#fashion .ftabs button.on{background:var(--green);color:#fff;border-color:var(--green)}
+#fashion .fbody{display:flex;gap:10px;align-items:flex-start;padding-top:10px}
+#fashion .fside{flex:0 0 26%;max-width:190px;display:flex;flex-direction:column;gap:4px}
+#fashion .fside button{border:0;border-inline-start:4px solid transparent;background:var(--line);color:var(--ink);padding:16px 8px;font:inherit;font-weight:700;text-align:start;border-radius:6px;cursor:pointer}
+#fashion .fside button.on{background:var(--card);border-inline-start-color:var(--gold)}
+#fashion .ftiles{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:14px 8px}
+#fashion .ftiles button{align-self:start;border:0;background:none;padding:0;color:var(--ink);font:inherit;cursor:pointer;min-width:0}
+#fashion .ftiles span{position:relative;display:grid;place-items:center;aspect-ratio:5/6;border:1px solid var(--line);border-radius:16px;background:#fff;color:#173d34;font-size:34px}
+#fashion .ftiles i{font-style:normal}.ftiles span.has i{display:none}
+#fashion .ftiles img{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);object-fit:contain}
+#fashion .ftiles em{position:absolute;top:4px;inset-inline-start:4px;background:var(--gold);color:#17221f;border-radius:10px;padding:0 7px;font:700 12px/18px sans-serif}
+#fashion .ftiles b{display:block;font-weight:500;font-size:13px;margin-top:4px}
+#fashion button{display:block;box-shadow:none;width:auto;min-height:0;margin:0;justify-content:center;transform:none}
+#fashion .ftabs button{border:1px solid var(--gold);padding:8px 20px;border-radius:30px}
+#fashion .fside button{padding:16px 8px;width:100%;text-align:start;border:0;border-inline-start:4px solid transparent;border-radius:6px;background:var(--line)}
+#fashion .fside button.on{background:var(--card);border-inline-start-color:var(--gold)}
+#fashion .ftiles button{align-self:start;border:0;padding:0;background:none;text-align:center;border-radius:0}
 </style>
 <link rel="preconnect" href="https://rcxgzguyoidrafruqgji.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -688,7 +710,8 @@ const SECTIONS={
    {col:'title',label:'اسم العرض *',type:'text',req:1,ph:'مثلاً: أطقم رجالية'},
    {col:'cat',label:'القسم الفرعي',type:'select',opts:['الملابس','الأحذية والإكسسوارات','العناية والجمال','مستلزمات الأطفال والرضّع']},
     {col:'category',label:'الفئة',type:'select',opts:['رجالي','نسائي','أطفال','رياضي','متنوع']},
-   {col:'price',label:'السعر للقطعة (رقم فقط)',type:'text',ph:'مثلاً: 4.5'},CUR_FIELD,
+       {col:'item_type',label:'نوع القطعة',type:'select',get opts(){return ['',...FASH_ITEMS]}},
+    {col:'price',label:'السعر للقطعة (رقم فقط)',type:'text',ph:'مثلاً: 4.5'},CUR_FIELD,
    {col:'quantity',label:'الكمية (اكتب الرقم أولاً)',type:'text',ph:'مثلاً: 500 قطعة'},
    {col:'sizes',label:'المقاسات',type:'text',ph:'S - XXL'},
    {type:'photos'},FEAT_FIELD,
@@ -701,7 +724,7 @@ const SECTIONS={
    {t:'text',id:'sizes',label:'المقاس',f:'sizes',ph:'مثلاً: XL'},
    {t:'sort',id:'sort',opts:[['','الأحدث أولاً'],['price:1','السعر: الأقل أولاً'],['price:-1','السعر: الأعلى أولاً'],['quantity:-1','الكمية: الأكبر أولاً']]}
   ],
-  tag:x=>tr(x.category||'متنوع'),
+  tag:x=>[tr(x.category||'متنوع'),x.item_type].filter(Boolean).join(' • '),
   details:x=>['📦 '+(x.quantity||tr('الكمية عند الاستفسار')),x.sizes&&'📏 '+x.sizes]
   },
   electronics:{
@@ -1031,12 +1054,60 @@ function renderCarShow(){
  +'<div class="chead"><h3>'+carL('تصفح حسب الماركة','Markaya göre','Browse by brand')+'</h3><button onclick="carAllBrands=!carAllBrands;renderCarShow()">'+(carAllBrands?carL('عرض أقل','Daha az','Show less'):carL('عرض الكل','Tümünü gör','View all'))+'</button></div>'
  +'<div class="cbrands'+(carAllBrands?' all':'')+'">'+brands.map(a=>{const b=a[0],logo=BRAND_LOGOS[b[1]];return '<button class="ctile" onclick="pickCar(\'brand\','+a[1]+')">'+'<span class="cen"><i>'+b[1]+'</i><img src="'+esc(logo||'/logos/'+b[1].toLowerCase().replace(/ /g,'-')+'.png')+'" alt="" onload="this.parentNode.classList.add(\'has\')" onerror="this.remove()"></span>'+'<b>'+esc(LANG==='ar'?b[0]:b[1])+'</b>'+cnt(a[2])+'</button>';}).join('')+'</div>';
 }
+/* ===== واجهة أقسام الموضة ===== */
+const FC='الملابس',FS='الأحذية والإكسسوارات',FB='العناية والجمال',FK='مستلزمات الأطفال والرضّع';
+/* كل بلاطة: أيقونة|عربي|Türkçe|English */
+const FASH=[
+['نسائي|المرأة|Kadın|Women','نسائي',[
+ ['ملابس|Giyim|Clothing',FC,'👗|فساتين|Elbise|Dresses;👚|بلوزات وقمصان|Bluz ve Gömlek|Blouses and Shirts;👕|تي-شيرتات|Tişört|T-shirts;👖|بنطلونات وجينز|Pantolon ve Jean|Pants and Jeans;🧥|جاكيتات ومعاطف|Ceket ve Mont|Jackets and Coats;🧶|كنزات|Kazak|Sweaters;💃|تنانير|Etek|Skirts;🧕|ملابس محجبات|Tesettür|Modest Wear;📏|مقاسات كبيرة|Büyük Beden|Plus Size'],
+ ['أحذية|Ayakkabı|Shoes',FS,'👠|كعب عالي|Topuklu|Heels;👟|سنيكرز|Sneaker|Sneakers;🥿|أحذية مسطحة|Babet|Flats;👡|صنادل|Sandalet|Sandals;👢|أبوات|Bot|Boots'],
+ ['إكسسوارات|Aksesuar|Accessories',FS,'👜|حقائب|Çanta|Bags;⌚|ساعات|Saat|Watches;💍|مجوهرات|Takı|Jewelry;👛|محافظ|Cüzdan|Wallets;🕶️|نظارات شمسية|Güneş Gözlüğü|Sunglasses;🧣|شالات|Şal|Scarves'],
+ ['داخلية ونوم|İç Giyim|Underwear',FC,'🌙|بيجامات|Pijama|Pajamas;🩱|ملابس داخلية نسائية|Kadın İç Giyim|Lingerie;🧦|جوارب|Çorap|Socks']]],
+['رجالي|الرجل|Erkek|Men','رجالي',[
+ ['ملابس|Giyim|Clothing',FC,'👕|تي-شيرتات|Tişört|T-shirts;👔|قمصان|Gömlek|Shirts;👖|بنطلونات وجينز|Pantolon ve Jean|Pants and Jeans;🩳|شورتات|Şort|Shorts;🧥|جاكيتات ومعاطف|Ceket ve Mont|Jackets and Coats;🧶|كنزات|Kazak|Sweaters;🤵|بدلات|Takım Elbise|Suits;🏃|ملابس رياضية|Spor Giyim|Sportswear'],
+ ['أحذية|Ayakkabı|Shoes',FS,'👟|أحذية رياضية|Spor Ayakkabı|Trainers;👞|أحذية رسمية|Klasik Ayakkabı|Formal Shoes;🥾|أبوات|Bot|Boots;🩴|صنادل|Sandalet|Sandals'],
+ ['إكسسوارات|Aksesuar|Accessories',FS,'⌚|ساعات|Saat|Watches;👛|محافظ|Cüzdan|Wallets;🪢|أحزمة|Kemer|Belts;🕶️|نظارات شمسية|Güneş Gözlüğü|Sunglasses;🧢|قبعات|Şapka|Hats;💼|حقائب|Çanta|Bags'],
+ ['داخلية ونوم|İç Giyim|Underwear',FC,'🩲|ملابس داخلية رجالية|Erkek İç Giyim|Men Underwear;🌙|بيجامات|Pijama|Pajamas;🧦|جوارب|Çorap|Socks'],
+ ['العناية|Bakım|Care',FB,'🌸|عطور|Parfüm|Perfumes;🪒|حلاقة|Tıraş|Shaving']]],
+['أطفال|الأطفال|Çocuk|Kids','أطفال',[
+ ['رضّع|Bebek|Baby',FC,'👶|حديثي الولادة|Yenidoğan|Newborn;🍼|أطقم رضّع|Bebek Takımı|Baby Sets'],
+ ['بنات|Kız|Girls',FC,'👗|فساتين بناتي|Kız Elbise|Girls Dresses;👚|أطقم بناتي|Kız Takım|Girls Sets;👟|أحذية بناتي|Kız Ayakkabı|Girls Shoes'],
+ ['أولاد|Erkek Çocuk|Boys',FC,'👕|أطقم ولادي|Erkek Takım|Boys Sets;🧥|جاكيتات أطفال|Çocuk Mont|Kids Jackets;👟|أحذية ولادي|Erkek Ayakkabı|Boys Shoes'],
+ ['مستلزمات|Gereçler|Supplies',FK,'🚼|عربات ومقاعد|Puset ve Koltuk|Strollers and Seats;🧷|حفاضات وعناية|Bez ve Bakım|Diapers and Care;🍼|رضاعة وتغذية|Beslenme|Feeding;🧸|ألعاب|Oyuncak|Toys']]],
+['الجمال|الجمال|Güzellik|Beauty','',[
+ ['ماكياج|Makyaj|Makeup',FB,'💄|ماكياج الشفاه|Dudak|Lips;👁️|ماكياج العيون|Göz|Eyes;💅|عناية بالأظافر|Tırnak|Nails'],
+ ['عطور|Parfüm|Perfume',FB,'🌸|عطور|Parfüm|Perfumes;🧴|مزيلات العرق|Deodorant|Deodorants'],
+ ['البشرة|Cilt|Skin',FB,'🧴|كريمات|Krem|Creams;☀️|واقي شمس|Güneş Kremi|Sunscreen'],
+ ['الشعر|Saç|Hair',FB,'🧴|شامبو|Şampuan|Shampoo;🎨|صبغات|Saç Boyası|Hair Dye']]]
+];
+const fTiles=g=>g[2].split(';').map(t=>t.split('|'));
+const fTr=(a)=>carL(a[0],a[1],a[2]);
+const FASH_ITEMS=[...new Set(FASH.flatMap(t=>t[2].flatMap(g=>fTiles(g).map(x=>x[1]))))];
+let fTab=0,fGrp=0,fSel=null;
+function fashionInner(){
+ const tab=FASH[fTab],g=tab[2][fGrp];
+ const live=(DATA.clothes||[]).filter(x=>(admin||CLOSED.indexOf(x.status)===-1)&&curMatch(x));
+ const cnt=name=>live.filter(x=>x.item_type===name&&x.cat===g[1]&&(!tab[1]||!x.category||x.category===tab[1])).length;
+ return '<div class="ftabs">'+FASH.map((t,i)=>{const n=t[0].split('|');return '<button class="'+(i===fTab?'on':'')+'" onclick="fGo('+i+',0)">'+esc(fTr(n.slice(1)))+'</button>';}).join('')+'</div>'
+ +'<div class="fbody"><div class="fside">'+tab[2].map((x,i)=>'<button class="'+(i===fGrp?'on':'')+'" onclick="fGo('+fTab+','+i+')">'+esc(fTr(x[0].split('|')))+'</button>').join('')+'</div>'
+ +'<div class="ftiles"><button onclick="fPick(-1)"><span>▦</span><b>'+esc(carL('عرض الكل','Tümü','View all'))+'</b></button>'
+ +fTiles(g).map((t,i)=>{const n=cnt(t[1]),img='/fashion/'+t[3].toLowerCase().replace(/ /g,'-')+'.png';return '<button onclick="fPick('+i+')"><span><i>'+t[0]+'</i><img src="'+img+'" alt="" loading="lazy" onload="this.parentNode.classList.add(\'has\')" onerror="this.remove()">'+(n?'<em>'+n+'</em>':'')+'</span><b>'+esc(fTr(t.slice(1)))+'</b></button>';}).join('')+'</div></div>';
+}
+function fGo(t,g){fTab=t;fGrp=g;document.getElementById('fashion').innerHTML=fashionInner();}
+function fPick(i){
+ const tab=FASH[fTab],g=tab[2][fGrp];
+ fSel={cat:g[1],aud:tab[1],item:i<0?'':fTiles(g)[i][1]};
+ subSel.clothes=g[1];document.getElementById('search').value='';document.getElementById('category').value='';render();
+ document.getElementById('sec_clothes').scrollIntoView();
+}
+function fMatch(x){return !fSel||subSel.clothes!==fSel.cat||((!fSel.aud||!x.category||x.category===fSel.aud)&&(!fSel.item||x.item_type===fSel.item));}
 function subMenu(s){
  if(!s.subs)return '';
  const k=s.key,go=i=>'onclick="pickSub(\''+k+'\','+i+')"';
+ if(k==='clothes')return '<div class="submenu"><button class="suball" '+go(-1)+'>'+esc(tr(s.allLabel))+'</button><div id="fashion">'+fashionInner()+'</div></div><button class="chip subback" onclick="pickSub(\'clothes\',null)">› '+esc(tr('كل الأقسام الفرعية'))+'</button>';
  return '<div class="submenu"><button class="suball" '+go(-1)+'>'+esc(tr(s.allLabel))+'</button>'+s.subs.map((c,i)=>'<button class="subrow" '+go(i)+'><span class="subic" style="background:'+c[1]+'">'+ico(SUB_IC[c[2]])+'</span><b>'+esc(tr(c[0]))+'</b></button>').join('')+(k==='cars'?'<div id="carShow"></div>':'')+'</div><button class="chip subback" onclick="pickSub(\''+k+'\',null)">› '+esc(tr('كل الأقسام الفرعية'))+'</button>';
 }
-function pickSub(k,i,keep){if(!keep&&k==='cars')carPick=null;subSel[k]=i===null?null:i<0?'':SECTIONS[k].subs[i][0];document.getElementById('search').value='';document.getElementById('category').value='';render();}
+function pickSub(k,i,keep){if(k==='clothes')fSel=null;if(!keep&&k==='cars')carPick=null;subSel[k]=i===null?null:i<0?'':SECTIONS[k].subs[i][0];document.getElementById('search').value='';document.getElementById('category').value='';render();}
 function sectionHtml(s){
  const k=s.key;
  return '<section id="sec_'+k+'" style="display:none">'
@@ -1230,7 +1301,8 @@ function renderSection(k){
  const sel=subSel[k];
  document.getElementById('sec_'+k).classList.toggle('menu',!!s.subs&&sel==null&&!q&&!hv&&!fcode&&!favOnly);
  if(k==='cars')renderCarShow();
- let data=list.filter(x=>(k!=='cars'||!carPick||carIs(x,carPick))&&(!sel||x.cat===sel)&&(!q||s.searchIn.map(f=>x[f]||'').join(' ').toLowerCase().includes(q))&&(!hv||String(x[s.hero.field]).trim()===hv)&&(!chipVal[k]||x[s.chips.field]===chipVal[k])&&curMatch(x)&&cityMatch(k,x)&&(admin||CLOSED.indexOf(x.status)===-1||x.id===fcode)&&(!favOnly||favs.has(k+'/'+x.id)));
+ if(k==='clothes'){const f=document.getElementById('fashion');if(f)f.innerHTML=fashionInner();}
+ let data=list.filter(x=>(k!=='cars'||!carPick||carIs(x,carPick))&&(!sel||x.cat===sel)&&(k!=='clothes'||fMatch(x))&&(!q||s.searchIn.map(f=>x[f]||'').join(' ').toLowerCase().includes(q))&&(!hv||String(x[s.hero.field]).trim()===hv)&&(!chipVal[k]||x[s.chips.field]===chipVal[k])&&curMatch(x)&&cityMatch(k,x)&&(admin||CLOSED.indexOf(x.status)===-1||x.id===fcode)&&(!favOnly||favs.has(k+'/'+x.id)));
  let n=0,sorted=false;
  s.filters.forEach(f=>{
   const id='f_'+k+'_'+f.id;
@@ -1340,7 +1412,7 @@ function dupItem(k,id){
  if(!x)return;
  openForm(k,Object.assign({},x,{images:x.images.slice(),featured:false}),true);
 }
-function addNew(){openForm(section,null);const e=document.getElementById('ff_cat');if(e&&subSel[section])e.value=subSel[section];}
+function addNew(){openForm(section,null);const e=document.getElementById('ff_cat');if(e&&subSel[section])e.value=subSel[section];if(section==='clothes'&&fSel&&subSel.clothes===fSel.cat){const a=document.getElementById('ff_category'),t=document.getElementById('ff_item_type');if(a&&fSel.aud)a.value=fSel.aud;if(t)t.value=fSel.item;}}
 function editItem(k,id){
  const x=DATA[k].find(a=>a.id===id);
  if(x)openForm(k,x);
@@ -1365,6 +1437,7 @@ async function saveItem(e){
   payload[f.col]=val('ff_'+f.col);
   if(f.col==='price'&&/^[\d.,٬\s]+$/.test(payload.price))payload.price=payload.price.replace(/[.,٬\s](?=\d{3}(\D|$))/g,'').replace(/[,٫]/g,'.');
  });
+ if(formSec==='clothes'&&!payload.item_type&&!(formOld&&formOld.item_type))delete payload.item_type;
  payload.images=formImages.slice();
  payload.image_url=formImages[0]||null;
  if(!admin){delete payload.featured;delete payload.verified;}
