@@ -388,7 +388,6 @@ const ICON_FB='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" strok
 const ICON_TG='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>';
 const CURRENCIES=['دولار','يورو','ليرة تركية','ليرة سورية'];
 const CUR_KEYS={'دولار':['دولار','$','usd'],'يورو':['يورو','€','eur'],'ليرة تركية':['تركي','tl','₺','try'],'ليرة سورية':['سوري','syp','ل.س']};
-const CL_OPTS=[''];
 const CUR_FIELD={col:'currency',label:'العملة',type:'select',opts:[...CURRENCIES],def:'دولار'};
 const FEAT_FIELD={col:'featured',label:'⭐ إعلان مميز (يظهر أولاً)',type:'check'};
 const CLOSED=['مباع','مؤجر','نفد','منتهي'];
@@ -691,12 +690,7 @@ const SECTIONS={
     {col:'category',label:'الفئة',type:'select',opts:['رجالي','نسائي','أطفال','رياضي','متنوع']},
    {col:'price',label:'السعر للقطعة (رقم فقط)',type:'text',ph:'مثلاً: 4.5'},CUR_FIELD,
    {col:'quantity',label:'الكمية (اكتب الرقم أولاً)',type:'text',ph:'مثلاً: 500 قطعة'},
-   {col:'item_type',label:'نوع القطعة',type:'select',opts:CL_OPTS},
-    {col:'brand',label:'الماركة',type:'text',ph:'اختياري'},
-    {col:'color',label:'الألوان المتوفرة',type:'text',ph:'مثلاً: أسود، أبيض'},
-    {col:'material',label:'الخامة',type:'text',ph:'مثلاً: قطن 100%'},
-    {col:'season',label:'الموسم',type:'select',opts:['','صيفي','شتوي','ربيعي / خريفي','كل المواسم']},
-    {col:'sizes',label:'المقاسات',type:'text',ph:'S - XXL'},
+   {col:'sizes',label:'المقاسات',type:'text',ph:'S - XXL'},
    {type:'photos'},FEAT_FIELD,
    {col:'status',label:'الحالة',type:'select',opts:['متوفر','محجوز','نفد']},
    {col:'description',label:'تفاصيل إضافية',type:'textarea',full:1,ph:'وصف العرض، نوع القماش، المنشأ، شروط البيع...'}
@@ -1037,56 +1031,12 @@ function renderCarShow(){
  +'<div class="chead"><h3>'+carL('تصفح حسب الماركة','Markaya göre','Browse by brand')+'</h3><button onclick="carAllBrands=!carAllBrands;renderCarShow()">'+(carAllBrands?carL('عرض أقل','Daha az','Show less'):carL('عرض الكل','Tümünü gör','View all'))+'</button></div>'
  +'<div class="cbrands'+(carAllBrands?' all':'')+'">'+brands.map(a=>{const b=a[0],logo=BRAND_LOGOS[b[1]];return '<button class="ctile" onclick="pickCar(\'brand\','+a[1]+')">'+'<span class="cen"><i>'+b[1]+'</i><img src="'+esc(logo||'/logos/'+b[1].toLowerCase().replace(/ /g,'-')+'.png')+'" alt="" onload="this.parentNode.classList.add(\'has\')" onerror="this.remove()"></span>'+'<b>'+esc(LANG==='ar'?b[0]:b[1])+'</b>'+cnt(a[2])+'</button>';}).join('')+'</div>';
 }
-/* تصفح الألبسة: الفئة ← القسم ← نوع القطعة. الصورة: fashion/<slug>.png */
-const CL_SUB=['الملابس','الأحذية والإكسسوارات','العناية والجمال','مستلزمات الأطفال والرضّع'];
-const clI=t=>t.split(',').map(a=>a.split(':'));
-const CL_TREE={
- 'رجالي':[
-  ['ملابس',0,clI('تي شيرتات:tshirt:👕,قمصان بولو:polo:👕,قمصان:shirt:👔,شورتات:shorts:🩳,بنطلونات:pants:👖,جينزات:jeans:👖,جاكيتات:jacket:🧥,جاكيتات شتوية:winter-jacket:🧥,كنزات:sweater:🧶,سويت شيرتات:hoodie:🧥,فيستات:vest:🦺,بدلات:suit:🤵')],
-  ['أحذية',1,clI('أحذية رياضية:sport-shoes:👟,أحذية كاجوال:casual-shoes:👟,أحذية رسمية:formal-shoes:👞,بوط:men-boots:🥾')],
-  ['إكسسوارات',1,clI('ساعات يد:watch:⌚,نظارات شمسية:sunglasses:🕶️,محافظ:wallet:👛,أحزمة:belt:➰,حقائب:men-bag:💼,قبعات:hat:🧢')],
-  ['ملابس داخلية ونوم',0,clI('ملابس داخلية رجالية:men-underwear:🩲,جوارب:socks:🧦,ملابس نوم رجالية:men-pajama:🛌')],
-  ['العناية الشخصية',2,clI('عطور:perfume:🧴,منتجات الحلاقة:shaving:🪒')]],
- 'نسائي':[
-  ['ملابس',0,clI('فساتين:dress:👗,تي شيرتات:women-tshirt:👚,قمصان وبلوزات:blouse:👚,جينزات وبنطلونات:women-pants:👖,تنانير:skirt:👗,معاطف وجاكيتات:coat:🧥,كنزات وكارديغان:cardigan:🧶,ملابس محجبات:modest:🧕,مقاسات كبيرة:plus-size:👗')],
-  ['أحذية',1,clI('كعب عالي:heels:👠,سنيكرز:sneakers:👟,أحذية مسطحة:flats:🥿,صنادل:sandals:👡,بوط نسائي:women-boots:👢')],
-  ['إكسسوارات',1,clI('حقائب نسائية:handbag:👜,ساعات نسائية:women-watch:⌚,مجوهرات:jewelry:💍,قبعات نسائية:women-hat:👒,محافظ نسائية:women-wallet:👛,شالات وأوشحة:scarf:🧣')],
-  ['لانجري وملابس منزلية',0,clI('بيجامات:pajama:🛌,قمصان نوم:nightgown:👗,ملابس داخلية نسائية:women-underwear:👙,جوارب نسائية:women-socks:🧦')],
-  ['الجمال',2,clI('ماكياج:makeup:💄,العناية بالبشرة:skincare:🧴,العناية بالشعر:haircare:💇,عطور نسائية:women-perfume:🌸')]],
- 'أطفال':[
-  ['ملابس الأطفال',0,clI('أطقم أطفال:kids-set:👕,فساتين بناتي:girls-dress:👗,تي شيرتات أطفال:kids-tshirt:👕,بنطلونات أطفال:kids-pants:👖,جاكيتات أطفال:kids-jacket:🧥,ملابس حديثي الولادة:newborn:👶')],
-  ['أحذية وحقائب',1,clI('أحذية أطفال:kids-shoes:👟,حقائب مدرسية:school-bag:🎒')],
-  ['رعاية الأم والطفل',3,clI('حفاضات ومناديل:diapers:🧻,رضاعة وتغذية:feeding:🍼,استحمام ونظافة:baby-bath:🛁,عربات ومقاعد:stroller:🛒')],
-  ['ألعاب',3,clI('ألعاب تعليمية:edu-toys:🧩,دمى:dolls:🪆,سيارات أطفال:toy-cars:🚗,ألعاب قطيفة:plush:🧸')]],
- 'رياضي':[
-  ['أحذية رياضية',1,clI('أحذية جري:running:👟,أحذية كرة قدم:football-shoes:⚽,أحذية كرة سلة:basket-shoes:🏀')],
-  ['ملابس رياضية',0,clI('أطقم رياضية:tracksuit:🎽,قمصان رياضية:sport-shirt:👕,شورتات رياضية:sport-shorts:🩳,ليغنز رياضي:leggings:👖')]]
-};
-const CL_TYPES=[...new Set([].concat(...Object.values(CL_TREE).map(g=>[].concat(...g.map(x=>x[2].map(i=>i[0]))))))];
-CL_OPTS.push(...CL_TYPES);
-let clAud='رجالي',clGroup=0,clPick=null;
-function clIs(x,p){
- if(p.aud&&x.category!==p.aud)return false;
- if(p.type)return x.item_type===p.type;
- const g=CL_TREE[p.aud][p.g];
- return x.item_type?g[2].some(i=>i[0]===x.item_type):x.cat===CL_SUB[g[1]];
-}
-function clSet(a,g){if(a!==null)clAud=a;clGroup=g;renderClothShow();}
-function clGo(n){clPick={aud:clAud,g:clGroup,type:n<0?null:CL_TREE[clAud][clGroup][2][n][0]};pickSub('clothes',-1,true);document.getElementById('sec_clothes').scrollIntoView({behavior:'smooth'});}
-function renderClothShow(){
- const el=document.getElementById('clothShow');if(!el)return;
- const g=CL_TREE[clAud][clGroup];
- el.innerHTML='<div class="cltabs">'+Object.keys(CL_TREE).map(a=>'<button class="'+(a===clAud?'on':'')+'" onclick="clSet(\''+a+'\',0)">'+esc(tr(a))+'</button>').join('')+'</div>'
- +'<div class="clbody"><div class="clside">'+CL_TREE[clAud].map((x,i)=>'<button class="'+(i===clGroup?'on':'')+'" onclick="clSet(null,'+i+')">'+x[0]+'</button>').join('')+'</div>'
- +'<div class="clgrid"><button onclick="clGo(-1)"><span>▦</span><b>عرض الكل</b></button>'
- +g[2].map((i,n)=>'<button onclick="clGo('+n+')"><span><i>'+i[2]+'</i><img src="/fashion/'+i[1]+'.png" alt="" onload="this.parentNode.classList.add(\'has\')" onerror="this.remove()"></span><b>'+i[0]+'</b></button>').join('')+'</div></div>';
-}
 function subMenu(s){
  if(!s.subs)return '';
  const k=s.key,go=i=>'onclick="pickSub(\''+k+'\','+i+')"';
- return '<div class="submenu"><button class="suball" '+go(-1)+'>'+esc(tr(s.allLabel))+'</button>'+s.subs.map((c,i)=>'<button class="subrow" '+go(i)+'><span class="subic" style="background:'+c[1]+'">'+ico(SUB_IC[c[2]])+'</span><b>'+esc(tr(c[0]))+'</b></button>').join('')+(k==='cars'?'<div id="carShow"></div>':k==='clothes'?'<div id="clothShow"></div>':'')+'</div><button class="chip subback" onclick="pickSub(\''+k+'\',null)">› '+esc(tr('كل الأقسام الفرعية'))+'</button>';
+ return '<div class="submenu"><button class="suball" '+go(-1)+'>'+esc(tr(s.allLabel))+'</button>'+s.subs.map((c,i)=>'<button class="subrow" '+go(i)+'><span class="subic" style="background:'+c[1]+'">'+ico(SUB_IC[c[2]])+'</span><b>'+esc(tr(c[0]))+'</b></button>').join('')+(k==='cars'?'<div id="carShow"></div>':'')+'</div><button class="chip subback" onclick="pickSub(\''+k+'\',null)">› '+esc(tr('كل الأقسام الفرعية'))+'</button>';
 }
-function pickSub(k,i,keep){if(!keep&&k==='cars')carPick=null;if(!keep&&k==='clothes')clPick=null;subSel[k]=i===null?null:i<0?'':SECTIONS[k].subs[i][0];document.getElementById('search').value='';document.getElementById('category').value='';render();}
+function pickSub(k,i,keep){if(!keep&&k==='cars')carPick=null;subSel[k]=i===null?null:i<0?'':SECTIONS[k].subs[i][0];document.getElementById('search').value='';document.getElementById('category').value='';render();}
 function sectionHtml(s){
  const k=s.key;
  return '<section id="sec_'+k+'" style="display:none">'
@@ -1279,8 +1229,8 @@ function renderSection(k){
  const fcode=(k===focusSec)?focusCode:'';
  const sel=subSel[k];
  document.getElementById('sec_'+k).classList.toggle('menu',!!s.subs&&sel==null&&!q&&!hv&&!fcode&&!favOnly);
- if(k==='cars')renderCarShow();if(k==='clothes')renderClothShow();
- let data=list.filter(x=>(k!=='cars'||!carPick||carIs(x,carPick))&&(k!=='clothes'||!clPick||clIs(x,clPick))&&(!sel||x.cat===sel)&&(!q||s.searchIn.map(f=>x[f]||'').join(' ').toLowerCase().includes(q))&&(!hv||String(x[s.hero.field]).trim()===hv)&&(!chipVal[k]||x[s.chips.field]===chipVal[k])&&curMatch(x)&&cityMatch(k,x)&&(admin||CLOSED.indexOf(x.status)===-1||x.id===fcode)&&(!favOnly||favs.has(k+'/'+x.id)));
+ if(k==='cars')renderCarShow();
+ let data=list.filter(x=>(k!=='cars'||!carPick||carIs(x,carPick))&&(!sel||x.cat===sel)&&(!q||s.searchIn.map(f=>x[f]||'').join(' ').toLowerCase().includes(q))&&(!hv||String(x[s.hero.field]).trim()===hv)&&(!chipVal[k]||x[s.chips.field]===chipVal[k])&&curMatch(x)&&cityMatch(k,x)&&(admin||CLOSED.indexOf(x.status)===-1||x.id===fcode)&&(!favOnly||favs.has(k+'/'+x.id)));
  let n=0,sorted=false;
  s.filters.forEach(f=>{
   const id='f_'+k+'_'+f.id;
@@ -1308,7 +1258,7 @@ function renderSection(k){
  const el=document.getElementById('list_'+k);
  if(!data.length){el.className='grid';el.innerHTML='<div class="empty">'+esc(tr(favOnly?'لا توجد إعلانات في المفضلة':'لا توجد نتائج مطابقة حالياً.'))+'</div>';return;}
  el.className='grid';
- const sig=[k==='cars'?String(carPick):k==='clothes'?JSON.stringify(clPick):'',q,hv,chipVal[k],curFilter,cityFilter,favOnly,...[...document.querySelectorAll('[id^="f_'+k+'_"]')].map(e=>e.value)].join('|');
+ const sig=[k==='cars'?String(carPick):'',q,hv,chipVal[k],curFilter,cityFilter,favOnly,...[...document.querySelectorAll('[id^="f_'+k+'_"]')].map(e=>e.value)].join('|');
   if(pageSig[k]!==sig){pageSig[k]=sig;pageN[k]=PAGE;}
   const shown=pageN[k];
   el.innerHTML=data.slice(0,shown).map(x=>cardHtml(s,x)).join('')+(data.length>shown?'<button type="button" class="chip" style="grid-column:1/-1;justify-self:center;font-weight:700" onclick="showMore(\''+k+'\')">'+esc(LANG==='tr'?'Daha fazla göster':LANG==='en'?'Show more':'عرض المزيد')+' ('+(data.length-shown)+')</button>':'');
@@ -1469,7 +1419,7 @@ function fillHeroSelect(){
 }
 function switchTab(k,keepHash){
  section=k;view='section';
- if(!keepHash){subSel[k]=null;if(k==='cars')carPick=null;if(k==='clothes')clPick=null;}
+ if(!keepHash){subSel[k]=null;if(k==='cars')carPick=null;}
  try{document.title=tr(SECTIONS[k].title)+' | AL-ASSI GATE';}catch(e){}
  if(!keepHash){focusCode='';focusSec='';}
  const s=SECTIONS[k];
@@ -2994,14 +2944,6 @@ main.wrap section{margin-top:0;padding-top:4px}
 .cbrands{display:grid;grid-auto-flow:column;grid-auto-columns:110px;gap:10px;overflow-x:auto;padding-bottom:6px}
 .cbrands.all{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
 .cbrands .ctile{min-height:110px}.cart{display:flex;justify-content:center;align-items:center;width:100%;height:62px}.cart img,.cen img{display:none;max-width:90%;max-height:100%;object-fit:contain}.has img{display:block}.has svg,.has i{display:none}.cen i{font-style:normal}.cen{height:44px;display:flex;align-items:center;font-weight:800;font-size:13px;text-align:center}
-.cltabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}.cltabs button{flex:none;padding:7px 18px;border-radius:30px;border:1px solid #f27a1a;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}.cltabs .on{background:#f27a1a;color:#fff}
-#clothShow{margin-top:8px;min-width:0}.clbody{display:flex;gap:8px;align-items:flex-start;margin-top:6px}
-.clside{width:92px;flex:none;display:flex;flex-direction:column;gap:5px}.clside button{border:0;border-inline-start:4px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:12px;font-weight:700;padding:14px 6px;cursor:pointer}.clside .on{color:#f27a1a;border-color:#f27a1a}
-.clgrid{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}.clgrid button{background:none;border:0;padding:0;color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px}
-.clgrid span{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:5/6;background:#fff;color:#f27a1a;border:1px solid var(--line);border-radius:14px;font-size:34px;overflow:hidden}.clgrid i{font-style:normal}.clgrid img{display:none;width:100%;height:100%;object-fit:contain}.clgrid .has i{display:none}.clgrid b{font-size:11px;font-weight:500;text-align:center}
-#clothShow .cltabs button{display:block;width:auto;padding:7px 18px;font-size:14px;border-color:#f27a1a;border-radius:30px;text-align:center}#clothShow .cltabs .on{background:#f27a1a;color:#fff}
-#clothShow .clside button{display:block;width:100%;gap:0;padding:14px 6px;font-size:12px;border:0;border-radius:6px;border-inline-start:4px solid var(--line);text-align:start}#clothShow .clside .on{border-color:#f27a1a}
-#clothShow .clgrid button{flex-direction:column;justify-content:flex-start;gap:5px;width:100%;padding:0;background:none;border:0;border-radius:0;text-align:center}
 #app section.menu>:not(.submenu){display:none!important}
 .submenu,.subback{display:none}section.menu>.submenu{display:flex;flex-direction:column;gap:10px;margin:14px 0}
 section:not(.menu)>.subback{display:inline-block;margin:8px 0}
