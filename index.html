@@ -1215,6 +1215,41 @@ function mainImg(i){
 }
 
 /* ---------- تحميل وعرض البيانات ---------- */
+const SOC=[['fb_url','رابط فيسبوك','فيسبوك','https://facebook.com/...',/^https:\/\/([\w-]+\.)*(facebook\.com|fb\.com|fb\.watch)\//i],
+ ['tg_url','رابط تلغرام','تلغرام','https://t.me/...',/^https:\/\/(t\.me|telegram\.me)\//i]];
+function socHtml(x){
+ const h=SOC.filter(a=>a[4].test(x[a[0]]||'')).map(a=>'<a href="'+esc(x[a[0]])+'" target="_blank" rel="noopener">'+esc(tr(a[2]))+'</a>').join('');
+ return h?'<div class="sec">'+h+'</div>':'';
+}
+let detShared=false;
+function openDet(id){
+ const x=(DATA.estate||[]).find(a=>a.id===id);if(!x)return;
+ closeDet(true);
+ const d=document.createElement('div');d.id='det';
+ const rows=[['رقم الإعلان',x.id],['النوع',x.type],['الحالة',x.status],['بيع أو إيجار',x.deal],['المدينة',x.city],['المنطقة',x.district],['المساحة',x.size],['عدد الغرف',x.rooms],['نوع الملكية',x.ownership]]
+  .filter(r=>r[1]).map(r=>'<tr><th>'+esc(tr(r[0]))+'</th><td>'+esc(tr(r[1]))+'</td></tr>').join('');
+ const q="'estate','"+esc(x.id)+"'";
+ d.innerHTML='<div class="dt-top"><button onclick="closeDet()">✕</button><b>'+esc(x.title)+'</b></div><div class="dt-body">'
+  +(x.images.length?'<img class="dt-main" src="'+esc(x.images[0])+'" alt="" onclick="openLb('+q+');document.getElementById(\'lbModal\').style.zIndex=130">':'')
+  +(x.images.length>1?'<div class="dt-th">'+x.images.map(u=>'<img src="'+esc(thumbUrl(u))+'" data-u="'+esc(u)+'" alt="">').join('')+'</div>':'')
+  +'<div class="dt-price">'+esc(priceText(x))+'</div><table>'+rows+'</table>'
+  +(x.description?'<h3>'+esc(tr('التفاصيل'))+'</h3><p>'+esc(x.description)+'</p>':'')
+  +(/^https?:\/\//.test(x.map_url)?'<p><a href="'+esc(x.map_url)+'" target="_blank" rel="noopener">📍 '+esc(tr('الخريطة'))+'</a></p>':'')
+  +socHtml(x)
+  +'<p class="muted">⚠️ '+esc(tr('لا تدفع قبل المعاينة والتأكد من الإعلان.'))+'</p>'
+  +'<div class="sec"><button onclick="shareItem('+q+')">'+esc(tr('مشاركة'))+'</button><button onclick="closeDet();reportAd('+q+')">🚩 '+esc(tr('إبلاغ'))+'</button></div></div>'
+  +'<button class="dt-wa" onclick="logEv(\'whatsapp\','+q+');adContact('+q+')">'+esc(tr('تواصل بخصوص الإعلان'))+'</button>';
+ d.addEventListener('click',e=>{const u=e.target.dataset&&e.target.dataset.u;if(u){const m=d.querySelector('.dt-main');m.src=u;}});
+ document.body.appendChild(d);document.body.style.overflow='hidden';
+ history.pushState({det:1},'');
+}
+function closeDet(keep){
+ const d=document.getElementById('det');if(!d)return;
+ d.remove();document.body.style.overflow='';
+ if(!keep&&history.state&&history.state.det)history.back();
+}
+window.addEventListener('popstate',()=>closeDet(true));
+(function(){const st=document.createElement('style');st.textContent='#det{position:fixed;inset:0;z-index:95;background:var(--bg);color:var(--ink);overflow:auto}#det .dt-top{position:sticky;top:0;display:flex;gap:10px;align-items:center;background:var(--green);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px}#det .dt-top button{background:none;border:0;color:inherit;font-size:20px}#det .dt-body{max-width:720px;margin:auto;padding:12px 14px 90px}#det .dt-main{width:100%;max-height:60vh;object-fit:contain;background:#000;border-radius:12px}#det .dt-th{display:flex;gap:6px;overflow-x:auto;margin-top:6px}#det .dt-th img{width:72px;height:56px;object-fit:cover;border-radius:8px;flex:none}#det .dt-price{font-size:22px;font-weight:800;margin:12px 0}#det table{width:100%;border-collapse:collapse;background:var(--card)}#det th,#det td{border-bottom:1px solid var(--line);padding:9px;text-align:start}#det p{white-space:pre-line}#det .dt-wa{position:fixed;bottom:0;left:0;right:0;border:0;background:var(--green);color:#fff;font:inherit;font-weight:800;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px))}';document.head.appendChild(st);})();
 function fromRow(s,r){
  const o={_dbId:r.id,id:String(r.code||r.id).replace(/[^\w\-\u0600-\u06FF]/g,'')};
  s.fields.forEach(f=>{
@@ -1226,6 +1261,7 @@ function fromRow(s,r){
  if(!imgs.length&&r.image_url)imgs=[r.image_url];
  o.images=imgs;
  if(s.defCat&&!o.cat)o.cat=s.defCat(o);
+ o.fb_url=r.fb_url||'';o.tg_url=r.tg_url||'';
  o._warn=r.warn||'';
   o._at=r.created_at||'';
  return o;
@@ -1240,6 +1276,7 @@ async function loadSection(k){
  DATA[k]=(data||[]).map(r=>fromRow(s,r));
  fillCitySel();
  renderSection(k);
+ if(k==='estate'&&focusSec==='estate'&&focusCode&&!detShared){detShared=true;openDet(focusCode);}
 }
 function cardHtml(s,x){
  const k=s.key,id=esc(x.id);
@@ -1255,17 +1292,17 @@ function cardHtml(s,x){
  const c=evCount[k+'/'+x.id];
  const adm=admin?'<div class="sec"><button onclick="editItem(\''+k+'\',\''+id+'\')">تعديل</button><button onclick="dupItem(\''+k+'\',\''+id+'\')">نسخ</button><button class="danger" onclick="delItem(\''+k+'\',\''+id+'\')">حذف</button></div>'
   +(c?'<div class="cnt">واتساب '+c.whatsapp+' • اتصال '+c.call+' • مشاركة '+c.share+'</div>':''):'';
- return '<article class="item'+(closed?' closed':'')+(x.id===focusCode&&k===focusSec?' focus':'')+'" id="card_'+k+'_'+id+'"><div class="photo"'+(first?' onclick="openLb(\''+k+'\',\''+id+'\')"':'')+'>'
+ return '<article class="item'+(closed?' closed':'')+(x.id===focusCode&&k===focusSec?' focus':'')+'" id="card_'+k+'_'+id+'"><div class="photo"'+(k==='estate'?' onclick="openDet(\''+id+'\')"':first?' onclick="openLb(\''+k+'\',\''+id+'\')"':'')+'>'
   +(first?'<img src="'+esc(thumbUrl(first))+'" data-full="'+esc(first)+'" alt="'+esc(x.title)+'" loading="lazy" decoding="async" width="600" height="400" onerror="if(this.src!==this.dataset.full)this.src=this.dataset.full;else this.style.display=\'none\'">':'')
   +'<span class="tag">'+esc(s.tag(x))+'</span>'
   +(x.featured?'<span class="feat">⭐ '+esc(tr('مميز'))+'</span>':'')
   +(x.images.length>1?'<span class="pcount">'+x.images.length+' '+esc(tr('صور'))+'</span>':'')+'</div>'
-  +'<div class="itembody"><div class="code">'+esc(x.id)+' • '+esc(tr(x.status))+'</div><h3>'+esc(x.title)+'</h3>'
+  +'<div class="itembody"><div class="code">'+esc(x.id)+' • '+esc(tr(x.status))+'</div><h3'+(k==='estate'?' style="cursor:pointer" onclick="openDet(\''+id+'\')"':'')+'>'+esc(x.title)+'</h3>'
   +(x._warn?'<div style="background:#fff3cd;color:#7a4b00;border:1px solid #f0d58a;border-radius:10px;padding:7px 10px;margin:6px 0;font-size:13px;font-weight:700">⚠️ '+esc(x._warn)+'</div>':'')
   +'<div class="details">'+det+'</div>'
   +'<div class="price">'+esc(priceText(x))+'</div>'
   +'<div class="muted">'+esc(x.description||'')+'</div>'
-  +'<div class="actions" style="margin-top:13px">'+wa+'</div>'
+  +'<div class="actions" style="margin-top:13px">'+wa+'</div>'+socHtml(x)
   +'<div class="muted" style="font-size:11px;margin-top:6px">⚠️ '+esc(tr('لا تدفع قبل المعاينة والتأكد من الإعلان.'))+'</div>'
   +'<div class="sec">'+call+map+'<button onclick="reportAd(\''+k+'\',\''+id+'\')">🚩 '+esc(tr('إبلاغ'))+'</button><button onclick="shareItem(\''+k+'\',\''+id+'\')">'+esc(tr('مشاركة'))+'</button><button class="fav'+(isFav?' on':'')+'" onclick="toggleFav(\''+k+'\',\''+id+'\')" aria-label="'+esc(tr('المفضلة'))+'">'+(isFav?'♥':'♡')+'</button></div>'
   +postTime(x._at)+adm+'</div></article>';
@@ -1367,7 +1404,9 @@ function openForm(k,item,asNew){
  formSec=k;formOld=asNew?null:(item||null);pendingUploads=[];
  formImages=item?item.images.slice():[];
  document.getElementById('formTitle').textContent=asNew?'نسخ كإعلان جديد':(item?'تعديل '+item.id:s.addTitle);
- document.getElementById('formFields').innerHTML=s.fields.map(fieldHtml).join('');
+ document.getElementById('formFields').innerHTML=s.fields.map(fieldHtml).join('')
+  +(admin?SOC.map(a=>'<div class="field full"><label>'+a[1]+' (اختياري)</label><input type="url" dir="ltr" id="ff_'+a[0]+'" placeholder="'+a[3]+'"></div>').join(''):'');
+ if(admin)SOC.forEach(a=>{document.getElementById('ff_'+a[0]).value=(item&&item[a[0]])||'';});
  s.fields.forEach(f=>{
   if(f.type==='photos')return;
   const el=document.getElementById('ff_'+f.col);
@@ -1415,6 +1454,9 @@ async function saveItem(e){
   payload[f.col]=val('ff_'+f.col);
   if(f.col==='price'&&/^[\d.,٬\s]+$/.test(payload.price))payload.price=payload.price.replace(/[.,٬\s](?=\d{3}(\D|$))/g,'').replace(/[,٫]/g,'.');
  });
+ if(admin)for(const a of SOC){const v=document.getElementById('ff_'+a[0]).value.trim();
+  if(v&&!a[4].test(v)){btn.disabled=false;alert(a[1]+' غير صحيح');return;}
+  if(v||(formOld&&formOld[a[0]]))payload[a[0]]=v||null;}
  payload.images=formImages.slice();
  payload.image_url=formImages[0]||null;
  if(!admin){delete payload.featured;delete payload.verified;}
