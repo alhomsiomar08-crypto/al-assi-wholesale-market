@@ -2559,7 +2559,7 @@ if('serviceWorker' in navigator){
    +'<div class="mv-off"><button type="button" id="mvDl">📥 حمّل الخريطة للاستخدام دون إنترنت</button><button type="button" id="mvHome">🎯 مركز حمص</button><span id="mvOff"></span></div><div class="mv-chips" id="mvChips"><button data-d="" class="on">الكل</button><button data-d="بيع">للبيع</button><button data-d="إيجار">للإيجار</button></div></div>'
    +'<div id="mvMap"><div id="mvSheet"></div><div id="mvPick"><div>اضغط على الخريطة لتحديد موقع العقار</div><button class="primary" id="mvPickOk">تأكيد الموقع</button><button id="mvPickNo">إلغاء</button></div></div>';
   document.body.appendChild(view);
-  $('mvClose').onclick=close;$('mvHome').onclick=()=>{if(map)map.flyTo({center:HOMS,zoom:13});};$('mvDl').onclick=download;
+  $('mvClose').onclick=close;$('mvHome').onclick=()=>{if(map)map.flyTo({center:HOMS,zoom:14});};$('mvDl').onclick=download;
   $('mvChips').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;dealF=b.dataset.d;[...$('mvChips').children].forEach(x=>x.classList.toggle('on',x===b));draw();if(curSel)chooseArea(curSel.name,curSel.ll,curSel.r,true);};
   $('mvForm').onsubmit=e=>{e.preventDefault();search($('mvQ').value.trim());};
   $('mvDist').onchange=function(){if(this.value)chooseArea(this.value,null,0);};
@@ -2590,13 +2590,30 @@ if('serviceWorker' in navigator){
    map.setPaintProperty(l.id,'text-halo-width',1.8);
   });
  }
+ function sharpenMap(){ /* أسماء أكبر وأوضح على الخريطة */
+   const big=v=>{
+    if(typeof v==='number')return v*1.2;
+    if(v&&v.stops)return Object.assign({},v,{stops:v.stops.map(a=>[a[0],big(a[1])])});
+    if(Array.isArray(v)&&(v[0]==='interpolate'||v[0]==='step'))return v.map((a,i)=>(v[0]==='interpolate'?i>3&&i%2===0:i>=2&&i%2===0)?big(a):a);
+    return v;
+   };
+   map.getStyle().layers.forEach(l=>{
+    if(l.type!=='symbol'||!(l.layout&&l.layout['text-field']))return;
+    try{
+     map.setLayoutProperty(l.id,'text-size',big(l.layout['text-size']||16));
+     map.setPaintProperty(l.id,'text-halo-color','#ffffff');
+     map.setPaintProperty(l.id,'text-halo-width',1.6);
+     map.setPaintProperty(l.id,'text-color','#17221f');
+    }catch(e){console.warn(e);}
+   });
+  }
  async function initMap(){
   const style=await mapStyle();
-  map=new maplibregl.Map({container:'mvMap',style:style,center:HOMS,zoom:13,maxZoom:19,maxBounds:BOUNDS,attributionControl:true});
+  map=new maplibregl.Map({container:'mvMap',style:style,center:HOMS,zoom:14,maxZoom:19,maxBounds:BOUNDS,attributionControl:true});
   map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
   map.addControl(new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:false,showUserLocation:true}),'top-right');
   map.on('load',()=>{
-   clearLabels();
+   clearLabels(); sharpenMap();
    Object.values(L).forEach(l=>{
     map.addSource('s-'+l.id,{type:'geojson',data:fc(l),cluster:true,clusterRadius:45,clusterMaxZoom:15});
     map.addLayer({id:'c-'+l.id,type:'circle',source:'s-'+l.id,filter:['has','point_count'],paint:{'circle-color':l.color,'circle-radius':['step',['get','point_count'],16,10,20,50,26],'circle-stroke-width':2,'circle-stroke-color':'#d5bd8a'}});
@@ -3169,6 +3186,63 @@ show();const bar=document.querySelector('.cbar');if(bar)bar.appendChild(b);})();
    const p=document.createElement('div');p.className='muted';p.dir='ltr';p.style.whiteSpace='pre-wrap';p.textContent=cache[key];b.replaceWith(p);
   }catch(err){console.error(err);b.disabled=false;}
  });
+})();
+</script>
+<style id="polish">
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (max-width:600px){
+header.top{flex-wrap:wrap;row-gap:10px}
+header.top .vdiv{display:none}
+header.top .brand{flex:1 1 100%;justify-content:center}
+header.top .brand strong{font-size:22px;white-space:nowrap}
+header.top .brand small{font-size:12px;letter-spacing:0}
+header.top .hl{width:100%;display:flex;flex-direction:row;align-items:stretch;gap:8px}
+header.top .hl>*{width:auto;min-width:0;min-height:44px;margin:0}
+header.top .reqbtn{flex:1.6}
+header.top .hl .cityw{flex:1}
+header.top .cityw select{width:100%}
+header.top .cityw,header.top .cityw *{white-space:nowrap;font-size:13px}
+.cbar{flex-wrap:wrap;gap:8px}
+.cbar .pill{flex:1 1 40%;justify-content:center;min-height:44px}
+#socialTop:empty{display:none}
+#extraSec .igrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
+#extraSec .icard{padding:12px 4px;border-radius:16px;font-size:12px}
+#extraSec .icard small{display:none}
+.infosec{margin-top:12px;padding-top:22px;padding-bottom:24px}
+}
+</style>
+<style id="polish2">
+html #aiFab{width:52px;height:52px;padding:0;border-radius:50%;font-size:22px}
+#extraSec .igrid:not(.all) .icard:nth-child(n+7){display:none}
+#extraMore{display:block;margin:14px auto 0;min-height:44px;padding:8px 26px;border-radius:24px;border:1.5px solid var(--gold);background:none;color:var(--gold);font:700 14px inherit;font-family:inherit;cursor:pointer}
+#extraSec .iico svg{width:22px;height:22px}
+#aiChips{display:flex;gap:6px;overflow-x:auto;padding:6px 8px;flex:none}
+#aiChips button{flex:none;border:1px solid #173d34;background:#fff;color:#173d34;border-radius:16px;padding:7px 12px;font:13px inherit;font-family:inherit;cursor:pointer}
+</style>
+<script>
+(function(){
+ const P={'المحلات':'M4 9l1-5h14l1 5M5 9v11h14V9M10 20v-6h4v6','مدرس':'M2 9l10-5 10 5-10 5zM6 11v6c3 3 9 3 12 0v-6','تقييم':'M3 12V4h8l10 10-8 8zM8 8h.01','مع غيرك':'M3 4h2l3 12h10l3-8H6M9 20h.01M18 20h.01','أجّرلي':'M14 6a4 4 0 0 0-5 5l-6 6 4 4 6-6a4 4 0 0 0 5-5l-3 3-4-4z','مناقصات':'M6 3h9l4 4v14H6zM9 11h7M9 15h7','بيتك':'M3 11l9-8 9 8M5 10v11h14V10M10 21v-6h4v6','تصوير':'M3 8h4l2-3h6l2 3h4v12H3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8','شريك':'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M17 11a3 3 0 1 0 0-6M3 20c0-7 12-7 12 0M17 14c3 0 4 3 4 6','النقل':'M5 4h14v13H5zM5 11h14M8 20v-3M16 20v-3','مفقودات':'M14 10a5 5 0 1 0-4 4l1 1h2v2h2v3h5v-4z','مواد البناء':'M3 5h18v14H3zM3 12h18M9 5v7M15 12v7','المستعمل':'M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5','فعاليات':'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5','خريطة':'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15'};
+ const sec=document.getElementById('extraSec');
+ if(sec){
+  sec.querySelectorAll('.icard').forEach(c=>{
+   const k=Object.keys(P).find(k=>c.textContent.includes(k)),i=c.querySelector('.iico');
+   if(k&&i)i.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#e1cf9f"><path d="'+P[k]+'"/></svg>';
+  });
+  const g=sec.querySelector('.igrid'),b=document.createElement('button');
+  b.id='extraMore';b.type='button';b.textContent='عرض كل الخدمات';
+  b.onclick=()=>{const a=g.classList.toggle('all');b.textContent=a?'عرض أقل':'عرض كل الخدمات';};
+  g.after(b);
+ }
+ const fab=document.getElementById('aiFab'),form=document.getElementById('aiForm'),inp=document.getElementById('aiIn');
+ if(fab){fab.textContent='✨';fab.setAttribute('aria-label','AL-ASSI AI');}
+ if(form&&inp){
+  const row=document.createElement('div');row.id='aiChips';
+  ['بدي شقة للإيجار','بدي سيارة للبيع','في شي أرخص؟','بدي صاحب مهنة'].forEach(t=>{
+   const b=document.createElement('button');b.type='button';b.textContent=t;
+   b.onclick=()=>{inp.value=t;form.requestSubmit();};row.appendChild(b);
+  });
+  form.before(row);
+ }
 })();
 </script>
 </body>
