@@ -2331,19 +2331,27 @@ if('serviceWorker' in navigator){
  }
  function auth(){
   const b=$('advBody');
-  const tabs='<div><button class="advs'+(mode==='login'?' p':'')+'" data-m="login">دخول</button><button class="advs'+(mode==='reg'?' p':'')+'" data-m="reg">حساب جديد</button></div>';
+  const h2=b.parentNode.querySelector('h2'),kind=window.AFF_KIND;
+  if(mode!=='reset'&&!kind){h2.textContent='حسابي';say('');
+   const card=(k,t,d)=>'<button class="advs" data-k="'+k+'" style="display:block;width:100%;padding:20px;margin:10px 0"><b style="font-size:1.2em">'+t+'</b><br>'+d+'</button>';
+   b.innerHTML=card('advertiser','📢 أنا معلن','أنشر إعلاناتي وأديرها')+card('affiliate','🤝 أنا مسوق','أشارك الروابط وآخذ عمولة');
+   b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{window.AFF_KIND=x.dataset.k;mode='login';auth();});return;}
+  const who=kind==='affiliate'?'المسوق':'المعلن';
+  h2.textContent=kind?'حساب '+who:'حسابي';
+  const tabs=(kind?'<button class="advs" id="a_back">→ رجوع للاختيار</button>':'')+'<div><button class="advs'+(mode==='login'?' p':'')+'" data-m="login">دخول</button><button class="advs'+(mode==='reg'?' p':'')+'" data-m="reg">حساب جديد</button></div>';
   let h=tabs;
   if(mode==='login')h+=fld('a_mail','البريد الإلكتروني','email')+fld('a_pass','كلمة المرور','password')+'<button class="advs p" id="a_go">دخول</button><button class="advs" data-m="forgot">نسيت كلمة المرور؟</button>';
-  if(mode==='reg')h+='<label>نوع الحساب *</label><select id="a_type" style="width:100%;padding:9px"><option value="">اختر...</option><option value="advertiser">معلن: أنشر إعلانات</option><option value="affiliate">مسوق: أسوّق بعمولة</option></select>'+fld('a_name','الاسم *')+fld('a_phone','رقم الهاتف / واتساب *','tel')+fld('a_mail','البريد الإلكتروني *','email')+fld('a_pass','كلمة المرور (8 أحرف على الأقل) *','password')+'<button class="advs p" id="a_go">إنشاء الحساب</button>';
+  if(mode==='reg')h+='<input type="hidden" id="a_type" value="'+kind+'">'+fld('a_name','الاسم *')+fld('a_phone','رقم الهاتف / واتساب *','tel')+fld('a_mail','البريد الإلكتروني *','email')+fld('a_pass','كلمة المرور (8 أحرف على الأقل) *','password')+'<button class="advs p" id="a_go">إنشاء الحساب</button>';
   if(mode==='forgot')h+=fld('a_mail','البريد الإلكتروني','email')+'<button class="advs p" id="a_go">إرسال رابط الاستعادة</button>';
   if(mode==='reset')h='<div class="advh">كلمة مرور جديدة</div>'+fld('a_pass','كلمة المرور الجديدة (8 أحرف على الأقل)','password')+'<button class="advs p" id="a_go">حفظ</button>';
   b.innerHTML=h;
+  if($('a_back'))$('a_back').onclick=()=>{window.AFF_KIND=null;mode='login';auth();};
   b.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{mode=x.dataset.m;auth();});
   $('a_go').onclick=async function(){
    const g=id=>($(id)&&$(id).value||'').trim();
    this.disabled=true;say('');
    try{
-    if(mode==='login'){try{localStorage.removeItem('advLast');}catch(e){}const {error}=await db.auth.signInWithPassword({email:g('a_mail'),password:g('a_pass')});if(error)say('بيانات الدخول غير صحيحة');else{flash='تم تسجيل الدخول بنجاح';route();}}
+    if(mode==='login'){try{localStorage.removeItem('advLast');}catch(e){}const {data,error}=await db.auth.signInWithPassword({email:g('a_mail'),password:g('a_pass')});if(error)say('بيانات الدخول غير صحيحة');else if((data.user.user_metadata?.account_type==='affiliate')!==(kind==='affiliate')){await db.auth.signOut();say(kind==='affiliate'?'هذا حساب معلن. ارجع واختر «أنا معلن».':'هذا حساب مسوق. ارجع واختر «أنا مسوق».');this.disabled=false;}else{flash='تم تسجيل الدخول بنجاح';route();}}
     else if(mode==='reg'){
      if(g('a_name').length<2||g('a_phone').replace(/\D/g,'').length<6||g('a_pass').length<8){say('أكمل الاسم والهاتف وكلمة مرور من 8 أحرف على الأقل');}
      else if(!g('a_type')){say('اختر نوع الحساب: معلن أو مسوق');}
@@ -2361,6 +2369,7 @@ if('serviceWorker' in navigator){
  async function dash(u){
   const b=$('advBody');b.innerHTML='جارٍ التحميل…';
   document.getElementById('afAllow')?.remove();
+  b.parentNode.querySelector('h2').textContent='حسابي';
   if(window.AFF&&await window.AFF.dash(u,b))return;
   const pr=await db.from('profiles').select('*').eq('id',u.id).maybeSingle();
   const p=pr.data||{};
