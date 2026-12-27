@@ -2295,7 +2295,7 @@ if('serviceWorker' in navigator){
  };
 })();
 </script>
-<script>function authErr(e){const c=e.code||'',t=e.message||'';if(c==='invalid_credentials')return 'البريد أو كلمة المرور غير صحيحة';if(/rate_limit/.test(c)||/rate limit|security purposes/i.test(t))return 'تم إرسال رسائل كثيرة. انتظر ساعة ثم حاول مرة واحدة.';if(c==='email_address_not_authorized'||/not authorized/i.test(t))return 'خدمة البريد غير مفعلة لهذا العنوان بعد. تواصل مع الإدارة.';if(c==='user_already_exists')return 'هذا البريد مسجل من قبل';return 'حدث خطأ: '+t;}</script>
+<script>function authErr(e){const c=e.code||'',t=e.message||'';if(c==='invalid_credentials')return 'البريد أو كلمة المرور غير صحيحة';const w=t.match(/after (\d+) seconds?/i);if(w)return 'انتظر '+w[1]+' ثانية ثم حاول مرة أخرى.';if(c==='over_email_send_rate_limit'||/email rate limit/i.test(t))return 'وصل الموقع للحد الأقصى من رسائل البريد حالياً. حاول بعد ساعة، أو تواصل مع الإدارة.';if(c==='over_request_rate_limit'||/rate limit/i.test(t))return 'محاولات كثيرة. انتظر بضع دقائق ثم حاول.';if(c==='email_address_not_authorized'||/not authorized/i.test(t))return 'خدمة البريد غير مفعلة لهذا العنوان بعد. تواصل مع الإدارة.';if(c==='user_already_exists')return 'هذا البريد مسجل من قبل';return 'حدث خطأ: '+t;}</script>
 <script>
 /* ===== حسابات المعلنين: مخفية إلا مع #adv (للاختبار) ===== */
 (function(){
@@ -2403,6 +2403,9 @@ if('serviceWorker' in navigator){
   const b=$('advBody');b.innerHTML='جارٍ التحميل…';
   const lists=await Promise.all(ORDER.map(k=>db.from(SECTIONS[k].table).select('*').eq('review_status','pending')));
   const pr=await db.from('profiles').select('*').order('created_at',{ascending:false});
+   const af=await db.from('affiliates').select('*').order('created_at',{ascending:false});
+   const AF=(af&&af.data)||[],isAf=new Set(AF.map(x=>x.user_id));
+   const AFS={pending:'قيد المراجعة',approved:'مفعّل ✅',rejected:'مرفوض',suspended:'موقوف'};
    const rv=await db.from('ad_revisions').select('*');
    const REV={};((rv&&rv.data)||[]).forEach(r=>REV[r.tbl+'|'+r.ad_id]=r.old_data);
    const PEND={};
@@ -2415,14 +2418,23 @@ if('serviceWorker' in navigator){
   const gk=Object.keys(grp).sort((a,b)=>grp[b].length-grp[a].length);
   if(!gk.length)h+='<div class="muted">لا توجد بلاغات.</div>';
   gk.forEach(g=>{const [k,c]=g.split('|');const L=grp[g];h+='<div class="advrow"><b>'+esc(c)+'</b><span class="advb">'+esc(LAB[k]||k)+'</span><span class="advb" style="background:'+(L.length>=3?'#f8d0d0':'#efe8d4')+'">'+L.length+' بلاغ</span>'+L.slice(0,4).map(r=>'<div class="muted">• '+esc(r.reason)+(r.details?': '+esc(r.details):'')+(r.contact?' ('+esc(r.contact)+')':'')+'</div>').join('')+'<div><button class="advs" data-rp="warn|'+esc(g)+'">⚠️ تحذير</button><button class="advs" data-rp="unwarn|'+esc(g)+'">إزالة التحذير</button><button class="advs" data-rp="hide|'+esc(g)+'">إخفاء الإعلان</button><button class="advs p" data-rp="close|'+esc(g)+'">إغلاق البلاغات</button></div></div>';});
+  h+='<div class="advh">حسابات المسوقين</div>';
+  if(af.error)h+='<div class="muted">تعذر تحميل المسوقين: '+esc(af.error.message)+'</div>';
+  else if(!AF.length)h+='<div class="muted">لا يوجد مسوقون.</div>';
+  AF.forEach(a=>{const bt=(s,t,c)=>a.status===s?'':'<button class="advs'+(c||'')+'" data-af="'+a.user_id+'|'+s+'">'+t+'</button>';
+   h+='<div class="advrow"><b>'+esc(a.full_name||'—')+'</b><span class="advb">🤝 مسوق</span><span class="advb">'+(AFS[a.status]||esc(a.status))+'</span><div class="muted">'+esc(a.phone||'')+'</div>'+bt('approved','قبول',' p')+(a.status==='pending'?bt('rejected','رفض'):'')+(a.status==='approved'?bt('suspended','إيقاف'):'')+'</div>';});
   h+='<div class="advh">حسابات المعلنين</div>';
-  ((pr&&pr.data)||[]).filter(p=>p.id!==u.id).forEach(p=>{
+  ((pr&&pr.data)||[]).filter(p=>p.id!==u.id&&!isAf.has(p.id)).forEach(p=>{
    h+='<div class="advrow" data-pid="'+p.id+'"><b>'+esc(p.full_name||'—')+'</b> <span class="muted">'+esc(p.phone||'')+'</span><div><label><input type="checkbox" class="p_act" '+(p.active?'checked':'')+' style="width:auto"> مفعّل</label> &nbsp; <label><input type="checkbox" class="p_pub" '+(p.can_publish?'checked':'')+' style="width:auto"> نشر مباشر</label></div><div>الاشتراك حتى: <input type="date" class="p_sub" value="'+(p.sub_until?String(p.sub_until).slice(0,10):'')+'" style="width:auto"></div><button class="advs p p_save">حفظ</button></div>';});
   h+='<div>'+out+'</div>';
   b.innerHTML=h;bindOut();
   b.querySelectorAll('[data-ap]').forEach(x=>x.onclick=async()=>{const [k,id,s,d]=x.dataset.ap.split('|');const {error}=await db.from(SECTIONS[k].table).update({review_status:s}).eq('id',id);if(error){say('تعذر التحديث');return;}
     const c=PEND[k+'|'+id];if(c&&s==='published'){const keep=imgsOf(c.now),code=String(c.now.code||c.now.id);await Promise.all(imgsOf(c.old).filter(v=>keep.indexOf(v)===-1&&!usedElsewhere(v,c.k,code)).map(v=>removePhoto(v)));}
     if(d&&x.dataset.ow&&confirm('تفعيل النشر المباشر لهذا المعلن؟ إعلاناته القادمة ستظهر بدون موافقتك.')){await db.from('profiles').update({can_publish:true}).eq('id',x.dataset.ow);flash='تم القبول وتفعيل النشر المباشر لهذا المعلن';}admin(u);});
+  b.querySelectorAll('[data-af]').forEach(x=>x.onclick=async()=>{x.disabled=true;const [id,s]=x.dataset.af.split('|');
+   const r=await db.from('affiliates').update({status:s}).eq('user_id',id).select('user_id');
+   if(r.error||!r.data.length){x.disabled=false;say('لم تتغير حالة المسوق: '+(r.error?r.error.message:'صلاحيات جدول affiliates تمنع التعديل'));return;}
+   flash={approved:'تم قبول المسوق',rejected:'تم رفض المسوق',suspended:'تم إيقاف المسوق'}[s];admin(u);});
   b.querySelectorAll('[data-rp]').forEach(x=>x.onclick=async()=>{const [a,k,c]=x.dataset.rp.split('|');const t=SECTIONS[k].table;let e=null;
    if(a==='warn'){const w=prompt('نص التحذير الذي يظهر على الإعلان:','هذا الإعلان قيد المراجعة بسبب بلاغات');if(!w)return;e=(await db.from(t).update({warn:w.slice(0,120)}).eq('code',c)).error;}
    else if(a==='unwarn')e=(await db.from(t).update({warn:null}).eq('code',c)).error;
@@ -3547,7 +3559,7 @@ async function panel(){
  <h3>العمولات</h3>${(c.data||[]).map(r=>`<p>#${r.id} ${name(r.affiliate_id)} • ${T[r.sale_type]} • ${r.amount}$ • تستحق ${r.eligible_at}<br><select data-c="${r.id}">${opts(S,r.status)}</select></p>`).join('')}`;
  const done=r=>{if(r.error)alert('تعذر الحفظ');panel();};
  $('afX').onclick=()=>w.remove();
- w.querySelectorAll('[data-a]').forEach(x=>x.onchange=async()=>done(await db.from('affiliates').update({status:x.value}).eq('user_id',x.dataset.a)));
+ w.querySelectorAll('[data-a]').forEach(x=>x.onchange=async()=>{const r=await db.from('affiliates').update({status:x.value}).eq('user_id',x.dataset.a).select('user_id');if(r.error||!r.data.length)alert('لم تتغير الحالة: '+(r.error?r.error.message:'صلاحيات جدول affiliates تمنع التعديل'));else toast('تم تغيير حالة المسوق إلى: '+A[x.value]);panel();});
  w.querySelectorAll('[data-c]').forEach(x=>x.onchange=async()=>done(await db.from('commissions').update({status:x.value}).eq('id',x.dataset.c)));
  $('afSet').onclick=async()=>done(await db.from('affiliate_settings').update({force_open:$('afForce').checked,rate_service:+$('afRs').value,rate_course:+$('afRc').value,hold_days:+$('afHd').value}).eq('id',1));
  $('afAdd').onclick=async()=>{const t=$('afKind').value,amt=+$('afAmt').value,rate=Number(st['rate_'+t]);if(!$('afWho').value||!(amt>0)||!rate)return alert('اختر المسوق، وأدخل القيمة، وتأكد أن النسبة محفوظة وأكبر من صفر');done(await db.from('commissions').insert({affiliate_id:$('afWho').value,sale_type:t,sale_amount:amt,rate}));};
