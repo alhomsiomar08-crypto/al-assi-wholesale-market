@@ -3501,7 +3501,7 @@ const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(_){return nul
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
 let vid=get('affVid');if(!vid){vid=Math.random().toString(36).slice(2)+Date.now();put('affVid',vid);}
 const ref=()=>{const r=get('affRef');return r&&r.until>Date.now()?r.code:null};
-const track=(kind,t,a)=>{const c=ref();if(c&&db)db.rpc('aff_track',{p_code:c,p_visitor:vid,p_kind:kind,p_tbl:t||'',p_ad:a||''}).then(()=>{});};
+const track=(kind,t,a)=>{const c=ref();const S=SECTIONS[t];if(S){const x=(DATA[t]||[]).find(y=>y.id===a);if(x)a=String(x._dbId);t=S.table;}if(c&&db)db.rpc('aff_track',{p_code:c,p_visitor:vid,p_kind:kind,p_tbl:t||'',p_ad:a||''}).then(()=>{});};
 const cur=()=>{const m=location.hash.match(/^#(\w+)\/([^/]+)$/);return m&&m[1]!=='admin'?[m[1],decodeURIComponent(m[2])]:['','']};
 const q=new URLSearchParams(location.search),c=(q.get('ref')||'').toUpperCase();
 if(/^[A-Z0-9]{4,16}$/.test(c)){put('affRef',{code:c,until:Date.now()+60*864e5});const a=(q.get('ad')||'').split('/');track('visit',a[0],q.get('aid')||a[1]);}
