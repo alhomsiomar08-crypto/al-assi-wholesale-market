@@ -11,7 +11,7 @@
 <script>/* رابط الإشعار: #admin/table/id */
 (function(){var m=location.hash.match(/^#admin\/(\w+)\/([\w-]+)$/);if(m){try{sessionStorage.setItem('tgOpen',m[1]+'/'+m[2]);}catch(e){}window.TG_OPEN=[m[1],m[2]];history.replaceState(null,'',location.pathname+location.search+'#admin');}
 else try{var s=sessionStorage.getItem('tgOpen');if(s)window.TG_OPEN=s.split('/');}catch(e){}})();</script>
-<script>try{if(/[?&]adv=0\b/.test(location.search))localStorage.removeItem('advOn');else if(/#adv\b|type=recovery/.test(location.hash)||/[?&]adv(=1)?(&|$)/.test(location.search))localStorage.setItem('advOn','1');}catch(e){}</script>
+<script>try{if(/[?&]adv=0\b/.test(location.search))localStorage.removeItem('advOn');else if(/#adv\b|type=recovery|type=signup|error_code=/.test(location.hash)||/[?&]adv(=1)?(&|$)/.test(location.search))localStorage.setItem('advOn','1');}catch(e){}</script>
 <link rel="canonical" href="https://rapid-haze-e28e.alhomsiomar08.workers.dev/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AL-ASSI GATE">
@@ -377,7 +377,7 @@ const TG_URL='https://t.me/haydrujen4';   // تيليجرام (يظهر بقسم
 const CF_TOKEN='';   // رمز Cloudflare Web Analytics (اختياري، من Cloudflare ثم Web Analytics)
 
 const CONFIG_READY=SUPABASE_KEY.startsWith('sb_publishable_')&&!SUPABASE_KEY.includes('PASTE_');
-window.ADV_RECOVERY=/type=recovery/.test(location.hash);
+window.ADV_RECOVERY=/type=recovery/.test(location.hash); window.ADV_CONFIRM=/type=signup/.test(location.hash); window.ADV_LINKERR=/error_code=/.test(location.hash);
 if(window.ADV_RECOVERY){try{localStorage.removeItem('advLast');}catch(e){}}
 const db=CONFIG_READY?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 const PHOTO_MARKER='/storage/v1/object/public/photos/';
@@ -2295,6 +2295,7 @@ if('serviceWorker' in navigator){
  };
 })();
 </script>
+<script>function authErr(e){const c=e.code||'',t=e.message||'';if(c==='invalid_credentials')return 'البريد أو كلمة المرور غير صحيحة';if(/rate_limit/.test(c)||/rate limit|security purposes/i.test(t))return 'تم إرسال رسائل كثيرة. انتظر ساعة ثم حاول مرة واحدة.';if(c==='email_address_not_authorized'||/not authorized/i.test(t))return 'خدمة البريد غير مفعلة لهذا العنوان بعد. تواصل مع الإدارة.';if(c==='user_already_exists')return 'هذا البريد مسجل من قبل';return 'حدث خطأ: '+t;}</script>
 <script>
 /* ===== حسابات المعلنين: مخفية إلا مع #adv (للاختبار) ===== */
 (function(){
@@ -2351,14 +2352,14 @@ if('serviceWorker' in navigator){
    const g=id=>($(id)&&$(id).value||'').trim();
    this.disabled=true;say('');
    try{
-    if(mode==='login'){try{localStorage.removeItem('advLast');}catch(e){}const {data,error}=await db.auth.signInWithPassword({email:g('a_mail'),password:g('a_pass')});if(error)say('بيانات الدخول غير صحيحة');else if((data.user.user_metadata?.account_type==='affiliate')!==(kind==='affiliate')){await db.auth.signOut();say(kind==='affiliate'?'هذا حساب معلن. ارجع واختر «أنا معلن».':'هذا حساب مسوق. ارجع واختر «أنا مسوق».');this.disabled=false;}else{flash='تم تسجيل الدخول بنجاح';route();}}
+    if(mode==='login'){try{localStorage.removeItem('advLast');}catch(e){}const {data,error}=await db.auth.signInWithPassword({email:g('a_mail'),password:g('a_pass')});if(error){if(error.code==='email_not_confirmed'){say('لم يتم تأكيد بريدك بعد. افتح رابط التأكيد في بريدك.');const em=g('a_mail'),r=document.createElement('button');r.className='advs';r.textContent='إعادة إرسال رابط التأكيد';r.onclick=async()=>{r.disabled=true;const x=await db.auth.resend({type:'signup',email:em,options:{emailRedirectTo:location.origin+'/?adv'}});say(x.error?authErr(x.error):'أرسلنا رابط تأكيد جديد.',!x.error);};$('a_go').after(r);}else say(authErr(error));}else if((data.user.user_metadata?.account_type==='affiliate')!==(kind==='affiliate')){await db.auth.signOut();say(kind==='affiliate'?'هذا حساب معلن. ارجع واختر «أنا معلن».':'هذا حساب مسوق. ارجع واختر «أنا مسوق».');this.disabled=false;}else{flash='تم تسجيل الدخول بنجاح';route();}}
     else if(mode==='reg'){
      if(g('a_name').length<2||g('a_phone').replace(/\D/g,'').length<6||g('a_pass').length<8){say('أكمل الاسم والهاتف وكلمة مرور من 8 أحرف على الأقل');}
      else if(!g('a_type')){say('اختر نوع الحساب: معلن أو مسوق');}
      else{const {data,error}=await db.auth.signUp({email:g('a_mail'),password:g('a_pass'),options:{emailRedirectTo:location.origin+'/?adv',data:{full_name:g('a_name'),phone:g('a_phone'),account_type:g('a_type')}}});
-      if(error)say(error.message);else if(data.session){flash='تم إنشاء الحساب';route();}else say('تم إنشاء الحساب. تحقق من بريدك لتأكيده ثم سجّل الدخول.',true);}
+      if(error)say(authErr(error));else if(data.session){flash='✅ اكتمل تسجيلك';route();}else if(data.user&&data.user.identities&&!data.user.identities.length){say('هذا البريد مسجل من قبل. سجّل الدخول أو استخدم «نسيت كلمة المرور».');}else{say('');b.innerHTML='<div style="text-align:center"><div style="font-size:56px">✅</div><h3>اكتمل تسجيلك</h3><p>أرسلنا رابط تأكيد إلى بريدك. اضغط عليه ثم سجّل الدخول. تفقد الرسائل غير المرغوبة أيضاً.</p><button class="advs p" id="a_ok">تسجيل الدخول</button></div>';$('a_ok').onclick=()=>{mode='login';auth();};}}
     }
-    else if(mode==='forgot'){const {error}=await db.auth.resetPasswordForEmail(g('a_mail'),{redirectTo:location.origin+'/?adv'});say(error?error.message:'إذا كان البريد مسجلاً سيصلك رابط الاستعادة.',!error);}
+    else if(mode==='forgot'){const {error}=await db.auth.resetPasswordForEmail(g('a_mail'),{redirectTo:location.origin+'/?adv'});say(error?authErr(error):'إذا كان البريد مسجلاً سيصلك رابط الاستعادة.',!error);}
     else if(mode==='reset'){if(g('a_pass').length<8)say('8 أحرف على الأقل');else{const {error}=await db.auth.updateUser({password:g('a_pass')});if(error)say(error.message);else{mode='login';route();}}}
    }catch(e){say('حدث خطأ، حاول مرة أخرى');}
    this.disabled=false;
@@ -2476,7 +2477,8 @@ if('serviceWorker' in navigator){
  }
  try{if(sessionStorage.getItem('advIdle')==='1'){sessionStorage.removeItem('advIdle');setTimeout(()=>{try{toast('تم تسجيل خروجك لعدم النشاط');}catch(e){}},800);}}catch(e){}
  try{db.auth.onAuthStateChange((ev,ss)=>{if(ev==='PASSWORD_RECOVERY'){start();mode='reset';m.classList.add('show');auth();}applyMode(ss&&ss.user||null);});db.auth.getSession().then(r=>applyMode(r.data&&r.data.session&&r.data.session.user||null));}catch(e){}
- if(window.ADV_RECOVERY){db.auth.getSession().then(r=>{if(r.data&&r.data.session){start();mode='reset';m.classList.add('show');auth();}});}
+ if(window.ADV_CONFIRM||window.ADV_LINKERR){db.auth.getSession().then(async r=>{const u=r.data&&r.data.session&&r.data.session.user;start();if(window.ADV_CONFIRM&&u){window.AFF_KIND=u.user_metadata?.account_type==='affiliate'?'affiliate':'advertiser';await db.auth.signOut();}mode='login';m.classList.add('show');auth();document.getElementById('advMsg').textContent=window.ADV_CONFIRM&&u?'✅ تم تأكيد بريدك واكتمل تسجيلك. سجّل الدخول الآن.':'الرابط منتهي أو مستعمل. جرّب تسجيل الدخول، أو اطلب رابطاً جديداً.';history.replaceState(null,'',location.pathname+'?adv');});}
+  if(window.ADV_RECOVERY){db.auth.getSession().then(r=>{if(r.data&&r.data.session){start();mode='reset';m.classList.add('show');auth();}});}
  let taps=0,lastT=0;
  document.addEventListener('click',function(e){const t=e.target.closest&&e.target.closest('.ft-t');if(!t)return;taps=(Date.now()-lastT<2000)?taps+1:1;lastT=Date.now();if(taps>=5){taps=0;try{localStorage.setItem('advOn','1');}catch(x){}start();m.classList.add('show');route();}});
  let hasSess=false;try{hasSess=Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k));}catch(e){}
