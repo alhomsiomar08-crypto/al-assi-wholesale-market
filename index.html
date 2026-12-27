@@ -829,6 +829,8 @@ function parseHash(){
  const p=h.split('/');
  return {sec:p[0],code:p.slice(1).join('/')};
 }
+/* رابط ?ad=قسم/رمز بدون # (بعض التطبيقات تحذفه) */
+(function(){try{const a=new URLSearchParams(location.search).get('ad');if(a&&(!location.hash||location.hash==='#home'))history.replaceState(null,'',location.pathname+location.search+'#'+a.split('/').map(encodeURIComponent).join('/'));}catch(e){}})();
 function scrollToFocus(){
  if(!focusCode)return;
  const el=document.getElementById('card_'+focusSec+'_'+focusCode);
@@ -1680,7 +1682,8 @@ function checkHash(){
  if(ph.sec==='admin'){if(!admin)openLogin();return;}
  if(ph.sec==='home'){if(view!=='home')showHome();return;}
  if(SECTIONS[ph.sec]){
-  if(ph.code){focusCode=ph.code;focusSec=ph.sec;}
+  if(ph.code){const L=DATA[ph.sec]||[],hit=L.find(a=>a.id===ph.code)||L.find(a=>String(a._dbId)===ph.code);focusCode=hit?hit.id:ph.code;focusSec=ph.sec;
+   if(hit&&ph.sec==='estate'&&!detShared){detShared=true;openDet(hit.id);}}
   if(ph.sec!==section||view!=='section')switchTab(ph.sec,true);
   else if(ph.code){renderSection(ph.sec);scrollToFocus();}
  }
@@ -2277,6 +2280,7 @@ if('serviceWorker' in navigator){
  window.adContact=function(k,id){
   let x=null;try{x=DATA[k].find(a=>a.id===id);}catch(e){}
   let item='إعلان';try{item=SECTIONS[k].item;}catch(e){}
+  window.AD_REF=x?[k,x._dbId]:null;
   openContact('استفسار عن '+item+' '+id+(x&&x.title?' - '+x.title:''),true);
  };
  document.getElementById('cBtn').onclick=async function(){
@@ -2287,10 +2291,11 @@ if('serviceWorker' in navigator){
   try{if(Date.now()-(+localStorage.getItem('lastReq')||0)<60000){msg.textContent='انتظر دقيقة قبل إرسال طلب جديد';return;}}catch(e){}
   if(!db){msg.textContent='الخدمة غير متاحة حالياً';return;}
   this.disabled=true;
-  const {error}=await db.from('requests').insert({name:g('c_name').trim(),phone:g('c_phone').trim(),section:subj,city:'',budget:'',details:g('c_msg').trim()||'-',status:'جديد'});
+  const {error}=await db.from('requests').insert({name:g('c_name').trim(),phone:g('c_phone').trim(),section:subj,city:'',budget:'',details:(g('c_msg').trim()||'-')+(window.AFF&&window.AFF.ref()?'\nرمز الإحالة: '+window.AFF.ref():''),status:'جديد'});
   this.disabled=false;
   if(error){console.error(error);msg.textContent='تعذر الإرسال حالياً، حاول بعد قليل.';return;}
   try{localStorage.setItem('lastReq',String(Date.now()));}catch(e){}
+  if(window.AFF)window.AFF.contact(isAd&&window.AD_REF);
   closeModal('contactModal');toast('تم إرسال رسالتك ✓ ستتواصل معك الإدارة');
  };
 })();
@@ -2382,12 +2387,13 @@ if('serviceWorker' in navigator){
   h+='<div class="advh">إضافة إعلان جديد</div>'+(p.active===false||expired?'<div class="muted">'+(expired?'انتهى اشتراكك، تواصل مع الإدارة لتجديده.':'حسابك موقوف، تواصل مع الإدارة.')+'</div>':ORDER.map(k=>'<button class="advs p" data-add="'+k+'">+ '+LAB[k]+'</button>').join(''));
   h+='<div class="advh">إعلاناتي</div>';let n=0;
   ORDER.forEach((k,i)=>((lists[i]&&lists[i].data)||[]).forEach(x=>{n++;const c=x.code||String(x.id);const s=stats[k+'|'+c]||{};
-   ROWS[k+'|'+x.id]=x;h+='<div class="advrow"><b>'+TT(x)+'</b><span class="advb">'+LAB[k]+'</span><span class="advb">'+(ST[x.review_status]||'')+'</span><div class="muted">👁 '+(s.views||0)+' • 📞 '+(s.contacts||0)+'</div>'+postTime(x.created_at)+(x.review_status==='published'&&p.active!==false&&!expired?'<button class="advs" data-edit="'+k+'|'+x.id+'">تعديل الإعلان</button>':'')+'<button class="advs" data-del="'+k+'|'+x.id+'">حذف</button></div>';}));
+   ROWS[k+'|'+x.id]=x;h+='<div class="advrow"><b>'+TT(x)+'</b><span class="advb">'+LAB[k]+'</span><span class="advb">'+(ST[x.review_status]||'')+'</span><div class="muted">👁 '+(s.views||0)+' • 📞 '+(s.contacts||0)+'</div>'+postTime(x.created_at)+(x.review_status==='published'&&p.active!==false&&!expired?'<button class="advs" data-edit="'+k+'|'+x.id+'">تعديل الإعلان</button>':'')+(x.review_status==='published'?'<button class="advs" data-share="'+k+'|'+x.id+'">🔗 مشاركة</button>':'')+'<button class="advs" data-del="'+k+'|'+x.id+'">حذف</button></div>';}));
   if(!n)h+='<div class="muted">لا توجد إعلانات بعد.</div>';
   h+='<div>'+out+'</div>';
   b.innerHTML=h;bindOut();
   b.querySelectorAll('[data-add]').forEach(x=>x.onclick=()=>{window.advUid=u.id;m.classList.remove('show');openForm(x.dataset.add,null);});
   b.querySelectorAll('[data-edit]').forEach(x=>x.onclick=()=>{const [k]=x.dataset.edit.split('|');window.advUid=u.id;m.classList.remove('show');openForm(k,fromRow(SECTIONS[k],ROWS[x.dataset.edit]));});
+  b.querySelectorAll('[data-share]').forEach(x=>x.onclick=()=>{const [k]=x.dataset.share.split('|');shareItem(k,fromRow(SECTIONS[k],ROWS[x.dataset.share]).id);});
   b.querySelectorAll('[data-del]').forEach(x=>x.onclick=async()=>{const [k,id]=x.dataset.del.split('|');if(!confirm('حذف هذا الإعلان؟'))return;const {error}=await db.from(SECTIONS[k].table).delete().eq('id',id);if(error)say('تعذر الحذف');else dash(u);});
  }
  const imgsOf=r=>{const a=Array.isArray(r.images)?r.images.filter(Boolean):[];return a.length?a:(r.image_url?[r.image_url]:[]);};
@@ -2418,7 +2424,7 @@ if('serviceWorker' in navigator){
   const gk=Object.keys(grp).sort((a,b)=>grp[b].length-grp[a].length);
   if(!gk.length)h+='<div class="muted">لا توجد بلاغات.</div>';
   gk.forEach(g=>{const [k,c]=g.split('|');const L=grp[g];h+='<div class="advrow"><b>'+esc(c)+'</b><span class="advb">'+esc(LAB[k]||k)+'</span><span class="advb" style="background:'+(L.length>=3?'#f8d0d0':'#efe8d4')+'">'+L.length+' بلاغ</span>'+L.slice(0,4).map(r=>'<div class="muted">• '+esc(r.reason)+(r.details?': '+esc(r.details):'')+(r.contact?' ('+esc(r.contact)+')':'')+'</div>').join('')+'<div><button class="advs" data-rp="warn|'+esc(g)+'">⚠️ تحذير</button><button class="advs" data-rp="unwarn|'+esc(g)+'">إزالة التحذير</button><button class="advs" data-rp="hide|'+esc(g)+'">إخفاء الإعلان</button><button class="advs p" data-rp="close|'+esc(g)+'">إغلاق البلاغات</button></div></div>';});
-  h+='<div class="advh">حسابات المسوقين</div>';
+  h+='<div class="advh">حسابات المسوقين</div><button class="advs" id="a_aff">المبيعات والعمولات والإعدادات</button>';
   if(af.error)h+='<div class="muted">تعذر تحميل المسوقين: '+esc(af.error.message)+'</div>';
   else if(!AF.length)h+='<div class="muted">لا يوجد مسوقون.</div>';
   AF.forEach(a=>{const bt=(s,t,c)=>a.status===s?'':'<button class="advs'+(c||'')+'" data-af="'+a.user_id+'|'+s+'">'+t+'</button>';
@@ -2431,6 +2437,7 @@ if('serviceWorker' in navigator){
   b.querySelectorAll('[data-ap]').forEach(x=>x.onclick=async()=>{const [k,id,s,d]=x.dataset.ap.split('|');const {error}=await db.from(SECTIONS[k].table).update({review_status:s}).eq('id',id);if(error){say('تعذر التحديث');return;}
     const c=PEND[k+'|'+id];if(c&&s==='published'){const keep=imgsOf(c.now),code=String(c.now.code||c.now.id);await Promise.all(imgsOf(c.old).filter(v=>keep.indexOf(v)===-1&&!usedElsewhere(v,c.k,code)).map(v=>removePhoto(v)));}
     if(d&&x.dataset.ow&&confirm('تفعيل النشر المباشر لهذا المعلن؟ إعلاناته القادمة ستظهر بدون موافقتك.')){await db.from('profiles').update({can_publish:true}).eq('id',x.dataset.ow);flash='تم القبول وتفعيل النشر المباشر لهذا المعلن';}admin(u);});
+  if($('a_aff'))$('a_aff').onclick=()=>window.AFF.panel();
   b.querySelectorAll('[data-af]').forEach(x=>x.onclick=async()=>{x.disabled=true;const [id,s]=x.dataset.af.split('|');
    const r=await db.from('affiliates').update({status:s}).eq('user_id',id).select('user_id');
    if(r.error||!r.data.length){x.disabled=false;say('لم تتغير حالة المسوق: '+(r.error?r.error.message:'صلاحيات جدول affiliates تمنع التعديل'));return;}
@@ -3497,7 +3504,7 @@ const ref=()=>{const r=get('affRef');return r&&r.until>Date.now()?r.code:null};
 const track=(kind,t,a)=>{const c=ref();if(c&&db)db.rpc('aff_track',{p_code:c,p_visitor:vid,p_kind:kind,p_tbl:t||'',p_ad:a||''}).then(()=>{});};
 const cur=()=>{const m=location.hash.match(/^#(\w+)\/([^/]+)$/);return m&&m[1]!=='admin'?[m[1],decodeURIComponent(m[2])]:['','']};
 const q=new URLSearchParams(location.search),c=(q.get('ref')||'').toUpperCase();
-if(/^[A-Z0-9]{4,16}$/.test(c)){put('affRef',{code:c,until:Date.now()+60*864e5});const a=(q.get('ad')||'').split('/');track('visit',a[0],a[1]);}
+if(/^[A-Z0-9]{4,16}$/.test(c)){put('affRef',{code:c,until:Date.now()+60*864e5});const a=(q.get('ad')||'').split('/');track('visit',a[0],q.get('aid')||a[1]);}
 document.addEventListener('click',ev=>{const l=ev.target.closest&&ev.target.closest('a[href*="wa.me/"],a[href^="tel:"]');const code=ref();if(!l||!code)return;
  track('contact',...cur());
  if(l.href.includes('wa.me/')){const u=new URL(l.href),t=u.searchParams.get('text')||'';if(!t.includes(code))u.searchParams.set('text',(t+'\nرمز الإحالة: '+code).trim());l.href=u.href;}},true);
@@ -3506,7 +3513,7 @@ const opts=(o,v)=>Object.entries(o).map(([k,n])=>`<option value="${k}"${k===v?' 
 const inp=(id,ph,v,type)=>`<input id="${id}" type="${type||'text'}" placeholder="${ph}" value="${e(v)}" style="width:100%;margin:4px 0;padding:9px">`;
 const btn=(a,t)=>`<button class="advs" ${a}>${t}</button>`;
 const $=id=>document.getElementById(id);
-const list=async()=>(await Promise.all(Object.keys(SECTIONS).map(async k=>((await db.from(SECTIONS[k].table).select('id,title,owner_id').limit(200)).data||[]).map(x=>({...x,k,t:SECTIONS[k].table}))))).flat();
+const list=async()=>(await Promise.all(Object.keys(SECTIONS).map(async k=>((await db.from(SECTIONS[k].table).select('*').limit(200)).data||[]).map(x=>({...x,k,t:SECTIONS[k].table}))))).flat();
 
 async function dash(u,b){
  const me=(await db.from('affiliates').select('*').eq('user_id',u.id).maybeSingle()).data;
@@ -3520,16 +3527,17 @@ async function dash(u,b){
  const mine=ads.filter(x=>set.data?.force_open||ok.has(x.t+'/'+x.id));
  const link=location.origin+'/?ref='+me.code;
  b.innerHTML=`<div class="advh">لوحة المسوق</div><p>الكود: <b>${e(me.code)}</b></p>
- <select id="afAd" style="width:100%;padding:9px"><option value="">رابط عام للموقع</option>${mine.map(x=>`<option value="${e(x.k+'/'+x.id)}">${e(x.title)}</option>`).join('')}</select>
+ <select id="afAd" style="width:100%;padding:9px"><option value="">رابط عام للموقع</option>${mine.map(x=>`<option value="${e(x.k+'/'+fromRow(SECTIONS[x.k],x).id+'/'+x.id)}">${e(x.title)}</option>`).join('')}</select>
  <p id="afLink" dir="ltr" style="word-break:break-all">${e(link)}</p>${btn('id="afCopy"','نسخ')}${btn('id="afWa"','واتساب')}${btn('id="afTg"','تليجرام')}
  <p>الزيارات: ${v} • التواصل: ${n}<br>المبيعات: ${sum(r=>r.status!=='cancelled','sale_amount')}$<br>عمولة معلقة: ${sum(r=>r.status==='pending','amount')}$ • مستحقة: ${sum(r=>r.status==='approved','amount')}$</p>
- <select id="afType"><option value="">كل الأنواع</option>${opts(T)}</select> <input id="afFrom" type="date"><div id="afRows" style="overflow-x:auto"></div>
+ <p style="font-size:12px">المبيعات تسجلها الإدارة يدوياً (خدمة أو دورة). عمولة المنتجات غير مفعّلة حالياً.</p>
+ <select id="afType"><option value="">كل المبيعات</option>${opts({service:T.service,course:T.course})}</select> <input id="afFrom" type="date"><div id="afRows" style="overflow-x:auto"></div>
  <div class="advh">ملفي</div>${inp('afName','الاسم',me.full_name)}${inp('afPhone','الهاتف',me.phone)}${inp('afPass','كلمة مرور جديدة (اختياري)','','password')}${btn('id="afSave"','حفظ')}${btn('id="afOut"','خروج')}`;
  const draw=()=>{const f=rows.filter(r=>(!$('afType').value||r.sale_type===$('afType').value)&&(!$('afFrom').value||r.created_at>=$('afFrom').value));
   $('afRows').innerHTML=f.length?'<table style="width:100%;white-space:nowrap"><tr><th>رقم</th><th>النوع</th><th>القيمة</th><th>النسبة</th><th>العمولة</th><th>الحالة</th><th>التاريخ</th></tr>'+f.map(r=>`<tr><td>${r.id}</td><td>${T[r.sale_type]}</td><td>${r.sale_amount}</td><td>${r.rate}%</td><td>${r.amount}</td><td>${S[r.status]}</td><td>${r.created_at.slice(0,10)}</td></tr>`).join('')+'</table>':'<p>لا توجد مبيعات بعد.</p>';};
  draw();$('afType').onchange=$('afFrom').onchange=draw;
  const full=()=>$('afLink').textContent;
- $('afAd').onchange=()=>{const a=$('afAd').value;if(!a){$('afLink').textContent=link;return;}const [k,id]=a.split('/'),p=k+'/'+encodeURIComponent(id);$('afLink').textContent=location.origin+'/?ad='+p+'&ref='+me.code+'#'+p;};
+ $('afAd').onchange=()=>{const a=$('afAd').value;if(!a){$('afLink').textContent=link;return;}const [k,id,dbid]=a.split('/'),p=k+'/'+encodeURIComponent(id);$('afLink').textContent=location.origin+'/?ad='+p+'&aid='+encodeURIComponent(dbid)+'&ref='+me.code+'#'+p;};
  $('afCopy').onclick=()=>navigator.clipboard.writeText(full());
  $('afWa').onclick=()=>open('https://wa.me/?text='+encodeURIComponent(full()));
  $('afTg').onclick=()=>open('https://t.me/share/url?url='+encodeURIComponent(full()));
@@ -3565,7 +3573,26 @@ async function panel(){
  $('afAdd').onclick=async()=>{const t=$('afKind').value,amt=+$('afAmt').value,rate=Number(st['rate_'+t]);if(!$('afWho').value||!(amt>0)||!rate)return alert('اختر المسوق، وأدخل القيمة، وتأكد أن النسبة محفوظة وأكبر من صفر');done(await db.from('commissions').insert({affiliate_id:$('afWho').value,sale_type:t,sale_amount:amt,rate}));};
 }
 const bar=document.querySelector('#adminbar .admin-actions');if(bar){const x=document.createElement('button');x.textContent='المسوقون';x.onclick=panel;bar.appendChild(x);}
-window.AFF={dash};
+let okAds=null,loading=false;
+const loadAllow=async()=>{const r=await db.from('affiliate_ads').select('*');okAds=new Set((r.data||[]).map(x=>x.tbl+'/'+x.ad_id));};
+const oldCard=window.cardHtml;
+window.cardHtml=function(s,x){
+ let h=oldCard.apply(this,arguments);
+ if(!admin)return h;
+ if(!okAds){if(!loading){loading=true;loadAllow().then(renderAll);}return h;}
+ const on=okAds.has(s.table+'/'+x._dbId);
+ return h.replace('<div class="sec"><button onclick="editItem(',`<div class="sec"><button onclick="affToggle('${s.key}','${e(x.id)}')">${on?'🤝 مع مسوق ✅':'🚫 بدون مسوق'}</button></div>$&`);
+};
+window.affToggle=async(k,id)=>{
+ const x=(DATA[k]||[]).find(a=>a.id===id);if(!x)return;
+ const t=SECTIONS[k].table,key=t+'/'+x._dbId,on=!okAds.has(key);
+ const r=await db.rpc('aff_set_allow',{p_tbl:t,p_ad:String(x._dbId),p_on:on});
+ if(r.error)return alert('تعذر الحفظ: '+r.error.message);
+ await loadAllow();
+ if(okAds.has(key)!==on)alert('لم يتأكد التغيير: صلاحيات المدير على affiliate_ads تحتاج تعديل');
+ renderSection(k);
+};
+window.AFF={dash,panel,ref,contact:a=>track('contact',a&&a[0],a&&String(a[1]))};
 })();
 </script>
 </body>
