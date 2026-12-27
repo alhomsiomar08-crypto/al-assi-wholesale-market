@@ -2314,7 +2314,7 @@ if('serviceWorker' in navigator){
   st.textContent='#advFab{position:fixed;left:12px;bottom:78px;z-index:60;background:#173d34;color:#e1cf9f;border:1.5px solid #e1cf9f;border-radius:22px;padding:8px 14px;font-weight:700;font-size:13px}#advBody input{padding:10px;border:1px solid #d9d2c0;border-radius:10px;font:inherit;width:100%}.advrow{border:1px solid #e3dccb;border-radius:12px;padding:10px;margin:8px 0;font-size:13px}.advb{display:inline-block;padding:2px 8px;border-radius:10px;background:#efe8d4;font-size:12px;margin-inline-start:6px}.advs{padding:7px 12px;border-radius:10px;border:1px solid #173d34;background:#fff;font-weight:700;font-size:13px;margin:4px 2px}.advs.p{background:#173d34;color:#fff}.advh{font-weight:800;margin:14px 0 4px}@media(min-width:900px){#advFab{bottom:16px}}';
   document.head.appendChild(st);
   m=document.createElement('div');m.className='modal';m.id='advModal';
-  m.innerHTML='<div class="panel" style="max-width:520px"><div class="panelhead"><h2>حساب المعلن</h2><button class="close" onclick="closeModal(\'advModal\')">✕</button></div><div id="advBody"></div><p id="advMsg" class="muted"></p></div>';
+  m.innerHTML='<div class="panel" style="max-width:520px"><div class="panelhead"><h2>حسابي</h2><button class="close" onclick="closeModal(\'advModal\')">✕</button></div><div id="advBody"></div><p id="advMsg" class="muted"></p></div>';
   document.body.appendChild(m);
   const fab=document.createElement('button');fab.id='advFab';fab.textContent='👤 حسابي';
   fab.onclick=()=>{m.classList.add('show');route();};
@@ -2456,9 +2456,9 @@ if('serviceWorker' in navigator){
   document.body.classList.toggle('adv-mode',nr==='adv');document.body.classList.toggle('adm-mode',nr==='admin');
   if(!bar){bar=document.createElement('div');bar.id='advModeBar';document.body.insertBefore(bar,document.body.firstChild);}
   bar.innerHTML='<span id="advModeTxt"></span><button id="advModeOut">خروج</button>';
-  document.getElementById('advModeTxt').textContent=nr==='admin'?'🛠 وضع الإدارة':'👤 وضع المعلن';
+  document.getElementById('advModeTxt').textContent=nr==='admin'?'🛠 وضع الإدارة':user.user_metadata?.account_type==='affiliate'?'🤝 وضع المسوق':'👤 وضع المعلن';
   document.getElementById('advModeOut').onclick=()=>doLogout(false);
-  if(nr==='adv')db.from('profiles').select('full_name').eq('id',user.id).maybeSingle().then(r=>{const n=r&&r.data&&r.data.full_name;if(n)document.getElementById('advModeTxt').textContent='👤 وضع المعلن • '+n;});
+  if(nr==='adv')db.from('profiles').select('full_name').eq('id',user.id).maybeSingle().then(r=>{const n=r&&r.data&&r.data.full_name;if(n)document.getElementById('advModeTxt').textContent=(user.user_metadata?.account_type==='affiliate'?'🤝 وضع المسوق • ':'👤 وضع المعلن • ')+n;});
   if(!warn){warn=document.createElement('div');warn.id='advWarn';warn.innerHTML='<div>ما زلت هنا؟<br>سيتم تسجيل خروجك خلال <span id="advWarnN">60</span> ثانية لعدم النشاط.<br><button id="advWarnOk">نعم، أنا هنا</button></div>';document.body.appendChild(warn);document.getElementById('advWarnOk').onclick=()=>{lastMark=0;touch();};}
   touch();
   if(!tick){tick=setInterval(check,10000);
