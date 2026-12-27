@@ -1474,7 +1474,9 @@ async function saveItem(e){
  pendingUploads=[];
  closeModal('formModal');
  await loadSection(formSec);
- if(window.advRefresh)window.advRefresh(true);
+ let st=result.data&&result.data[0]&&result.data[0].review_status;
+ if(!st)st=((await db.from(s.table).select('review_status').eq('code',code).maybeSingle()).data||{}).review_status;
+ if(window.advRefresh)window.advRefresh(true,st);
 }
 async function delItem(k,id){
  const s=SECTIONS[k];
@@ -2309,7 +2311,7 @@ if('serviceWorker' in navigator){
  const $=id=>document.getElementById(id);
  const TT=x=>esc(String(x.title||x.name||x.code||x.id));
  let m=null,mode='login',flash='',ROWS={},LP={};
- window.advRefresh=function(saved){if(!m)return;if(saved)flash=LP.can_publish?'تم نشر إعلانك':'تم حفظ إعلانك وهو الآن قيد مراجعة الإدارة';m.classList.add('show');route();};
+ window.advRefresh=function(saved,st){if(!m)return;if(saved)flash=(st?st==='published':admin||LP.can_publish)?'تم نشر إعلانك':'تم حفظ إعلانك وهو الآن قيد مراجعة الإدارة';m.classList.add('show');route();};
  const bn=()=>{const f=flash;flash='';return f?'<div style="background:#173d34;color:#fff;border-radius:12px;padding:14px;text-align:center;font-size:18px;font-weight:800;margin-bottom:8px">✅ '+f+'</div>':'';};
  const say=(t,ok)=>{const e=$('advMsg');if(e){e.textContent=t;e.style.color=ok?'#173d34':'#b3261e';}};
  const fld=(id,l,t,ph)=>'<div class="field"><label>'+l+'</label><input id="'+id+'" type="'+(t||'text')+'" placeholder="'+(ph||'')+'" autocomplete="off"></div>';
@@ -3523,11 +3525,11 @@ async function dash(u,b){
  const count=async k=>(await db.from('referral_clicks').select('id',{count:'exact',head:true}).eq('affiliate_id',u.id).eq('kind',k)).count||0;
  const [v,n,com,allow,set,ads]=await Promise.all([count('visit'),count('contact'),db.from('commissions').select('*').eq('affiliate_id',u.id).order('id',{ascending:false}),db.from('affiliate_ads').select('*'),db.from('affiliate_settings').select('*').eq('id',1).single(),list()]);
  const rows=com.data||[],sum=(f,k)=>rows.filter(f).reduce((s,r)=>s+Number(r[k]),0).toFixed(2);
- const ok=new Set((allow.data||[]).map(x=>x.tbl+'/'+x.ad_id));
+ const ok=new Set((allow.data||[]).map(x=>x.tbl+'/'+x.ad_id)),rt=new Map((allow.data||[]).map(x=>[x.tbl+'/'+x.ad_id,x.rate]));
  const mine=ads.filter(x=>set.data?.force_open||ok.has(x.t+'/'+x.id));
  const link=location.origin+'/?ref='+me.code;
  b.innerHTML=`<div class="advh">لوحة المسوق</div><p>الكود: <b>${e(me.code)}</b></p>
- <select id="afAd" style="width:100%;padding:9px"><option value="">رابط عام للموقع</option>${mine.map(x=>`<option value="${e(x.k+'/'+fromRow(SECTIONS[x.k],x).id+'/'+x.id)}">${e(x.title)}</option>`).join('')}</select>
+ <select id="afAd" style="width:100%;padding:9px"><option value="">رابط عام للموقع</option>${mine.map(x=>`<option value="${e(x.k+'/'+fromRow(SECTIONS[x.k],x).id+'/'+x.id)}">${e(x.title)}${rt.get(x.t+'/'+x.id)?' — نسبتك '+rt.get(x.t+'/'+x.id)+'%':''}</option>`).join('')}</select>
  <p id="afLink" dir="ltr" style="word-break:break-all">${e(link)}</p>${btn('id="afCopy"','نسخ')}${btn('id="afWa"','واتساب')}${btn('id="afTg"','تليجرام')}
  <p>الزيارات: ${v} • التواصل: ${n}<br>المبيعات: ${sum(r=>r.status!=='cancelled','sale_amount')}$<br>عمولة معلقة: ${sum(r=>r.status==='pending','amount')}$ • مستحقة: ${sum(r=>r.status==='approved','amount')}$</p>
  <p style="font-size:12px">المبيعات تسجلها الإدارة يدوياً (خدمة أو دورة). عمولة المنتجات غير مفعّلة حالياً.</p>
@@ -3550,10 +3552,12 @@ async function allowBox(u,b){
  const [ads,al]=await Promise.all([list(),db.from('affiliate_ads').select('*')]);
  const mine=ads.filter(x=>x.owner_id===u.id);if(!mine.length||al.error)return;
  $('afAllow')?.remove();
- const ok=new Set(al.data.map(x=>x.tbl+'/'+x.ad_id)),d=document.createElement('details');d.id='afAllow';
- d.innerHTML='<summary>السماح للمسوقين بالترويج لإعلاناتي</summary>'+mine.map((x,i)=>`<label style="display:block"><input type="checkbox" data-i="${i}"${ok.has(x.t+'/'+x.id)?' checked':''}> ${e(x.title)}</label>`).join('');
+ const ok=new Set(al.data.map(x=>x.tbl+'/'+x.ad_id)),rt=new Map(al.data.map(x=>[x.tbl+'/'+x.ad_id,x.rate])),d=document.createElement('details');d.id='afAllow';
+ d.innerHTML='<summary>السماح للمسوقين بالترويج لإعلاناتي</summary>'+mine.map((x,i)=>`<label style="display:block"><input type="checkbox" data-i="${i}"${ok.has(x.t+'/'+x.id)?' checked':''}> ${e(x.title)}</label><input type="number" min="1" max="100" data-r="${i}" placeholder="نسبة المسوق %" value="${rt.get(x.t+'/'+x.id)||''}"${ok.has(x.t+'/'+x.id)?'':' disabled'} style="width:100%;margin:2px 0 8px">`).join('');
  b.before(d);
- d.onchange=async ev=>{const x=mine[ev.target.dataset.i];const r=await db.rpc('aff_set_allow',{p_tbl:x.t,p_ad:String(x.id),p_on:ev.target.checked});if(r.error){ev.target.checked=!ev.target.checked;alert('تعذر الحفظ');}};
+ d.onchange=async ev=>{const i=ev.target.dataset.r;
+  if(i!==undefined){const n=Number(ev.target.value);if(!(n>0&&n<=100))return alert('اكتب رقماً بين 1 و100');const y=mine[i],q=await db.rpc('aff_set_rate',{p_tbl:y.t,p_ad:String(y.id),p_rate:n});alert(q.error?'تعذر الحفظ':'تم حفظ النسبة');return;}
+  const x=mine[ev.target.dataset.i];const r=await db.rpc('aff_set_allow',{p_tbl:x.t,p_ad:String(x.id),p_on:ev.target.checked});if(r.error){ev.target.checked=!ev.target.checked;alert('تعذر الحفظ');}const inp=d.querySelector('[data-r="'+ev.target.dataset.i+'"]');if(inp)inp.disabled=!ev.target.checked;};
 }
 
 async function panel(){
@@ -3563,35 +3567,53 @@ async function panel(){
  const af=a.data,st=s.data,name=id=>e(af.find(x=>x.user_id===id)?.full_name),n=(id,t)=>(k.data||[]).filter(x=>x.affiliate_id===id&&x.kind===t).length;
  w.innerHTML=btn('id="afX"','إغلاق')+`<h3>المسوقون</h3>${af.map(x=>`<p>${e(x.full_name)} • ${e(x.phone)}<br>زيارات ${n(x.user_id,'visit')} • تواصل ${n(x.user_id,'contact')}<br><select data-a="${x.user_id}">${opts(A,x.status)}</select></p>`).join('')||'<p>لا يوجد طلبات.</p>'}
  <h3>الإعدادات</h3><label><input id="afForce" type="checkbox"${st.force_open?' checked':''}> فتح كل الإعلانات للمسوقين</label><br>نسبة الخدمات %${inp('afRs','',st.rate_service,'number')}نسبة الدورات %${inp('afRc','',st.rate_course,'number')}أيام الانتظار${inp('afHd','',st.hold_days,'number')}${btn('id="afSet"','حفظ')}
- <h3>تسجيل بيع</h3><select id="afWho">${af.filter(x=>x.status==='approved').map(x=>`<option value="${x.user_id}">${e(x.full_name)} (${e(x.code)})</option>`).join('')}</select> <select id="afKind">${opts({service:T.service,course:T.course})}</select>${inp('afAmt','قيمة البيع $','','number')}${btn('id="afAdd"','إضافة')}
+ <h3>تسجيل بيع</h3><select id="afWho">${af.filter(x=>x.status==='approved').map(x=>`<option value="${x.user_id}">${e(x.full_name)} (${e(x.code)})</option>`).join('')}</select> <select id="afKind">${opts({service:T.service,course:T.course})}</select>${inp('afAmt','قيمة البيع $','','number')}${inp('afRate','نسبة هذا الإعلان % (فارغ = النسبة العامة)','','number')}${btn('id="afAdd"','إضافة')}
  <h3>العمولات</h3>${(c.data||[]).map(r=>`<p>#${r.id} ${name(r.affiliate_id)} • ${T[r.sale_type]} • ${r.amount}$ • تستحق ${r.eligible_at}<br><select data-c="${r.id}">${opts(S,r.status)}</select></p>`).join('')}`;
  const done=r=>{if(r.error)alert('تعذر الحفظ');panel();};
  $('afX').onclick=()=>w.remove();
  w.querySelectorAll('[data-a]').forEach(x=>x.onchange=async()=>{const r=await db.from('affiliates').update({status:x.value}).eq('user_id',x.dataset.a).select('user_id');if(r.error||!r.data.length)alert('لم تتغير الحالة: '+(r.error?r.error.message:'صلاحيات جدول affiliates تمنع التعديل'));else toast('تم تغيير حالة المسوق إلى: '+A[x.value]);panel();});
  w.querySelectorAll('[data-c]').forEach(x=>x.onchange=async()=>done(await db.from('commissions').update({status:x.value}).eq('id',x.dataset.c)));
  $('afSet').onclick=async()=>done(await db.from('affiliate_settings').update({force_open:$('afForce').checked,rate_service:+$('afRs').value,rate_course:+$('afRc').value,hold_days:+$('afHd').value}).eq('id',1));
- $('afAdd').onclick=async()=>{const t=$('afKind').value,amt=+$('afAmt').value,rate=Number(st['rate_'+t]);if(!$('afWho').value||!(amt>0)||!rate)return alert('اختر المسوق، وأدخل القيمة، وتأكد أن النسبة محفوظة وأكبر من صفر');done(await db.from('commissions').insert({affiliate_id:$('afWho').value,sale_type:t,sale_amount:amt,rate}));};
+ $('afAdd').onclick=async()=>{const t=$('afKind').value,amt=+$('afAmt').value,rate=Number($('afRate').value)||Number(st['rate_'+t]);if(!$('afWho').value||!(amt>0)||!rate)return alert('اختر المسوق، وأدخل القيمة، وتأكد أن النسبة محفوظة وأكبر من صفر');done(await db.from('commissions').insert({affiliate_id:$('afWho').value,sale_type:t,sale_amount:amt,rate}));};
 }
 const bar=document.querySelector('#adminbar .admin-actions');if(bar){const x=document.createElement('button');x.textContent='المسوقون';x.onclick=panel;bar.appendChild(x);}
-let okAds=null,loading=false;
-const loadAllow=async()=>{const r=await db.from('affiliate_ads').select('*');okAds=new Set((r.data||[]).map(x=>x.tbl+'/'+x.ad_id));};
+let okAds=null,loading=false,isMk=false,forceOpen=false;
+const loadAllow=async()=>{const r=await db.from('affiliate_ads').select('*');okAds=new Map((r.data||[]).map(x=>[x.tbl+'/'+x.ad_id,x.rate]));};
 const oldCard=window.cardHtml;
 window.cardHtml=function(s,x){
  let h=oldCard.apply(this,arguments);
- if(!admin)return h;
+ if(!admin&&!isMk)return h;
  if(!okAds){if(!loading){loading=true;loadAllow().then(renderAll);}return h;}
- const on=okAds.has(s.table+'/'+x._dbId);
- return h.replace('<div class="sec"><button onclick="editItem(',`<div class="sec"><button onclick="affToggle('${s.key}','${e(x.id)}')">${on?'🤝 مع مسوق ✅':'🚫 بدون مسوق'}</button></div>$&`);
+ const key=s.table+'/'+x._dbId,listed=okAds.has(key),rate=okAds.get(key);
+ if(!admin){const on=forceOpen||listed;
+  const tag=`<div style="margin:6px 0;padding:7px 10px;border-radius:10px;font-weight:800;font-size:13px;color:#fff;background:${on?'#17623f':'#777'}">${on?'🤝 مطلوب مسوق • '+(rate?'نسبتك '+rate+'%':'النسبة تحددها الإدارة'):'🚫 غير متاح للمسوقين'}</div>`;
+  return h.replace('<div class="actions"',tag+'$&');}
+ return h.replace('<div class="sec"><button onclick="editItem(',`<div class="sec"><button onclick="affToggle('${s.key}','${e(x.id)}')">${listed?'🤝 مع مسوق ✅':'🚫 بدون مسوق'}</button>${listed?`<button onclick="affRate('${s.key}','${e(x.id)}')">${rate?'النسبة '+rate+'%':'حدد النسبة'} ✏️</button>`:''}</div>$&`);
 };
+const find=(k,id)=>{const x=(DATA[k]||[]).find(a=>a.id===id);if(!x)return;const t=SECTIONS[k].table;return {t,ad:String(x._dbId),key:t+'/'+x._dbId};};
 window.affToggle=async(k,id)=>{
- const x=(DATA[k]||[]).find(a=>a.id===id);if(!x)return;
- const t=SECTIONS[k].table,key=t+'/'+x._dbId,on=!okAds.has(key);
- const r=await db.rpc('aff_set_allow',{p_tbl:t,p_ad:String(x._dbId),p_on:on});
+ const f=find(k,id);if(!f)return;const on=!okAds.has(f.key);
+ const r=await db.rpc('aff_set_allow',{p_tbl:f.t,p_ad:f.ad,p_on:on});
  if(r.error)return alert('تعذر الحفظ: '+r.error.message);
- await loadAllow();
- if(okAds.has(key)!==on)alert('لم يتأكد التغيير: صلاحيات المدير على affiliate_ads تحتاج تعديل');
- renderSection(k);
+ await loadAllow();renderSection(k);
 };
+window.affRate=async(k,id)=>{
+ const f=find(k,id);if(!f)return;
+ const v=prompt('نسبة المسوق %',okAds.get(f.key)||'');if(v===null)return;
+ const n=Number(v);if(!(n>0&&n<=100))return alert('اكتب رقماً بين 1 و100');
+ const r=await db.rpc('aff_set_rate',{p_tbl:f.t,p_ad:f.ad,p_rate:n});
+ if(r.error)return alert('تعذر الحفظ: '+r.error.message);
+ await loadAllow();renderSection(k);
+};
+const checkMk=async ss=>{
+ const u=ss&&ss.user;let mk=false;
+ if(u&&u.user_metadata?.account_type==='affiliate'){
+  mk=(await db.from('affiliates').select('status').eq('user_id',u.id).maybeSingle()).data?.status==='approved';
+  if(mk){forceOpen=!!(await db.from('affiliate_settings').select('force_open').eq('id',1).maybeSingle()).data?.force_open;await loadAllow();}
+ }
+ if(mk||isMk){isMk=mk;renderAll();}
+};
+if(db)db.auth.onAuthStateChange((ev,ss)=>{if(ev!=='TOKEN_REFRESHED')setTimeout(()=>checkMk(ss),0);});
 window.AFF={dash,panel,ref,contact:a=>track('contact',a&&a[0],a&&String(a[1]))};
 })();
 </script>
