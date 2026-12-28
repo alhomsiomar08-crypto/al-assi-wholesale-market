@@ -455,7 +455,7 @@ const DICT=[
 ['فولكس فاغن','Volkswagen','Volkswagen'],['نيسان','Nissan','Nissan'],['ميتسوبيشي','Mitsubishi','Mitsubishi'],['سوزوكي','Suzuki','Suzuki'],['هوندا','Honda','Honda'],
 ['مازدا','Mazda','Mazda'],['شيفروليه','Chevrolet','Chevrolet'],['فورد','Ford','Ford'],['رينو','Renault','Renault'],['بيجو','Peugeot','Peugeot'],['سكودا','Skoda','Skoda'],
 ['أوبل','Opel','Opel'],['جيلي','Geely','Geely'],['شيري','Chery','Chery'],
-['شقة','Daire','Apartment'],['محل','Dükkân','Shop'],['أرض','Arsa','Land'],['مزرعة','Çiftlik','Farm'],['وحدة المساحة','Alan birimi','Area unit'],['متر مربع','m²','m²'],['متر','metre','m'],['دونم','dönüm','dunum'],['هكتار','hektar','hectare'],['قصبة','kasaba','qasaba'],['المساحة بالمتر المربع (من - إلى)','Alan m² (min - maks)','Area in m² (from - to)'],['مكتب','Ofis','Office'],['فيلا','Villa','Villa'],
+['شقة','Daire','Apartment'],['محل','Dükkân','Shop'],['أرض','Arsa','Land'],['السعر المكتوب هو','Fiyat türü','Price is'],['السعر الإجمالي','Toplam fiyat','Total price'],['سعر الدونم','Dönüm fiyatı','Per dunum'],['سعر المتر','Metre fiyatı','Per metre'],['سعر الهكتار','Hektar fiyatı','Per hectare'],['سعر القصبة','Kasaba fiyatı','Per qasaba'],['أجار شهري','Aylık kira','Monthly rent'],['أجار سنوي','Yıllık kira','Yearly rent'],['الإجمالي','Toplam','Total'],['التفاوض','Pazarlık','Negotiation'],['قابل للتفاوض','Pazarlık olur','Negotiable'],['السعر نهائي','Son fiyat','Final price'],['الطابق','Kat','Floor'],['قبو','Bodrum','Basement'],['أرضي','Zemin','Ground'],['فوق العاشر','10 üstü','Above 10th'],['روف','Çatı katı','Roof'],['الإكساء','İç durum','Finishing'],['سوبر ديلوكس','Süper lüks','Super deluxe'],['إكساء جيد','İyi','Good'],['إكساء قديم','Eski','Old'],['على العظم','Kaba inşaat','Unfinished'],['نصف إكساء','Yarı bitmiş','Semi-finished'],['الاتجاه','Cephe','Facing'],['قبلي','Güney','South'],['شمالي','Kuzey','North'],['شرقي','Doğu','East'],['غربي','Batı','West'],['قبلي شرقي','Güneydoğu','South-east'],['قبلي غربي','Güneybatı','South-west'],['شمالي شرقي','Kuzeydoğu','North-east'],['شمالي غربي','Kuzeybatı','North-west'],['مزرعة','Çiftlik','Farm'],['وحدة المساحة','Alan birimi','Area unit'],['متر مربع','m²','m²'],['متر','metre','m'],['دونم','dönüm','dunum'],['هكتار','hektar','hectare'],['قصبة','kasaba','qasaba'],['المساحة بالمتر المربع (من - إلى)','Alan m² (min - maks)','Area in m² (from - to)'],['مكتب','Ofis','Office'],['فيلا','Villa','Villa'],
 ['طابو أخضر','Yeşil tapu','Green title deed'],['حكم محكمة','Mahkeme kararı','Court ruling'],['كاتب بالعدل','Noter senedi','Notarized deed'],['أسهم','Hisseli','Shares'],
 ['عقد بيع قطعي','Kesin satış sözleşmesi','Final sale contract'],['غير مسجل','Tapusuz','Unregistered'],
 ['رجالي','Erkek','Men’s'],['نسائي','Kadın','Women’s'],['أطفال','Çocuk','Kids'],['رياضي','Spor','Sports'],['متنوع','Karışık','Mixed'],
@@ -627,7 +627,12 @@ const SECTIONS={
     {col:'size_unit',label:'وحدة المساحة',type:'select',def:'متر مربع',opts:['','متر مربع','متر','دونم','هكتار','قصبة']},
    {col:'rooms',label:'عدد الغرف',type:'text',ph:'مثلاً: 3'},
    {col:'price',label:'السعر (رقم فقط)',type:'text',ph:'مثلاً: 45000'},CUR_FIELD,
-   {col:'ownership',label:'نوع الملكية',type:'select',full:1,opts:OWN_LIST},
+    {col:'price_type',label:'السعر المكتوب هو',type:'select',def:'السعر الإجمالي',opts:['السعر الإجمالي','سعر الدونم','سعر المتر','سعر الهكتار','سعر القصبة','أجار شهري','أجار سنوي']},
+    {col:'negotiable',label:'التفاوض',type:'select',opts:['','قابل للتفاوض','السعر نهائي']},
+    {col:'floor',label:'الطابق',type:'select',opts:['','قبو','أرضي','1','2','3','4','5','6','7','8','9','10','فوق العاشر','روف']},
+    {col:'finishing',label:'الإكساء',type:'select',opts:['','سوبر ديلوكس','إكساء جيد','إكساء قديم','على العظم','نصف إكساء']},
+    {col:'direction',label:'الاتجاه',type:'select',opts:['','قبلي','شمالي','شرقي','غربي','قبلي شرقي','قبلي غربي','شمالي شرقي','شمالي غربي']},
+    {col:'ownership',label:'نوع الملكية',type:'select',full:1,opts:OWN_LIST},
    {col:'map_url',label:'رابط الموقع على الخريطة (اختياري)',type:'text',full:1,ph:'https://maps.google.com/...'},
    {col:'lat',label:'خط العرض',type:'text',ph:'يُحدد من الخريطة'},{col:'lng',label:'خط الطول',type:'text',ph:'يُحدد من الخريطة'},
    {type:'photos'},FEAT_FIELD,
@@ -643,7 +648,7 @@ const SECTIONS={
    {t:'sort',id:'sort',opts:[['','الأحدث أولاً'],['price:1','السعر: الأقل أولاً'],['price:-1','السعر: الأعلى أولاً'],['size:-1','المساحة: الأكبر أولاً'],['size:1','المساحة: الأصغر أولاً']]}
   ],
   tag:x=>[x.type,x.deal].filter(Boolean).map(tr).join(' • '),
-  details:x=>['📍 '+tr(x.district||'حمص'),x.size&&'📐 '+fmtSize(x.size,x.size_unit),x.rooms&&'🛏 '+x.rooms+' '+tr('غرف'),x.ownership&&'📜 '+tr(x.ownership)]
+  details:x=>['📍 '+tr(x.district||'حمص'),x.size&&'📐 '+fmtSize(x.size,x.size_unit),x.rooms&&'🛏 '+x.rooms+' '+tr('غرف'),x.floor&&'🏢 '+tr('الطابق')+' '+tr(x.floor),x.ownership&&'📜 '+tr(x.ownership)]
  },
  services:{
   key:'services',table:'services',prefix:'SV',tab:'الخدمات والمهن',item:'الخدمة',unit:'إعلان',addLabel:'＋ إضافة خدمة',addTitle:'إضافة خدمة أو وظيفة',
@@ -933,7 +938,16 @@ async function openStats(){
 function fmtSize(v,u){const t=String(v).trim();if(u&&u!=='متر مربع')return /^[\d.,]+$/.test(t)?t+' '+tr(u):t;const m=t.match(/^([\d.,]+)\s*(?:m2|m²|m|م2|م²|م)?$/i);return m?m[1]+' م²':t;}
 // المساحة محولة إلى متر مربع للفلترة والترتيب (القصبة تختلف حسب المنطقة فلا تُحوّل)
 function sizeM2(x){const n=parseNum(x.size);if(n==null)return null;const u=x.size_unit||(/دونم/.test(x.size)?'دونم':/هكتار/.test(x.size)?'هكتار':'');if(u==='قصبة'||u==='متر')return null;return n*(u==='دونم'?1000:u==='هكتار'?10000:1);}
+// السعر الإجمالي (لفلترة وترتيب الأسعار حتى لو كان المكتوب سعر الدونم أو المتر)
+function priceTotal(x){const n=parseNum(x.price),t=x.price_type;if(n==null)return null;const per={'سعر الدونم':1000,'سعر المتر':1,'سعر الهكتار':10000}[t];
+ if(t==='سعر القصبة'||(t==='سعر المتر'&&x.size_unit==='متر')){const q=parseNum(x.size);return q!=null&&x.size_unit===(t==='سعر القصبة'?'قصبة':'متر')?n*q:null;}
+ if(!per)return n;const m=sizeM2(x);return m==null?null:n*m/per;}
 function priceText(x){
+ const base=basePriceText(x),t=x.price_type;if(!x.price||!t||t==='السعر الإجمالي')return base;
+ let out=base+' • '+tr(t);const total=/^سعر /.test(t)?priceTotal(x):null;
+ if(total!=null)out+=' ('+tr('الإجمالي')+' '+basePriceText(Object.assign({},x,{price:String(Math.round(total))}))+')';
+ return out;}
+function basePriceText(x){
  const p=String(x.price||'').trim();
  if(!p)return tr('السعر عند الاستفسار');
  if(x.currency&&/^[\d.,٬٫\s]+$/.test(p)){
@@ -1231,7 +1245,7 @@ function openDet(id){
  const x=(DATA.estate||[]).find(a=>a.id===id);if(!x)return;
  closeDet(true);
  const d=document.createElement('div');d.id='det';
- const rows=[['رقم الإعلان',x.id],['النوع',x.type],['الحالة',x.status],['بيع أو إيجار',x.deal],['المدينة',x.city],['المنطقة',x.district],['المساحة',x.size&&fmtSize(x.size,x.size_unit)],['عدد الغرف',x.rooms],['نوع الملكية',x.ownership]]
+ const rows=[['رقم الإعلان',x.id],['النوع',x.type],['الحالة',x.status],['بيع أو إيجار',x.deal],['المدينة',x.city],['المنطقة',x.district],['المساحة',x.size&&fmtSize(x.size,x.size_unit)],['عدد الغرف',x.rooms],['الطابق',x.floor&&tr(x.floor)],['الإكساء',x.finishing&&tr(x.finishing)],['الاتجاه',x.direction&&tr(x.direction)],['التفاوض',x.negotiable&&tr(x.negotiable)],['نوع الملكية',x.ownership]]
   .filter(r=>r[1]).map(r=>'<tr><th>'+esc(tr(r[0]))+'</th><td>'+esc(tr(r[1]))+'</td></tr>').join('');
  const q="'estate','"+esc(x.id)+"'";
  d.innerHTML='<div class="dt-top"><button onclick="closeDet()">✕</button><b>'+esc(x.title)+'</b></div><div class="dt-body">'
@@ -1328,7 +1342,7 @@ function renderSection(k){
   const id='f_'+k+'_'+f.id;
   if(f.t==='range'){
    const mn=numVal(id+'_min'),mx=numVal(id+'_max');
-   if(mn!=null||mx!=null){n++;data=data.filter(x=>inRange(f.f==='size'?sizeM2(x):parseNum(x[f.f]),mn,mx));}
+   if(mn!=null||mx!=null){n++;data=data.filter(x=>inRange(f.f==='size'?sizeM2(x):f.f==='price'?priceTotal(x):parseNum(x[f.f]),mn,mx));}
   }else if(f.t==='text'){
    const t=val(id).toLowerCase();
    if(t){n++;data=data.filter(x=>String(x[f.f]).toLowerCase().includes(t));}
@@ -1340,7 +1354,7 @@ function renderSection(k){
    if(t!=null){n++;data=data.filter(x=>{const m=parseNum(x[f.f]);return m!=null&&m>=t;});}
   }else if(f.t==='sort'){
    const t=val(id);
-   if(t){n++;sorted=true;const p=t.split(':');data.sort(cmpNum(x=>p[0]==='size'?sizeM2(x):parseNum(x[p[0]]),parseInt(p[1],10)));}
+   if(t){n++;sorted=true;const p=t.split(':');data.sort(cmpNum(x=>p[0]==='size'?sizeM2(x):p[0]==='price'?priceTotal(x):parseNum(x[p[0]]),parseInt(p[1],10)));}
   }
  });
  if(!sorted)data.sort((a,b)=>(b.featured?1:0)-(a.featured?1:0));
