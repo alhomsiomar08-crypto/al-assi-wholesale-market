@@ -2932,7 +2932,7 @@ if('serviceWorker' in navigator){
   o.append(box,x);document.body.appendChild(o);
   let id;const end=(f,v)=>{try{turnstile.remove(id);}catch(e){}o.remove();f(v);};
   x.onclick=()=>end(no,new Error('cancelled'));
-  id=turnstile.render(box,{sitekey:KEY,callback:t=>end(ok,t),'error-callback':()=>end(no,new Error('turnstile error'))});
+  id=turnstile.render(box,{sitekey:KEY,callback:t=>end(ok,t),'error-callback':c=>end(no,new Error('turnstile error '+(c||'')))});
  });}
  const from=db.from.bind(db);
  db.from=t=>{
