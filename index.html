@@ -455,7 +455,7 @@ const DICT=[
 ['فولكس فاغن','Volkswagen','Volkswagen'],['نيسان','Nissan','Nissan'],['ميتسوبيشي','Mitsubishi','Mitsubishi'],['سوزوكي','Suzuki','Suzuki'],['هوندا','Honda','Honda'],
 ['مازدا','Mazda','Mazda'],['شيفروليه','Chevrolet','Chevrolet'],['فورد','Ford','Ford'],['رينو','Renault','Renault'],['بيجو','Peugeot','Peugeot'],['سكودا','Skoda','Skoda'],
 ['أوبل','Opel','Opel'],['جيلي','Geely','Geely'],['شيري','Chery','Chery'],
-['شقة','Daire','Apartment'],['محل','Dükkân','Shop'],['أرض','Arsa','Land'],['مكتب','Ofis','Office'],['فيلا','Villa','Villa'],
+['شقة','Daire','Apartment'],['محل','Dükkân','Shop'],['أرض','Arsa','Land'],['مزرعة','Çiftlik','Farm'],['وحدة المساحة','Alan birimi','Area unit'],['متر مربع','m²','m²'],['متر','metre','m'],['دونم','dönüm','dunum'],['هكتار','hektar','hectare'],['قصبة','kasaba','qasaba'],['المساحة بالمتر المربع (من - إلى)','Alan m² (min - maks)','Area in m² (from - to)'],['مكتب','Ofis','Office'],['فيلا','Villa','Villa'],
 ['طابو أخضر','Yeşil tapu','Green title deed'],['حكم محكمة','Mahkeme kararı','Court ruling'],['كاتب بالعدل','Noter senedi','Notarized deed'],['أسهم','Hisseli','Shares'],
 ['عقد بيع قطعي','Kesin satış sözleşmesi','Final sale contract'],['غير مسجل','Tapusuz','Unregistered'],
 ['رجالي','Erkek','Men’s'],['نسائي','Kadın','Women’s'],['أطفال','Çocuk','Kids'],['رياضي','Spor','Sports'],['متنوع','Karışık','Mixed'],
@@ -613,17 +613,18 @@ const SECTIONS={
   text:'شقق ومحلات وأراضٍ ومكاتب في مختلف مناطق حمص. تواصل معنا مباشرة للاستفسار والمعاينة.',
   img:'https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1800',
   head:'عقارات حمص',sub:'بيع وإيجار — تواصل معنا للاستفسار والمعاينة',search:'ابحث بعنوان العقار أو المنطقة أو الرمز...',
-  hero:{field:'type',all:'كل الأنواع',opts:['شقة','محل','أرض','مكتب','فيلا','أخرى']},
+  hero:{field:'type',all:'كل الأنواع',opts:['شقة','محل','أرض','مزرعة','مكتب','فيلا','أخرى']},
   chips:{field:'deal',list:[['','الكل'],['بيع','للبيع'],['إيجار','للإيجار']]},
   wa:[WA_SY],social:'fb',
   searchIn:['title','id','description','district','ownership'],
   fields:[
    {col:'title',label:'عنوان العقار *',type:'text',req:1,full:1,ph:'مثلاً: شقة 3 غرف بحي الوعر'},
-   {col:'type',label:'النوع',type:'select',opts:['شقة','محل','أرض','مكتب','فيلا','أخرى']},
+   {col:'type',label:'النوع',type:'select',opts:['شقة','محل','أرض','مزرعة','مكتب','فيلا','أخرى']},
    {col:'deal',label:'بيع أو إيجار',type:'select',opts:['بيع','إيجار']},
    {col:'district',label:'المنطقة بحمص',type:'text',ph:'مثلاً: الوعر، الإنشاءات، الحمراء'},
    {col:'city',label:'المدينة',type:'text',def:'حمص',ph:'مثلاً: حمص'},
-   {col:'size',label:'المساحة (اكتب الرقم أولاً)',type:'text',ph:'مثلاً: 120 م²'},
+   {col:'size',label:'المساحة (اكتب الرقم أولاً)',type:'text',ph:'مثلاً: 120'},
+    {col:'size_unit',label:'وحدة المساحة',type:'select',def:'متر مربع',opts:['','متر مربع','متر','دونم','هكتار','قصبة']},
    {col:'rooms',label:'عدد الغرف',type:'text',ph:'مثلاً: 3'},
    {col:'price',label:'السعر (رقم فقط)',type:'text',ph:'مثلاً: 45000'},CUR_FIELD,
    {col:'ownership',label:'نوع الملكية',type:'select',full:1,opts:OWN_LIST},
@@ -635,14 +636,14 @@ const SECTIONS={
   ],
   filters:[
    {t:'range',id:'price',label:'السعر (من - إلى)',f:'price'},
-   {t:'range',id:'size',label:'المساحة (من - إلى)',f:'size'},
+   {t:'range',id:'size',label:'المساحة بالمتر المربع (من - إلى)',f:'size'},
    {t:'select',id:'district',label:'الموقع / المنطقة',f:'district',all:'كل المناطق'},
    {t:'select',id:'own',label:'نوع الملكية',f:'ownership',all:'كل أنواع الملكية'},
    {t:'minnum',id:'rooms',label:'الغرف (على الأقل)',f:'rooms'},
    {t:'sort',id:'sort',opts:[['','الأحدث أولاً'],['price:1','السعر: الأقل أولاً'],['price:-1','السعر: الأعلى أولاً'],['size:-1','المساحة: الأكبر أولاً'],['size:1','المساحة: الأصغر أولاً']]}
   ],
   tag:x=>[x.type,x.deal].filter(Boolean).map(tr).join(' • '),
-  details:x=>['📍 '+tr(x.district||'حمص'),x.size&&'📐 '+fmtSize(x.size),x.rooms&&'🛏 '+x.rooms+' '+tr('غرف'),x.ownership&&'📜 '+tr(x.ownership)]
+  details:x=>['📍 '+tr(x.district||'حمص'),x.size&&'📐 '+fmtSize(x.size,x.size_unit),x.rooms&&'🛏 '+x.rooms+' '+tr('غرف'),x.ownership&&'📜 '+tr(x.ownership)]
  },
  services:{
   key:'services',table:'services',prefix:'SV',tab:'الخدمات والمهن',item:'الخدمة',unit:'إعلان',addLabel:'＋ إضافة خدمة',addTitle:'إضافة خدمة أو وظيفة',
@@ -929,7 +930,9 @@ async function openStats(){
 }
 
 /* ---------- العملة ---------- */
-function fmtSize(v){const t=String(v).trim();const m=t.match(/^([\d.,]+)\s*(?:m2|m²|m|م2|م²|م)?$/i);return m?m[1]+' م²':t;}
+function fmtSize(v,u){const t=String(v).trim();if(u&&u!=='متر مربع')return /^[\d.,]+$/.test(t)?t+' '+tr(u):t;const m=t.match(/^([\d.,]+)\s*(?:m2|m²|m|م2|م²|م)?$/i);return m?m[1]+' م²':t;}
+// المساحة محولة إلى متر مربع للفلترة والترتيب (القصبة تختلف حسب المنطقة فلا تُحوّل)
+function sizeM2(x){const n=parseNum(x.size);if(n==null)return null;const u=x.size_unit||(/دونم/.test(x.size)?'دونم':/هكتار/.test(x.size)?'هكتار':'');if(u==='قصبة'||u==='متر')return null;return n*(u==='دونم'?1000:u==='هكتار'?10000:1);}
 function priceText(x){
  const p=String(x.price||'').trim();
  if(!p)return tr('السعر عند الاستفسار');
@@ -1228,7 +1231,7 @@ function openDet(id){
  const x=(DATA.estate||[]).find(a=>a.id===id);if(!x)return;
  closeDet(true);
  const d=document.createElement('div');d.id='det';
- const rows=[['رقم الإعلان',x.id],['النوع',x.type],['الحالة',x.status],['بيع أو إيجار',x.deal],['المدينة',x.city],['المنطقة',x.district],['المساحة',x.size],['عدد الغرف',x.rooms],['نوع الملكية',x.ownership]]
+ const rows=[['رقم الإعلان',x.id],['النوع',x.type],['الحالة',x.status],['بيع أو إيجار',x.deal],['المدينة',x.city],['المنطقة',x.district],['المساحة',x.size&&fmtSize(x.size,x.size_unit)],['عدد الغرف',x.rooms],['نوع الملكية',x.ownership]]
   .filter(r=>r[1]).map(r=>'<tr><th>'+esc(tr(r[0]))+'</th><td>'+esc(tr(r[1]))+'</td></tr>').join('');
  const q="'estate','"+esc(x.id)+"'";
  d.innerHTML='<div class="dt-top"><button onclick="closeDet()">✕</button><b>'+esc(x.title)+'</b></div><div class="dt-body">'
@@ -1325,7 +1328,7 @@ function renderSection(k){
   const id='f_'+k+'_'+f.id;
   if(f.t==='range'){
    const mn=numVal(id+'_min'),mx=numVal(id+'_max');
-   if(mn!=null||mx!=null){n++;data=data.filter(x=>inRange(parseNum(x[f.f]),mn,mx));}
+   if(mn!=null||mx!=null){n++;data=data.filter(x=>inRange(f.f==='size'?sizeM2(x):parseNum(x[f.f]),mn,mx));}
   }else if(f.t==='text'){
    const t=val(id).toLowerCase();
    if(t){n++;data=data.filter(x=>String(x[f.f]).toLowerCase().includes(t));}
@@ -1337,7 +1340,7 @@ function renderSection(k){
    if(t!=null){n++;data=data.filter(x=>{const m=parseNum(x[f.f]);return m!=null&&m>=t;});}
   }else if(f.t==='sort'){
    const t=val(id);
-   if(t){n++;sorted=true;const p=t.split(':');data.sort(cmpNum(x=>parseNum(x[p[0]]),parseInt(p[1],10)));}
+   if(t){n++;sorted=true;const p=t.split(':');data.sort(cmpNum(x=>p[0]==='size'?sizeM2(x):parseNum(x[p[0]]),parseInt(p[1],10)));}
   }
  });
  if(!sorted)data.sort((a,b)=>(b.featured?1:0)-(a.featured?1:0));
