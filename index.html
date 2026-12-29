@@ -1148,9 +1148,9 @@ function sectionHtml(s){
  const k=s.key;
  return '<section id="sec_'+k+'" style="display:none">'
  +'<div class="sectionhead"><div><h2>'+esc(tr(s.head))+'</h2><div class="muted">'+esc(tr(s.sub))+'</div></div><div class="muted" id="count_'+k+'"></div></div>'
- +(k==='estate'?'<button type="button" onclick="ownerOpen()" style="display:block;width:100%;margin:8px 0;padding:14px;border:0;border-radius:12px;background:var(--green);color:#fff;font:inherit;font-weight:800">🏠 '+esc(tr('اعرض عقارك معنا'))+'</button>':'')+(SELL[k]?'<button type="button" onclick="sellOpen(\''+k+'\')" style="display:block;width:100%;margin:8px 0;padding:14px;border:0;border-radius:12px;background:var(--green);color:#fff;font:inherit;font-weight:800">'+SELL[k].icon+' '+esc(tr(SELL[k].title))+'</button>':'')
-  +'<div class="filters" id="chips_'+k+'">'+s.chips.list.map((c,i)=>'<button class="chip'+(c[0]===chipVal[k]?' active':'')+'" onclick="setChip(\''+k+'\','+i+',this)">'+esc(tr(c[1]))+'</button>').join('')+'</div>'
- +'<button class="fbtn" id="fbtn_'+k+'" onclick="toggleF(\'fp_'+k+'\')">'+esc(tr('🔍 فلترة متقدمة'))+'</button>'
+ +(k==='estate'||SELL[k]?'<button type="button" class="sellbar" onclick="'+(k==='estate'?'ownerOpen()':'sellOpen(\''+k+'\')')+'"><span>'+(k==='estate'?'🏠':SELL[k].icon)+'</span><b>'+esc(tr(k==='estate'?'اعرض عقارك معنا':SELL[k].title))+'</b><i>＋</i></button>':'')
+ +'<div class="filters" id="chips_'+k+'">'+s.chips.list.map((c,i)=>'<button class="chip'+(c[0]===chipVal[k]?' active':'')+'" onclick="setChip(\''+k+'\','+i+',this)">'+esc(tr(c[1]))+'</button>').join('')+'</div>'
+ +'<div class="stools" id="tools_'+k+'"><button class="fbtn" id="fbtn_'+k+'" onclick="toggleF(\'fp_'+k+'\')">'+esc(tr('🔍 فلترة متقدمة'))+'</button></div>'
  +'<div class="fpanel" id="fp_'+k+'"><div class="fgrid">'+s.filters.map(f=>filterHtml(k,f)).join('')+'</div><div class="frow"><button class="danger" onclick="clearF(\''+k+'\')">'+esc(tr('مسح الفلاتر'))+'</button></div></div>'
  +'<div id="list_'+k+'" class="grid"></div>'+subMenu(s)+'</section>';
 }
@@ -1359,6 +1359,7 @@ function cardHtml(s,x){
   +(x._warn?'<div style="background:#fff3cd;color:#7a4b00;border:1px solid #f0d58a;border-radius:10px;padding:7px 10px;margin:6px 0;font-size:13px;font-weight:700">⚠️ '+esc(x._warn)+'</div>':'')
   +'<div class="details">'+det+'</div>'
   +'<div class="price">'+esc(priceText(x))+'</div>'
+ +(k==='estate'&&x.deal!=='إيجار'&&parseNum(x.price)&&['مباع','مؤجر'].indexOf(x.status)<0?'<button type="button" style="display:block;width:100%;box-sizing:border-box;margin:8px 0;border:0;border-radius:8px;padding:13px;font:inherit;font-weight:800;cursor:pointer;background:var(--gold,#d5bd8a);color:#17221f" onclick="offerOpen(\'estate\',\''+id+'\')">💰 '+esc(tr('قدّم عرضك'))+'</button>':'')
   +'<div class="muted">'+esc(x.description||'')+'</div>'
   +'<div class="actions" style="margin-top:13px">'+wa+'</div>'+socHtml(x)
   +'<div class="muted" style="font-size:11px;margin-top:6px">⚠️ '+esc(tr('لا تدفع قبل المعاينة والتأكد من الإعلان.'))+'</div>'
@@ -2837,7 +2838,7 @@ if('serviceWorker' in navigator){
  }
  /* ---- نقاط الدخول: بطاقة الرئيسية + زر داخل قسم العقارات ---- */
  function gateCard(){const g=$('gate');if(!g||g.querySelector('.gmap'))return;g.classList.add('g6');g.insertAdjacentHTML('beforeend','<div class="gcard gmap" role="button" tabindex="0" onclick="AlassiMap.open()"><div class="gimg" style="background:linear-gradient(135deg,#245548,#173d34)"></div><div class="gico" style="font-size:28px">🗺️</div><h3>خريطة حمص</h3><small>الأحياء والقرى والعقارات</small><span class="garrow">›</span><span class="gnew">NEW</span></div>');}
- function estBtn(){const e=$('sec_estate');if(!e||e.querySelector('.mv-open'))return;const d=document.createElement('div');d.className='mv-open';d.style.cssText='padding:10px 5% 0';d.innerHTML='<button class="chip" style="font-weight:700" onclick="AlassiMap.open()">🗺 عرض على الخريطة</button>';e.insertBefore(d,e.firstChild);}
+ function estBtn(){const e=$('sec_estate');if(!e||e.querySelector('.mv-open'))return;const d=document.createElement('div');d.className='mv-open';d.style.cssText='padding:10px 5% 0';d.innerHTML='<button class="chip" style="font-weight:700" onclick="AlassiMap.open()">🗺 عرض على الخريطة</button>';const t=$('tools_estate');if(t){d.style.padding='0';t.appendChild(d);}else e.insertBefore(d,e.firstChild);}
  function watch(){const g=$('gate'),a=$('app');if(g){gateCard();new MutationObserver(gateCard).observe(g,{childList:true});}if(a){estBtn();new MutationObserver(estBtn).observe(a,{childList:true,subtree:true});}}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
 })();
@@ -3040,7 +3041,7 @@ function areaOptions(){return '<option value="">بدون تحديد</option>'+AR
    el.dataset.x2=1;el.appendChild(btn('إعلانات مشابهة',()=>similar(k,x)));
    if(admin)el.appendChild(btn('تجديد 30 يوم',async()=>{const {error}=await db.from(SECTIONS[k].table).update({expires_at:new Date(Date.now()+30*864e5).toISOString()}).eq('id',x._dbId);if(error)alert(error.message);else{toast('تم التجديد ✓');loadSection(k);}}));
   });
-  ORDER.forEach(k=>{const l=document.getElementById('list_'+k);if(l&&!document.getElementById('alert_'+k)){const b=btn('🔔 نبّهني عند توفر إعلان يناسبني',()=>alertMe(k));b.id='alert_'+k;l.before(b);}});
+  ORDER.forEach(k=>{const l=document.getElementById('list_'+k);if(l&&!document.getElementById('alert_'+k)){const b=btn('🔔 نبّهني عند توفر إعلان يناسبني',()=>alertMe(k));b.id='alert_'+k;b.style.margin='0';const t=document.getElementById('tools_'+k);if(t)t.appendChild(b);else l.before(b);}});
  }
  new MutationObserver(decorate).observe(document.getElementById('app'),{childList:true,subtree:true});
  decorate();
@@ -3817,5 +3818,15 @@ function viewOpen(id){
  render();
 })();
 </script>
+<style>
+/* ترتيب رأس الأقسام */
+#app .sellbar{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:0 0 12px;padding:14px 16px;border:0;border-radius:12px;background:var(--gold,#d5bd8a);color:#17221f;font:inherit;font-size:17px;text-align:start;cursor:pointer}
+#app .sellbar span{font-size:24px}#app .sellbar b{flex:1}#app .sellbar i{font-style:normal;font-size:22px;font-weight:800}
+#app section.menu>.sellbar{display:flex!important;margin-top:12px}
+#app .filters{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0 0 8px}
+#app .filters>.chip{flex:1 0 auto}
+#app .stools{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}
+#app .stools>button,#app .stools .mv-open>button{display:block;width:100%;box-sizing:border-box;margin:0!important;padding:11px 12px!important;border:1px solid var(--green);border-radius:8px;background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:800;text-align:center;cursor:pointer}
+</style>
 </body>
 </html>
