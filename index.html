@@ -1149,6 +1149,7 @@ function sectionHtml(s){
  return '<section id="sec_'+k+'" style="display:none">'
  +'<div class="sectionhead"><div><h2>'+esc(tr(s.head))+'</h2><div class="muted">'+esc(tr(s.sub))+'</div></div><div class="muted" id="count_'+k+'"></div></div>'
  +(k==='estate'||SELL[k]?'<button type="button" class="sellbar" onclick="'+(k==='estate'?'ownerOpen()':'sellOpen(\''+k+'\')')+'"><span>'+(k==='estate'?'🏠':SELL[k].icon)+'</span><b>'+esc(tr(k==='estate'?'اعرض عقارك معنا':SELL[k].title))+'</b><i>＋</i></button>':'')
+ +(k==='estate'?'<button type="button" class="viewbar" onclick="viewOpen()">🎥 '+esc(tr('مغترب؟ عاينلي ياه'))+'</button>':'')
  +'<div class="filters" id="chips_'+k+'">'+s.chips.list.map((c,i)=>'<button class="chip'+(c[0]===chipVal[k]?' active':'')+'" onclick="setChip(\''+k+'\','+i+',this)">'+esc(tr(c[1]))+'</button>').join('')+'</div>'
  +'<div class="stools" id="tools_'+k+'"><button class="fbtn" id="fbtn_'+k+'" onclick="toggleF(\'fp_'+k+'\')">'+esc(tr('🔍 فلترة متقدمة'))+'</button></div>'
  +'<div class="fpanel" id="fp_'+k+'"><div class="fgrid">'+s.filters.map(f=>filterHtml(k,f)).join('')+'</div><div class="frow"><button class="danger" onclick="clearF(\''+k+'\')">'+esc(tr('مسح الفلاتر'))+'</button></div></div>'
@@ -3789,13 +3790,13 @@ function trustHtml(x){
  return rows+btn;
 }
 function viewOpen(id){
- const x=(DATA.estate||[]).find(a=>String(a.id)===String(id));if(!x)return;
+ const x=id?(DATA.estate||[]).find(a=>String(a.id)===String(id)):{title:'',id:''};if(!x)return;
  const d=document.createElement('div');
  d.style.cssText='position:fixed;inset:0;z-index:140;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px';
  const css='width:100%;box-sizing:border-box;margin:6px 0;padding:11px;font:inherit;border:1px solid #999;border-radius:8px;background:var(--bg);color:var(--ink)';
  const inp=(n,t,m)=>'<input data-f="'+n+'" inputmode="'+m+'" placeholder="'+esc(tr(t))+'" style="'+css+'">';
  d.innerHTML='<div style="background:var(--bg);color:var(--ink);border-radius:12px;padding:16px;width:100%;max-width:380px"><b>🎥 '+esc(tr('مغترب؟ عاينلي ياه'))+'</b><p>'+esc(x.title)+'<br><small>'+esc(tr('منعاين العقار ومنبعتلك فيديو وتقرير. خدمة مأجورة، ومنتفق على الأجرة قبل المعاينة.'))+'</small></p>'
-  +inp('name','الاسم','text')+inp('phone','رقم الواتساب مع رمز البلد','tel')+inp('country','البلد','text')+'<button data-send style="'+css+';border:0;background:var(--green);color:#fff;font-weight:800">'+esc(tr('إرسال'))+'</button><button data-x style="'+css+'">'+esc(tr('إلغاء'))+'</button></div>';
+  +inp('name','الاسم','text')+inp('phone','رقم الواتساب مع رمز البلد','tel')+inp('country','البلد','text')+(id?'':inp('place','وين العقار؟ (المنطقة أو رمز الإعلان)','text'))+'<button data-send style="'+css+';border:0;background:var(--green);color:#fff;font-weight:800">'+esc(tr('إرسال'))+'</button><button data-x style="'+css+'">'+esc(tr('إلغاء'))+'</button></div>';
  document.body.appendChild(d);
  const g=n=>d.querySelector('[data-f="'+n+'"]').value.trim();
  d.querySelector('[data-x]').onclick=()=>d.remove();
@@ -3803,7 +3804,7 @@ function viewOpen(id){
   const name=g('name'),phone=g('phone').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));
   if(!name||phone.replace(/\D/g,'').length<8)return alert(tr('اكتب اسمك ورقم هاتف صحيح'));
   const btn=ev.target;btn.disabled=true;
-  const {error}=await db.from('requests').insert({name:name,phone:phone,section:'طلب معاينة لمغترب',city:g('country'),budget:'',details:'إعلان: '+x.title+' | الرمز: '+x.id,status:'جديد'});
+  const {error}=await db.from('requests').insert({name:name,phone:phone,section:'طلب معاينة لمغترب',city:g('country'),budget:'',details:id?'إعلان: '+x.title+' | الرمز: '+x.id:'العقار المطلوب: '+g('place'),status:'جديد'});
   if(error){btn.disabled=false;return alert(tr('تعذر الإرسال، حاول مرة أخرى')+'\n('+(error.message||'')+')');}
   d.remove();alert(tr('وصلنا طلبك، رح نتواصل معك'));
  };
@@ -3822,6 +3823,7 @@ function viewOpen(id){
 /* ترتيب رأس الأقسام */
 #app .sellbar{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:0 0 12px;padding:14px 16px;border:0;border-radius:12px;background:var(--gold,#d5bd8a);color:#17221f;font:inherit;font-size:17px;text-align:start;cursor:pointer}
 #app .sellbar span{font-size:24px}#app .sellbar b{flex:1}#app .sellbar i{font-style:normal;font-size:22px;font-weight:800}
+#app .viewbar{display:block;width:100%;box-sizing:border-box;margin:-4px 0 12px;padding:13px;border:2px solid var(--green);border-radius:12px;background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:800;cursor:pointer}
 #app section.menu>.sellbar{display:flex!important;margin-top:12px}
 #app .filters{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0 0 8px}
 #app .filters>.chip{flex:1 0 auto}
