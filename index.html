@@ -3905,5 +3905,16 @@ header.top .headrow .brand::before{inset:0 0 0 108px!important;width:auto!import
 header.top .headrow .tools-r{grid-column:1/3;grid-row:2;align-self:center;grid-template-columns:1fr 1fr}
 header.top .headrow .cityw{grid-column:3;grid-row:2;align-self:center}
 </style>
+<style>
+/* فصل واضح بين الإعلانات: إطار، شريط نهاية، ولونان بالتناوب */
+.grid{row-gap:28px!important}
+html body article.item{border:2px solid #c9a961!important;border-bottom:10px solid #173d34!important;border-radius:16px;box-shadow:0 6px 18px #0003}
+html body article.item:nth-of-type(even){background:#f3ead3!important;border-bottom-color:#c9a961!important}
+html[data-mode=calm] body article.item:nth-of-type(even){background:#dfe8d8!important}
+html[data-mode=night] body article.item:nth-of-type(even){background:#1f3f35!important}
+html[data-mode=night][data-mode] body article.item{border-color:#c9a961!important}
+html body .advrow{border:2px solid #c9a961;border-bottom-width:8px;margin:18px 0}
+html body .advrow:nth-of-type(even){background:#c9a96122}
+</style>
 </body>
 </html>
