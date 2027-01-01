@@ -366,7 +366,7 @@ body{padding-bottom:112px}
  <button onclick="openMore()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span data-t="المزيد">المزيد</span></button>
 </nav>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
 <script>
 // أزرار «اعرض ... معنا» لباقي الأقسام: تصل إلى قسم الطلبات
 var SELL={
@@ -1326,16 +1326,34 @@ function fromRow(s,r){
   o._at=r.created_at||'';
  return o;
 }
+/* الزائر يقرأ الأعمدة العامة فقط، والمسجّل يقرأ الكل */
+const PUBLIC_COLS={cars:'id,created_at,code,title,brand,model,model_year,mileage,gearbox,fuel,color,car_condition,deal,city,price,status,description,image_url,images,currency,featured,review_status,area,verified,expires_at,cat,body_type,fb_url,tg_url,allow_affiliate,verified_at,barter',deals:'id,created_at,code,title,category,deal,location,price,quantity,status,description,image_url,images,currency,map_url,featured,review_status,area,verified,expires_at,fb_url,tg_url,allow_affiliate,verified_at',electronics:'id,code,title,category,description,price,quantity,sizes,status,image_url,created_at,images,currency,featured,review_status,area,verified,expires_at,cat,brand,city,item_condition,fb_url,tg_url,allow_affiliate,verified_at',offers:'id,code,title,category,description,price,quantity,sizes,status,image_url,created_at,images,currency,featured,review_status,area,verified,expires_at,cat,item_type,brand,color,material,season,fb_url,tg_url,allow_affiliate,verified_at',properties:'id,code,title,type,deal,district,size,rooms,price,status,image_url,description,created_at,ownership,images,currency,map_url,featured,city,review_status,lat,lng,verified,expires_at,fb_url,tg_url,allow_affiliate,size_unit,price_type,negotiable,floor,finishing,direction,verified_at,barter',services:'id,created_at,code,title,service_group,service,city,price,currency,experience,status,description,image_url,images,featured,review_status,area,verified,expires_at,fb_url,tg_url,allow_affiliate,verified_at'};
+async function adCols(t){const {data}=await db.auth.getSession();return data.session?'*':PUBLIC_COLS[t];}
 async function loadSection(k){
  const s=SECTIONS[k];
  const el=document.getElementById('list_'+k);
  if(!CONFIG_READY){el.innerHTML='<div class="empty">إعداد Supabase غير مكتمل.</div>';return;}
  el.innerHTML='<div class="empty">'+esc(tr('جارٍ التحميل...'))+'</div>';
- const {data,error}=await db.from(s.table).select('*').order('created_at',{ascending:false});
- if(error){console.error(error);DATA[k]=[];el.className='';el.innerHTML='<div class="empty">'+esc(tr('تعذر تحميل البيانات حالياً.'))+'</div>';return;}
- DATA[k]=(data||[]).map(r=>fromRow(s,r));
- fillCitySel();
- renderSection(k);
+ /* تحميل على دفعات: الدفعة الأولى تظهر فوراً ثم يكتمل الباقي */
+ const PAGE=100;let rows=[];
+ const show=()=>{
+  DATA[k]=rows.map(r=>fromRow(s,r));
+  fillCitySel();
+  renderSection(k);
+ };
+ for(;;){
+  const {data,error}=await db.from(s.table).select(await adCols(s.table)).order('created_at',{ascending:false}).order('code').range(rows.length,rows.length+PAGE-1);
+  if(error){
+   console.error(error);
+   if(rows.length)break;
+   DATA[k]=[];el.className='';el.innerHTML='<div class="empty">'+esc(tr('تعذر تحميل البيانات حالياً.'))+'</div>';return;
+  }
+  const first=!rows.length;
+  rows=rows.concat(data||[]);
+  if(!data||data.length<PAGE)break;
+  if(first)show();
+ }
+ show();
  if(k==='estate'&&focusSec==='estate'&&focusCode&&!detShared){detShared=true;openDet(focusCode);}
 }
 function cardHtml(s,x){
@@ -2955,6 +2973,8 @@ const AREA_GROUPS=(function(){
  raw.forEach(g=>g[1].forEach(a=>n[a]=(n[a]||0)+1));
  return raw.map(g=>[g[0],g[1].map(a=>n[a]>1?a+' — '+g[0]:a).concat('أخرى — '+g[0])]);
 })();
+/* إسطنبول */
+AREA_GROUPS.push(['إسطنبول — تركيا',['أرناؤوط كوي — إسطنبول','أتاشهير — إسطنبول','أفجلار — إسطنبول','باغجلار — إسطنبول','باهتشلي إيفلر — إسطنبول','باكركوي — إسطنبول','باشاك شهير — إسطنبول','بيرم باشا — إسطنبول','بشكتاش — إسطنبول','بيكوز — إسطنبول','بيليك دوزو — إسطنبول','بيوغلو — إسطنبول','بيوك شكمجة — إسطنبول','تشاتالجا — إسطنبول','تشيكمه كوي — إسطنبول','إسنلر — إسطنبول','إسنيورت — إسطنبول','أيوب سلطان — إسطنبول','الفاتح — إسطنبول','غازي عثمان باشا — إسطنبول','غونغورن — إسطنبول','قاضي كوي — إسطنبول','كاغت هانة — إسطنبول','كارتال — إسطنبول','كوتشوك شكمجة — إسطنبول','مال تبه — إسطنبول','بنديك — إسطنبول','سنجق تبه — إسطنبول','سارير — إسطنبول','سيلفري — إسطنبول','سلطان بيلي — إسطنبول','سلطان غازي — إسطنبول','شيلة — إسطنبول','شيشلي — إسطنبول','توزلا — إسطنبول','العمرانية — إسطنبول','أوسكودار — إسطنبول','زيتون بورنو — إسطنبول','أدالار — إسطنبول','أخرى — إسطنبول']]);
 function areaOptions(){return '<option value="">بدون تحديد</option>'+AREA_GROUPS.map(g=>'<optgroup label="'+g[0]+'">'+g[1].map(a=>'<option value="'+a+'">'+a+'</option>').join('')+'</optgroup>').join('');}
 (function(){
  ORDER.forEach(k=>{
@@ -3004,7 +3024,7 @@ function areaOptions(){return '<option value="">بدون تحديد</option>'+AR
  list.onclick=e=>{const b=e.target.closest('button');if(!b)return;
   closeModal('areaModal');
   if(b.dataset.c)apply(null,b.dataset.c);else apply(b.dataset.g?{g:b.dataset.g,a:b.dataset.a}:null);
-  if(view==='home')switchTab('estate');
+  if(view==='home')switchTab(String(b.dataset.g).indexOf('إسطنبول')===0?'clothes':'estate');
  };
  q.oninput=draw;
  btn.onclick=()=>{q.value='';draw();m.classList.add('show');};
@@ -3012,7 +3032,7 @@ function areaOptions(){return '<option value="">بدون تحديد</option>'+AR
  window.setCity=v=>{if(v){pick=null;try{localStorage.removeItem('areaPick');}catch(e){}}oldSet(v);show();};
  show();
  const dl=document.createElement('datalist');dl.id='dlAreas';
- dl.innerHTML=AREA_GROUPS.flatMap(g=>g[1].slice(0,-1)).map(a=>'<option value="'+a+'">').join('');
+ dl.innerHTML=AREA_GROUPS.flatMap(g=>g[1].filter(a=>a.indexOf('أخرى')!==0)).map(a=>'<option value="'+a+'">').join('');
  document.body.appendChild(dl);
  document.addEventListener('focusin',e=>{if(e.target.id==='rq_city'||e.target.id==='t_area')e.target.setAttribute('list','dlAreas');});
 })();
@@ -3294,7 +3314,7 @@ show();const bar=document.querySelector('.cbar');if(bar)bar.appendChild(b);})();
    const row=btn.closest('.advrow');if(!row||row.dataset.chk)return;row.dataset.chk=1;
    try{
     const [k,id]=btn.dataset.ap.split('|');
-    const {data}=await db.from(SECTIONS[k].table).select('*').eq('id',id).limit(1);
+    const {data}=await db.from(SECTIONS[k].table).select(await adCols(SECTIONS[k].table)).eq('id',id).limit(1);
     const f=data&&data[0]?aiFlags(data[0]):[];if(!f.length)return;
     const d=document.createElement('div');d.style.cssText='background:#fff3cd;color:#7a4b00;border-radius:10px;padding:6px 10px;margin:6px 0;font-size:13px';d.textContent='⚠️ '+f.join(' • ');row.prepend(d);
    }catch(e){console.error(e);}
@@ -3574,7 +3594,7 @@ const opts=(o,v)=>Object.entries(o).map(([k,n])=>`<option value="${k}"${k===v?' 
 const inp=(id,ph,v,type)=>`<input id="${id}" type="${type||'text'}" placeholder="${ph}" value="${e(v)}" style="width:100%;margin:4px 0;padding:9px">`;
 const btn=(a,t)=>`<button class="advs" ${a}>${t}</button>`;
 const $=id=>document.getElementById(id);
-const list=async()=>(await Promise.all(Object.keys(SECTIONS).map(async k=>((await db.from(SECTIONS[k].table).select('*').limit(200)).data||[]).map(x=>({...x,k,t:SECTIONS[k].table}))))).flat();
+const list=async()=>(await Promise.all(Object.keys(SECTIONS).map(async k=>((await db.from(SECTIONS[k].table).select(await adCols(SECTIONS[k].table)).limit(200)).data||[]).map(x=>({...x,k,t:SECTIONS[k].table}))))).flat();
 
 async function dash(u,b){
  const me=(await db.from('affiliates').select('*').eq('user_id',u.id).maybeSingle()).data;
