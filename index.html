@@ -26,7 +26,7 @@ else try{var s=sessionStorage.getItem('tgOpen');if(s)window.TG_OPEN=s.split('/')
 <meta name="twitter:title" content="AL-ASSI GATE | العاصي - بوابة الفرص">
 <meta name="twitter:description" content="عقارات، سيارات، ألبسة، إلكترونيات، صفقات تجارية، خدمات ومهن في حمص">
 <meta name="twitter:image" content="https://rapid-haze-e28e.alhomsiomar08.workers.dev/og-image.jpg">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"AL-ASSI GATE","alternateName":"العاصي - بوابة الفرص","url":"https://rapid-haze-e28e.alhomsiomar08.workers.dev/","areaServed":"Homs, Syria","sameAs":["https://www.facebook.com/share/1kZQ7X5nHB/","https://t.me/haydrujen4"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"AL-ASSI GATE","alternateName":"العاصي - بوابة الفرص","url":"https://rapid-haze-e28e.alhomsiomar08.workers.dev/","areaServed":"Homs, Syria","sameAs":["https://www.facebook.com/share/1kZQ7X5nHB/","https://t.me/alassigate"]}</script>
 <title>AL-ASSI GATE | العاصي - بوابة الفرص</title>
 <style>
 :root{--green:#173d34;--green2:#245548;--gold:#d5bd8a;--ink:#17221f;--muted:#6b7772;--bg:#f5f6f3;--card:#fff;--line:#e3e8e3;--red:#a63c36}
@@ -412,7 +412,7 @@ const SUPABASE_KEY='sb_publishable_THlifz6D8uE-Pk5wnnFK0g_Dipyj1xg';
 const ADMIN_UID='bda2806f-e309-406e-bdbe-de61451f6f87';
 // روابط التواصل: ضع الرابط كاملاً بين علامتي الاقتباس (يبدأ بـ https://). اتركه فارغاً لإخفاء الأيقونة.
 const FB_URL='https://www.facebook.com/share/1kZQ7X5nHB/';   // فيسبوك (يظهر بقسم العقارات)
-const TG_URL='https://t.me/haydrujen4';   // تيليجرام (يظهر بقسم الألبسة)
+const TG_URL='https://t.me/alassigate';   // تيليجرام (يظهر بقسم الألبسة)
 const CF_TOKEN='';   // رمز Cloudflare Web Analytics (اختياري، من Cloudflare ثم Web Analytics)
 
 const CONFIG_READY=SUPABASE_KEY.startsWith('sb_publishable_')&&!SUPABASE_KEY.includes('PASTE_');
@@ -3869,6 +3869,7 @@ header.top .tools-r .hlang,header.top .tools-r .pill{width:auto;flex:0 0 auto;mi
 header.top .vdiv,header.top .hl{display:none}
 .hero .titlerow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .hero .titlerow h1{margin:0}
+.hero .titlerow .soc{flex:0 0 40px}
 .hero .titlerow .reqbtn{flex:0 1 auto;width:auto;min-height:42px;padding:0 12px;font-size:12px}
 @media(max-width:899px){.cbar{display:none!important}}
 </style>
@@ -3879,7 +3880,7 @@ header.top .vdiv,header.top .hl{display:none}
  const row=document.createElement('div');row.className='headrow';
  const r=document.createElement('div');r.className='tools-r';r.appendChild(lang);if(theme)r.appendChild(theme);
  row.append(r,brand,city);h.appendChild(row);
- const t=document.getElementById('heroTitle'),tl=document.createElement('div');tl.className='titlerow';t.before(tl);tl.append(t,req);
+ const t=document.getElementById('heroTitle'),tl=document.createElement('div');tl.className='titlerow';t.before(tl);tl.append(t,document.getElementById('socialTop'),req); /* أيقونة فيسبوك/تلغرام جنب عنوان القسم */
 })();
 </script>
 <style>
